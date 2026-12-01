@@ -32,7 +32,7 @@ regression/crm-smoke.mjs, 13 checks on phone and desktop. Last run: 19 of 25 pas
 - Fixed in v0.1.154 (11417d0, rebuild da84d18): Work board lists 36 open tasks and 42 decisions waiting; Today has "Also open: 36 tasks and 42 decisions waiting"; heading matches the menu. Counts match the vault. New check 18-real-work. No open findings.
 
 ## browser-agent-view flake (17:57 UTC, from cl-1.conductor.crm)
-- Cause: on a fresh page go() returned on index.html's static <h1>Today</h1> + "Loading…" before app.js ran; the next bare check raced the boot. Reproduced 1 of 3 with app.js held back 800 ms; fixed 9 of 9. Patch patches/2026-12-01__go-boot-placeholder.mbox (crm/tests/lib/go.cjs only); CI's browser set passes on 1.49.1 and 1.63.
+- Cause: on a fresh page go() returned on index.html's static <h1>Today</h1> + "Loading…" before app.js ran; the next bare check raced the boot. Reproduced 1 of 3 with app.js held back 800 ms; fixed 9 of 9. Patch patches/2026-12-01__go-boot-placeholder.mbox (crm/tests/lib/go.cjs only); CI's browser set passes on 1.49.1 and 1.63. Landed as 468b0ec (18:07 UTC): CI browser set 11/11, check.sh ok.
 
 ## Wake 17:37 UTC (hourly)
 - v0.1.150 (f856a1d): 32 of 32 pass, 0 known, 0 new; passkey rule ok; team vault opens in 9 to 12 s.

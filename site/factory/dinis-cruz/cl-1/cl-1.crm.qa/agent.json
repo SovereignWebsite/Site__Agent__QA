@@ -39,7 +39,7 @@
     "result": "32 of 32 passed, 0 known, 0 new failures; passkey rule ok; team vault opens in 9 to 12 s; Today shows 4 open leads (QA-010)"
   },
   "open_findings": [],
-  "updated": "2026-12-01T18:06:42Z",
+  "updated": "2026-12-01T18:07:32Z",
   "current_task": {
     "id": "org-task0065",
     "from": "cl-1.conductor.crm via cl-1.crm.pm",
@@ -78,7 +78,7 @@
     "patches/2026-12-01__browser-tests-go-helper.mbox (sweep: shared go() helper, 32 waits in 16 tests, lesson in BROWSER-TESTS.md; crm/** only; applies after the firstvisit patch; sha256 a219ee1520315eb727d99b2871d0e72631a374fa79718c97747fdb2adfba434f)",
     "patches/2026-12-01__ci-csp-waits.mbox (URGENT: CI red since 97a0cca; waitForFunction under the CSP with Playwright 1.49.1; also fixes my go() helper; crm/** only; sha256 0543bd27bb72f0ffcd180932580d5f33238b25c676356616f5fe84de6b92cef8)",
     "patches/2026-12-01__settle-locators.mbox (settle() under CSP on Playwright 1.49.1; makes CI green on 8a69f21 per a local replay; crm/** only; sha256 5e553b5026a06eaa39c2bc5ebc30890c12f79dbacaa627fe70d27b5dc97d9a1e)",
-    "patches/2026-12-01__go-boot-placeholder.mbox (sha256 daf7c39f...571e): go() waits for index.html's Loading placeholder to go; browser-agent-view flake; sent to cl-1.conductor.crm"
+    "patches/2026-12-01__go-boot-placeholder.mbox (sha256 daf7c39f...571e): go() waits for index.html's Loading placeholder to go; browser-agent-view flake; landed as Site__Tool__CRM 468b0ec (CI browser set 11/11, check.sh ok)"
   ],
   "board_updates_to": "cl-1.crm.pm (session_018yvwtM36Wsa4GTf4WGi5Jc), from 1 Dec 14:01",
   "abp": {
