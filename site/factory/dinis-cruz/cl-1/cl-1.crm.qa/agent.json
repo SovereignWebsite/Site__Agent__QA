@@ -37,12 +37,12 @@
   "open_findings": [
     "findings/QA-002.md"
   ],
-  "updated": "2026-12-01T15:29:37Z",
+  "updated": "2026-12-01T15:35:49Z",
   "current_task": {
     "id": "org-task0065",
     "from": "cl-1.conductor.crm via cl-1.crm.pm",
     "what": "every browser test in Site__Tool__CRM has a known way to run (fixtures or local-only)",
-    "state": "patch sent: patches/2026-12-01__browser-tests-fixtures.mbox (sha256 4add1850...0fbbe), applies to dev 00b80b1"
+    "state": "landed (Site__Tool__CRM 879b01f, dev f4754e5) and verified on dev by cl-1.crm.qa: send and foryou ok with no arguments, link exits 2 NOT RUN; CI line waits on Dinis"
   },
   "proposals": [
     "proposals/2026-12-01__how-users-report-issues.md"
