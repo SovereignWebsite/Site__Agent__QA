@@ -28,7 +28,7 @@ const results = [];
 const NOISE = [
 ];
 const KNOWN = [
-  // QA-002 (phone header) removed on 1 Dec 17:35 UTC: fixed in v0.1.147 (org-task0076), not sticky under 700 px tall.
+  // QA-002 (phone header) removed on 1 Dec 17:31 UTC: fixed in v0.1.147 (org-task0076), not sticky under 700 px tall.
 ];
 
 async function check(profile, ctx, id, title, fn) {

@@ -39,12 +39,12 @@
   ],
   "regression": {
     "suite": "regression/crm-smoke.mjs, 17 checks (+ passkey-check.cjs)",
-    "last_run": "2026-12-01T17:33:00Z",
+    "last_run": "2026-12-01T17:30:00Z",
     "against": "crm.tool.sovereignweb.site v0.1.149 (Site__Tool__CRM 0c8e4a4), check 12 only",
     "result": "12-phone-header passes: iPhone SE and iPhone 13 header not sticky (0% after scrolling); KNOWN is empty"
   },
   "open_findings": [],
-  "updated": "2026-12-01T17:35:00Z",
+  "updated": "2026-12-01T17:32:14Z",
   "current_task": {
     "id": "org-task0065",
     "from": "cl-1.conductor.crm via cl-1.crm.pm",
