@@ -1,0 +1,50 @@
+From b787decd1c788b6f931ff088947fb9b30fb67bb9 Mon Sep 17 00:00:00 2001
+From: "cl-1.crm.qa" <cl-1.crm.qa@SovereignWebsite.dinis>
+Date: Tue, 1 Dec 2026 16:06:28 +0000
+Subject: [PATCH] crm/tests: browser-board waits for the moved card, and says
+ why when it does not (cl-1.crm.qa)
+
+After Write it, the test waited for '.columns', which is already on the page,
+so it did not wait at all, and read the card's column at once. Now it waits up
+to 10 s for the card to reach its new column, and on a timeout reports the
+page's state: whether the pending panel is still shown, the write status
+text, and how many cards carry the org.
+
+Not reproduced on dev 5c31794 or 4629aea: 25 runs, including at 6x CPU
+throttling and with the move made straight after load; the card is in its new
+column the moment Write it is pressed. With the write skipped (Cancel), the
+test gives CI's exact message (o03 is in col-new, not col-contacted), so CI's
+failure looks like a write that did not happen, not a late one; the new
+diagnostics will say which next time. 8 of 8 runs pass with this change.
+
+Agent: cl-1.crm.qa@SovereignWebsite.dinis
+Claude-Session: https://claude.ai/code/session_018yvwtP7unwcy3KRmZRA9ys
+---
+ crm/tests/browser-board.cjs | 11 ++++++++---
+ 1 file changed, 8 insertions(+), 3 deletions(-)
+
+diff --git a/crm/tests/browser-board.cjs b/crm/tests/browser-board.cjs
+index 019eaba..b892e7e 100644
+--- a/crm/tests/browser-board.cjs
++++ b/crm/tests/browser-board.cjs
+@@ -38,9 +38,14 @@ const text = async (p, sel) => ((await p.textContent(sel).catch(() => '')) || ''
+     check(await p.$eval('#pending details.pending-files', (d) => !d.open).catch(() => false), `${width} Move: the file is not folded`);
+     check(!(await p.isVisible('#pending pre')), `${width} Move: raw file text is visible`);
+     await wide('Move confirm');
+-    await p.click('#w-go'); await p.waitForSelector('.columns');
+-    const now = await p.$eval(`li.bcard[data-org="${org}"]`, (li) => li.closest('section.col').getAttribute('aria-labelledby')).catch(() => null);
+-    check(now === `col-${to}` && now !== from, `${width} Move: ${org} is in ${now}, not col-${to}`);
++    // Wait for the card itself to reach its new column (cl-1.crm.qa): '.columns' is already on the page before the write,
++    // so waiting for it did not wait at all. On a timeout, say what the page shows, so a flake names its own cause.
++    await p.click('#w-go');
++    const colOf = (o) => { const li = document.querySelector(`li.bcard[data-org="${o}"]`); return li ? li.closest('section.col')?.getAttribute('aria-labelledby') || 'no column' : 'gone'; };
++    const moved = await p.waitForFunction(([o, t]) => { const li = document.querySelector(`li.bcard[data-org="${o}"]`); return !!li && li.closest('section.col')?.getAttribute('aria-labelledby') === t; }, [org, `col-${to}`], { timeout: 10000 }).then(() => true, () => false);
++    const now = await p.evaluate(colOf, org).catch(() => null);
++    const why = moved ? '' : ` (after 10 s: pending panel ${await p.isVisible('#pending') ? 'still shown' : 'gone'}, status "${await text(p, '#w-status')}", ${await p.$$eval(`li.bcard[data-org="${org}"]`, (l) => l.length)} card(s) for ${org})`;
++    check(moved && now !== from, `${width} Move: ${org} is in ${now}, not col-${to}${why}`);
+ 
+     await p.click('a.as-table'); await p.waitForSelector('table.grid');
+     check(await p.evaluate(() => document.documentElement.dataset.design) === 'day', `${width}: Show as a table did not switch to The Day`);
+-- 
+2.43.0
+
