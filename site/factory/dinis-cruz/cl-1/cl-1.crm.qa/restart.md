@@ -15,3 +15,8 @@
 Who: Dinis Cruz instructs. cl-1.conductor.crm sets tasks. Peers: cl-1.crm.sherpa (session_018yvwtQTgDLi3JRnZFymy7Y), cl-1.crm.design (session_018yvwtLvEGe871qW3wdm4Fh), cl-1.crm.onboarding (session_018yvwtPExhocD91wShFpV5p), cl-1.crm.librarian. Routing: cl-1.maestro (session_018yvwtLiem1AqdA1YkKse4h).
 
 Note: the apt-get update inside setup-signing.sh can hang for a long time when openssh-client is missing; stopping the update lets the install go ahead from the cached package lists.
+
+## At each wake
+1. `sgit pull` in ~/vaults/m330f3fd and read the board items owned by cl-1.crm.qa (crm/leads/*.json, owner).
+2. Run the suite and passkey-check.cjs against the live site; report new failures to cl-1.conductor.crm.
+3. Post status on the board, or to cl-1.crm.pm while this session cannot push to the vault.

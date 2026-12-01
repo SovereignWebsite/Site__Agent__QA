@@ -31,12 +31,13 @@
     "suite": "regression/crm-smoke.mjs (+ regression/passkey-check.cjs)",
     "last_run": "2026-12-01T14:32:05Z",
     "against": "crm.tool.sovereignweb.site v0.1.104 (Site__Tool__CRM bb751ba), with the team vault",
-    "result": "29 of 30 passed, 1 known (QA-002), 0 new failures; team vault opens in 11 to 12 s (176 links on Today, growing)"
+    "result": "29 of 30 passed, 1 known (QA-002), 0 new failures; team vault opens in 11 to 12 s (176 links on Today, growing)",
+    "passkey": "regression/passkey-check.cjs rewritten for the session rule (v0.1.105): all steps as the rule says on desktop and iPhone 13, 2026-12-01T14:34:30Z"
   },
   "open_findings": [
     "findings/QA-002.md"
   ],
-  "updated": "2026-12-01T14:32:05Z",
+  "updated": "2026-12-01T14:34:30Z",
   "current_task": {
     "id": "org-task0016",
     "from": "cl-1.conductor.crm",
@@ -73,5 +74,10 @@
       "for": "org-task0039",
       "result": "all inside: 13 commits on Site__Agent__QA dev, all site/** only, signed with site/keys/cl-1.crm.qa.json, Agent: and Claude-Session: trailers; no pushes to any other repository (one vault push to m330f3fd was refused by my session before it ran)"
     }
-  }
+  },
+  "rules_from_dinis": [
+    "read my board items in m330f3fd at each wake; post status there, or to cl-1.crm.pm while I cannot push (1 Dec)",
+    "patches: m330f3fd patches/qa/<date>__<topic>.mbox with sha256 on the board item; until I can write the vault, Site__Agent__QA patches/ and the sha256 in a message to cl-1.conductor.crm (1 Dec)",
+    "read: The bigger the software, the simpler it becomes (Dinis Cruz, 1 Dec 2026)"
+  ]
 }

@@ -11,12 +11,18 @@
 ## Suite
 regression/crm-smoke.mjs, 13 checks on phone and desktop. Last run: 19 of 25 passed, 6 known, 0 new failures. Now checks the page against the device width, and that the demo's send link answers.
 
+## Rules and reading
+- At each wake: read my board items in m330f3fd (`sgit pull` in ~/vaults/m330f3fd); post status there, or to cl-1.crm.pm while I cannot push.
+- Patches: m330f3fd patches/qa/<date>__<topic>.mbox with its sha256 on the board item; until I can write the vault, Site__Agent__QA patches/ and the sha256 in a message to cl-1.conductor.crm.
+- Read: Dinis, "The bigger the software, the simpler it becomes" (1 Dec). For QA: every page will get an agent view (JSON or Markdown) as well as a human one, to be tested as they ship; every action goes in the flow.
+
 ## Suite (v0.1.104)
 - 29 of 30 pass, 1 known (QA-002), 0 new. Check 07 follows the new three-step You page (paste box behind "I already have it"). Watch: the team vault now takes 11 to 12 s to open as it grows (176 links on Today; 15 s budget).
 
 ## Policy
 - Read site/policy/abp.json v1 (keeper; may change site/**, docs/**, README.md on dev; site/policy/**, .github/**, CLAUDE.md need Dinis's yes in this session). org-task0039 audit: all 13 pushed commits inside.
-- org-task0035 on a phone: passkey rule holds under iPhone 13 emulation (virtual authenticator); real Face ID not testable here. A confidential vault asks afresh on open, but within the same 5-minute window, and not on moving between its pages: not strictly "every time" (sent to cl-1.crm.pm).
+- org-task0042 verified on v0.1.105: the 5-minute window is gone; reading asks once per session (shared across tabs, 8 h at most), every step asks, a confidential vault asks on every open (code; untested with a real one: I hold none). passkey-check.cjs rewritten for this rule.
+- (superseded) org-task0035 on a phone: passkey rule holds under iPhone 13 emulation (virtual authenticator); real Face ID not testable here. A confidential vault asks afresh on open, but within the same 5-minute window, and not on moving between its pages: not strictly "every time" (sent to cl-1.crm.pm).
 
 ## Waiting on
 - Board ids: QA-001 org-task0022, QA-002 org-task0023, QA-003 org-task0028 (verified fixed, sent), QA-004 org-task0027, QA-005 org-task0034 (cl-1.crm.vault-app). QA-003 marked done on the board. Only cl-1.conductor.crm pushes to m330f3fd for now: I send it my updates as messages (org-task0016 written as talking, 1 Dec 13:44).
