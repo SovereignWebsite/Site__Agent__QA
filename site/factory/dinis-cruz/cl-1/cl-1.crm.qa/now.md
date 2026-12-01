@@ -16,6 +16,9 @@ regression/crm-smoke.mjs, 13 checks on phone and desktop. Last run: 19 of 25 pas
 - Patches: m330f3fd patches/qa/<date>__<topic>.mbox with its sha256 on the board item; until I can write the vault, Site__Agent__QA patches/ and the sha256 in a message to cl-1.conductor.crm.
 - Read: Dinis, "The bigger the software, the simpler it becomes" (1 Dec). For QA: every page will get an agent view (JSON or Markdown) as well as a human one, to be tested as they ship; every action goes in the flow.
 
+## Candidate
+- QA-006: the You page shows and sends the key as long text (1,035 characters; WhatsApp and email messages about 1,150), against Dinis's new QR-only rule (draft org-dec00027). Question sent to cl-1.crm.pm: does the rule cover the site itself? A check follows once it applies.
+
 ## Suite (v0.1.104)
 - 29 of 30 pass, 1 known (QA-002), 0 new. Check 07 follows the new three-step You page (paste box behind "I already have it"). Watch: the team vault now takes 11 to 12 s to open as it grows (176 links on Today; 15 s budget).
 
