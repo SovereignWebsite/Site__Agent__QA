@@ -28,6 +28,9 @@ regression/crm-smoke.mjs, 13 checks on phone and desktop. Last run: 19 of 25 pas
 ## browser-board flake (16:10 UTC, from cl-1.conductor.crm)
 - Not reproduced (25 runs, 6x CPU throttle, move right after load): the card is in its new column the moment Write it is pressed. The test's wait for '.columns' did not wait (already on the page). With the write skipped, the test gives CI's exact message, so CI looks like a write that did not happen. Patch (crm/** only): patches/2026-12-01__browser-board-wait.mbox, sha256 448a43ca...; waits for the card, and reports the page's state on a timeout.
 
+## CI green again on f856a1d (17:34 UTC, from cl-1.conductor.crm)
+- settle-locators landed as f856a1d on dev; CI's CRM tests passed there, the first green since 97a0cca (signers also passed). Closed.
+
 ## CI red since 97a0cca (17:00 UTC, urgent, from cl-1.conductor.crm)
 - Cause: CI's Playwright 1.49.1 polls waitForFunction with eval inside the page when not true at once; the CSP refuses eval. My go() helper (74c90f5) had the same trap and made 6 more CI tests fail under 1.49.1. Reproduced locally with playwright@1.49.1.
 - Patch patches/2026-12-01__ci-csp-waits.mbox: locators in go.cjs, outbox, ask (9), coldwalk, invite; BROWSER-TESTS.md note. All 10 CI browser tests pass in CI's order on 1.49.1 and 1.63. Suggested .github change for Dinis: a newer Playwright pin.
