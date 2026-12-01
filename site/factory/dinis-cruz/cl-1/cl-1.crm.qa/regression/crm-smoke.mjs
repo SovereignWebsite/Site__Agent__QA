@@ -26,8 +26,6 @@ const results = [];
 // regression still stands out. Remove an entry once its fix is live and the check passes.
 const KNOWN = [
   { id: 'QA-002', check: '12-phone-header', match: /header takes/ },
-  { id: 'QA-005', check: '14-real-open', match: /took \d+ s, over the 15 s budget/ },
-  { id: 'QA-004', check: '13-send-link', match: /email-cell\.agenticcells\.site\/app\/send\.html.* 404/ },
 ];
 
 async function check(profile, ctx, id, title, fn) {
@@ -35,14 +33,19 @@ async function check(profile, ctx, id, title, fn) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(scrub('pageerror: ' + e.message)));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(scrub('console: ' + m.text())); });
-  page.on('response', (r) => { if (r.status() >= 400 && r.url().startsWith(BASE)) errors.push(`http ${r.status()}: ${r.url()}`); });
+  // The vault service answers 404 to its own probe for a ref that does not exist yet (noted under QA-005): count those,
+  // so the console line each one makes is not taken for a fault of this site.
+  let refProbes = 0;
+  page.on('response', (r) => { if (r.status() >= 400 && r.url().startsWith(BASE)) errors.push(`http ${r.status()}: ${r.url()}`);
+    if (r.status() === 404 && /dev\.send\.sgraph\.ai\/api\/vault\/read\/[^/]+\/bare\/refs\//.test(r.url())) refProbes++; });
   const started = Date.now();
   let ok = true, detail = '';
   try { detail = scrub((await fn(page)) || ''); } catch (e) { ok = false; detail = scrub(e.message.split('\n')[0]); }
   const shot = path.join(OUT, `${id}-${profile}.png`);
   await page.screenshot({ path: shot, fullPage: false }).catch(() => {});
   // Console errors fail a check only when they come from this site's own scripts.
-  const own = errors.filter((e) => !/favicon/.test(e));
+  let probes = refProbes;
+  const own = errors.filter((e) => !/favicon/.test(e)).filter((e) => !(/console: Failed to load resource: .* 404/.test(e) && probes-- > 0));
   if (ok && own.length) { ok = false; detail = (detail ? detail + '; ' : '') + own.slice(0, 3).join(' | '); }
   const known = ok ? null : KNOWN.find((k) => k.check === id && k.match.test(detail));
   results.push({ id, title, profile, ok, known: known?.id || null, ms: Date.now() - started, detail, errors: own, screenshot: shot });
@@ -171,13 +174,17 @@ for (const [profile, opts] of Object.entries(PROFILES)) {
     return (await page.textContent('h1')).trim() + ': ' + ((await page.textContent('main p')) || '').trim().slice(0, 100);
   });
 
-  await check(profile, ctx, '13-send-link', 'Demo: "Review and send" opens a page that exists', async (page) => {
+  await check(profile, ctx, '13-send-link', 'Demo: "Review the draft" opens the draft', async (page) => {
     await appReady(page, '#/today');
-    const href = await page.getAttribute('a.button:has-text("Review and send")', 'href', { timeout: 10000 });
-    if (!href) throw new Error('no Review and send button on Today');
-    const r = await page.request.get(href, { maxRedirects: 5 });
-    if (r.status() >= 400) throw new Error(`${href} answers ${r.status()}`);
-    return `${href} answers ${r.status()}`;
+    const link = page.locator('a.button', { hasText: /Review (the draft|and send)/ }).first();
+    const href = await link.getAttribute('href', { timeout: 10000 });
+    if (/^https?:/.test(href)) { const r = await page.request.get(href, { maxRedirects: 5 }); if (r.status() >= 400) throw new Error(`${href} answers ${r.status()}`); return `${href} answers ${r.status()}`; }
+    await link.click();
+    await page.waitForFunction((h) => location.hash === h, href, { timeout: 10000 });
+    await page.waitForTimeout(800);
+    const h1 = ((await page.textContent('h1')) || '').trim();
+    if (!h1 || /not found|nothing here/i.test(h1)) throw new Error(`${href} shows "${h1}"`);
+    return `${href}: "${h1.slice(0, 60)}"`;
   });
 
   await check(profile, ctx, '11-vault-app', 'Vault app host answers', async (page) => {

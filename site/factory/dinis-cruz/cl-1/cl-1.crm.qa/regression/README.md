@@ -20,7 +20,7 @@ NODE_PATH=$(npm root -g) node crm-smoke.mjs [base-url] [out-dir]
 | 10-for-you | For you | the page renders for a logged-in browser |
 | 11-vault-app | The vault app | the SG/Send vault app host answers |
 | 12-phone-header | Phone layout | the sticky header takes at most 20% of the screen |
-| 13-send-link | Demo send | "Review and send" on Today goes to a page that answers |
+| 13-send-link | Demo send | "Review the draft" on Today opens the draft in the app (or, for an outside link, the page answers) |
 | 14-real-open | Open a vault (real) | the team vault m330f3fd opens to Today within 15 s, with its name shown |
 | 15-vault-app | The vault app (real) | a vault listed on You opens in the vault app (desktop), in a tab with no opener |
 

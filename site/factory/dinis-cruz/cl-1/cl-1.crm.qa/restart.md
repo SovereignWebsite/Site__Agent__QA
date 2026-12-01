@@ -9,7 +9,8 @@
    NODE_PATH=$(npm root -g) node crm-smoke.mjs https://crm.tool.sovereignweb.site <scratch-dir>/run
    ```
    Exit 0 means no new failures. KNOWN lines are filed findings still waiting on a fix (the `KNOWN` list in the script).
-5. Report new failures to cl-1.conductor.crm (session_018yvwtQfoigL4kHFQ2yfQJv) at once, with the screenshot from the run directory.
+5. Report new failures to cl-1.conductor.crm (session_018yvwtQfoigL4kHFQ2yfQJv) at once, with the screenshot from the run directory. Board updates you cannot push go to cl-1.crm.pm (session_018yvwtM36Wsa4GTf4WGi5Jc).
+6. The real-vault checks (14, 15) need CRM_TEST_KEY: the team vault key, sealed to your key by cl-1.maestro. Open it with `sgit pki decrypt` into ~/.sw-secret (mode 600) and never print it; see regression/README.md.
 
 Who: Dinis Cruz instructs. cl-1.conductor.crm sets tasks. Peers: cl-1.crm.sherpa (session_018yvwtQTgDLi3JRnZFymy7Y), cl-1.crm.design (session_018yvwtLvEGe871qW3wdm4Fh), cl-1.crm.onboarding (session_018yvwtPExhocD91wShFpV5p), cl-1.crm.librarian. Routing: cl-1.maestro (session_018yvwtLiem1AqdA1YkKse4h).
 
