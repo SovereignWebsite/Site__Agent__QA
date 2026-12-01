@@ -34,12 +34,12 @@
   ],
   "regression": {
     "suite": "regression/crm-smoke.mjs, 18 checks (+ passkey-check.cjs)",
-    "last_run": "2026-12-01T21:43:51Z",
-    "against": "crm.tool.sovereignweb.site v0.1.193 (Site__Tool__CRM e6427ff), with the team vault",
-    "result": "33 of 34 at first: 14-real-open took 17 s on the phone once (15 s budget); 4 re-runs 8 to 10 s on phone and desktop, so a one-off; passkey rule ok; 35 open tasks and 41 decisions on board and Today"
+    "last_run": "2026-12-01T22:42:27Z",
+    "against": "crm.tool.sovereignweb.site v0.1.202 (Site__Tool__CRM e478210), with the team vault",
+    "result": "33 of 34 at first: 15-vault-app lost a page to a navigation again (2.3 s in); the addVault and More retries now wait longer (6 tries, 2 s) and the vault-app tab's opener check retries after it loads; 15 alone 3 of 3, checks 10 to 18 together 16 of 16; passkey rule ok; vault opens in 10 s; 36 open tasks and 41 decisions on board and Today"
   },
   "open_findings": [],
-  "updated": "2026-12-01T21:46:07Z",
+  "updated": "2026-12-01T22:46:20Z",
   "current_task": {
     "id": "org-task0065",
     "from": "cl-1.conductor.crm via cl-1.crm.pm",

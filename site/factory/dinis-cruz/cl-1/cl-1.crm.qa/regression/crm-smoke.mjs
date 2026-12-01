@@ -305,7 +305,7 @@ for (const [profile, opts] of Object.entries(PROFILES)) {
       // The app can reopen the last vault (a navigation) while this runs, in a context that opened one before: retry.
       for (let i = 0; ; i++) {
         try { await page.waitForLoadState('networkidle'); await page.evaluate(async (k) => { const ME = await import('/app/me.js'); await ME.addVault(k, 'CRM team (QA test)', 'team'); }, TEST_KEY); break; }
-        catch (e) { if (i >= 2 || !/context was destroyed|navigation/i.test(e.message)) throw e; await page.waitForTimeout(1000); }
+        catch (e) { if (i >= 5 || !/context was destroyed|navigation/i.test(e.message)) throw e; await page.waitForTimeout(2000); }
       }
       await appReady(page, '#/me');
       await page.reload({ waitUntil: 'networkidle' });
@@ -314,11 +314,17 @@ for (const [profile, opts] of Object.entries(PROFILES)) {
       // The app can reopen the last vault (a navigation) here too: retry, as for addVault above.
       for (let i = 0; ; i++) {
         try { await page.locator('[data-vaultapp]').first().waitFor({ state: 'attached', timeout: 20000 }); await page.evaluate(() => { for (const d of document.querySelectorAll('details.you-more')) d.open = true; }); break; }
-        catch (e) { if (i >= 2 || !/context was destroyed|navigation/i.test(e.message)) throw e; await page.waitForTimeout(1000); }
+        catch (e) { if (i >= 5 || !/context was destroyed|navigation/i.test(e.message)) throw e; await page.waitForTimeout(2000); }
       }
       await page.locator('[data-vaultapp]').first().waitFor({ state: 'visible', timeout: 5000 });
       const [pop] = await Promise.all([ctx.waitForEvent('page', { timeout: 20000 }), page.click('[data-vaultapp]')]);
-      if (await pop.evaluate(() => window.opener !== null)) throw new Error('the vault app tab has an opener');
+      // The vault app's tab can still be redirecting when it opens: read window.opener once it has loaded, with retries.
+      let opener = null;
+      for (let i = 0; ; i++) {
+        try { await pop.waitForLoadState('domcontentloaded'); opener = await pop.evaluate(() => window.opener !== null); break; }
+        catch (e) { if (i >= 5 || !/context was destroyed|navigation/i.test(e.message)) throw e; await pop.waitForTimeout(1000); }
+      }
+      if (opener) throw new Error('the vault app tab has an opener');
       // The vault app draws the vault inside a frame: look in every frame for the vault's name.
       const t0 = Date.now(); let seen = false;
       while (!seen && Date.now() - t0 < 60000) {
