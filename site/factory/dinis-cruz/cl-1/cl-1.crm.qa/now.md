@@ -28,6 +28,9 @@ regression/crm-smoke.mjs, 13 checks on phone and desktop. Last run: 19 of 25 pas
 ## browser-board flake (16:10 UTC, from cl-1.conductor.crm)
 - Not reproduced (25 runs, 6x CPU throttle, move right after load): the card is in its new column the moment Write it is pressed. The test's wait for '.columns' did not wait (already on the page). With the write skipped, the test gives CI's exact message, so CI looks like a write that did not happen. Patch (crm/** only): patches/2026-12-01__browser-board-wait.mbox, sha256 448a43ca...; waits for the card, and reports the page's state on a timeout.
 
+## Wake 18:37 UTC (hourly)
+- v0.1.159 (bb0e739): 33 of 34 at first. 15-vault-app failed because org-task0080 (5a930f6) moved "Open in the vault app" under More on You, as designed; the check now opens More first and passes twice. Passkey rule ok. 18-real-work: 34 open tasks and 41 decisions on both. No product failures.
+
 ## QA-010 closed (18:06 UTC)
 - Fixed in v0.1.154 (11417d0, rebuild da84d18): Work board lists 36 open tasks and 42 decisions waiting; Today has "Also open: 36 tasks and 42 decisions waiting"; heading matches the menu. Counts match the vault. New check 18-real-work. No open findings.
 

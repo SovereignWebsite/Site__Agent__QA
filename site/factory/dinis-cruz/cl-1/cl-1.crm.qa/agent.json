@@ -34,12 +34,12 @@
   ],
   "regression": {
     "suite": "regression/crm-smoke.mjs, 18 checks (+ passkey-check.cjs)",
-    "last_run": "2026-12-01T17:39:25Z",
-    "against": "crm.tool.sovereignweb.site v0.1.150 (Site__Tool__CRM f856a1d), with the team vault",
-    "result": "32 of 32 passed, 0 known, 0 new failures; passkey rule ok; team vault opens in 9 to 12 s; Today shows 4 open leads (QA-010)"
+    "last_run": "2026-12-01T18:43:04Z",
+    "against": "crm.tool.sovereignweb.site v0.1.159 (Site__Tool__CRM bb0e739), with the team vault",
+    "result": "34 of 34 after a test fix (15-vault-app first failed: the vault-app button moved under More on You, org-task0080); passkey rule ok; team vault opens in 9 to 12 s; 34 open tasks and 41 decisions on the board and Today"
   },
   "open_findings": [],
-  "updated": "2026-12-01T18:07:32Z",
+  "updated": "2026-12-01T18:45:50Z",
   "current_task": {
     "id": "org-task0065",
     "from": "cl-1.conductor.crm via cl-1.crm.pm",
