@@ -10,6 +10,10 @@ import path from 'node:path';
 // require() so the globally installed Playwright is found (NODE_PATH=$(npm root -g)), as ESM imports ignore NODE_PATH.
 const { chromium, devices } = createRequire(import.meta.url)('playwright');
 
+// Optional: CRM_TEST_KEY, the key of the NON-CONFIDENTIAL team vault (m330f3fd), from the session's own sealed copy.
+// With it, checks 14 and 15 open the real vault. It is never printed: error text is scrubbed of it.
+const TEST_KEY = process.env.CRM_TEST_KEY || '';
+const scrub = (t) => (TEST_KEY ? String(t).split(TEST_KEY).join('<key>') : String(t)).replace(/sgit_[A-Za-z0-9_]+/g, '<key>');
 const BASE = (process.argv[2] || 'https://crm.tool.sovereignweb.site').replace(/\/$/, '');
 const OUT = process.argv[3] || 'out';
 fs.mkdirSync(OUT, { recursive: true });
@@ -23,19 +27,19 @@ const results = [];
 const KNOWN = [
   { id: 'QA-001', check: '10-for-you', match: /http 404: .*\/app\/for\/sha256-[0-9a-f]+\/index\.json/ },
   { id: 'QA-002', check: '12-phone-header', match: /header takes/ },
-  { id: 'QA-003', check: '02-demo-today', match: /wider than the screen.*Joining our team/ },
+  { id: 'QA-005', check: '14-real-open', match: /took \d+ s, over the 15 s budget/ },
   { id: 'QA-004', check: '13-send-link', match: /email-cell\.agenticcells\.site\/app\/send\.html.* 404/ },
 ];
 
 async function check(profile, ctx, id, title, fn) {
   const page = await ctx.newPage();
   const errors = [];
-  page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
-  page.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
+  page.on('pageerror', (e) => errors.push(scrub('pageerror: ' + e.message)));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(scrub('console: ' + m.text())); });
   page.on('response', (r) => { if (r.status() >= 400 && r.url().startsWith(BASE)) errors.push(`http ${r.status()}: ${r.url()}`); });
   const started = Date.now();
   let ok = true, detail = '';
-  try { detail = (await fn(page)) || ''; } catch (e) { ok = false; detail = e.message.split('\n')[0]; }
+  try { detail = scrub((await fn(page)) || ''); } catch (e) { ok = false; detail = scrub(e.message.split('\n')[0]); }
   const shot = path.join(OUT, `${id}-${profile}.png`);
   await page.screenshot({ path: shot, fullPage: false }).catch(() => {});
   // Console errors fail a check only when they come from this site's own scripts.
@@ -189,6 +193,43 @@ for (const [profile, opts] of Object.entries(PROFILES)) {
     if (['sticky', 'fixed'].includes(r.pos) && r.h > 0.2 * r.vh) throw new Error(`header takes ${r.h} of ${r.vh} px (${Math.round(100 * r.h / r.vh)}%)`);
     return `${r.h} of ${r.vh} px`;
   });
+
+  if (TEST_KEY) {
+    await check(profile, ctx, '14-real-open', 'Open a vault: the team vault opens to Today within 15 s', async (page) => {
+      // The vault service's ref probe can answer 404 while opening; only this site's own 4xx count here.
+      await appReady(page, '#/open');
+      await page.fill('#k-crm', TEST_KEY);
+      const t0 = Date.now();
+      await page.click('form#open button[type=submit]');
+      await page.waitForFunction(() => location.hash === '#/today', null, { timeout: 90000 });
+      const secs = Math.round((Date.now() - t0) / 1000);
+      const n = await page.locator('a[href^="#/company/"]').count();
+      if (!/Vault: CRM team/.test(await page.textContent('body'))) throw new Error('opened, but the vault name is not shown');
+      if (secs > 15) throw new Error(`took ${secs} s, over the 15 s budget (${n} links on Today)`);
+      return `${secs} s, ${n} links on Today`;
+    });
+    if (profile === 'desktop') await check(profile, ctx, '15-vault-app', 'You page: a listed vault opens in the vault app, with no opener', async (page) => {
+      await appReady(page, '#/me');
+      if (await page.locator('#login').count()) { await page.fill('#li-name', 'QA Tester (made up)'); await page.click('#login button[type=submit]'); }
+      await page.waitForSelector('img.qr, [data-openv]', { timeout: 30000 });
+      // Stands in for the sealed-QR hand-over: the app's own addVault, with the test vault.
+      await page.evaluate(async (k) => { const ME = await import('/app/me.js'); await ME.addVault(k, 'CRM team (QA test)', 'team'); }, TEST_KEY);
+      await page.reload({ waitUntil: 'networkidle' });
+      await page.waitForSelector('[data-vaultapp]', { timeout: 20000 });
+      const [pop] = await Promise.all([ctx.waitForEvent('page', { timeout: 20000 }), page.click('[data-vaultapp]')]);
+      if (await pop.evaluate(() => window.opener !== null)) throw new Error('the vault app tab has an opener');
+      // The vault app draws the vault inside a frame: look in every frame for the vault's name.
+      const t0 = Date.now(); let seen = false;
+      while (!seen && Date.now() - t0 < 60000) {
+        for (const f of pop.frames()) { if (/CRM team/.test(await f.evaluate(() => document.body?.innerText || '').catch(() => ''))) { seen = true; break; } }
+        if (!seen) await pop.waitForTimeout(1000);
+      }
+      if (!seen) throw new Error('the vault app did not show the vault within 60 s');
+      const host = new URL(pop.url()).host;
+      await pop.close();
+      return `opened on ${host}`;
+    });
+  }
 
   await ctx.close();
 }

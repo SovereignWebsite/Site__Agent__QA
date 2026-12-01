@@ -21,6 +21,8 @@ NODE_PATH=$(npm root -g) node crm-smoke.mjs [base-url] [out-dir]
 | 11-vault-app | The vault app | the SG/Send vault app host answers |
 | 12-phone-header | Phone layout | the sticky header takes at most 20% of the screen |
 | 13-send-link | Demo send | "Review and send" on Today goes to a page that answers |
+| 14-real-open | Open a vault (real) | the team vault m330f3fd opens to Today within 15 s, with its name shown |
+| 15-vault-app | The vault app (real) | a vault listed on You opens in the vault app (desktop), in a tab with no opener |
 
 Every check also fails on a console error or an HTTP 4xx/5xx from the CRM's own host. A filed finding still waiting on a fix is listed in `KNOWN` in the script and shows as KNOWN, so a new failure still stands out.
 

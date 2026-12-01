@@ -29,17 +29,17 @@
   ],
   "regression": {
     "suite": "regression/crm-smoke.mjs",
-    "last_run": "2026-12-01T13:27:39Z",
-    "against": "crm.tool.sovereignweb.site v0.1.86 (Site__Tool__CRM dev 92ff248)",
-    "result": "19 of 25 passed, 6 known (QA-001 to QA-004), 0 new failures"
+    "last_run": "2026-12-01T13:41:55Z",
+    "against": "crm.tool.sovereignweb.site v0.1.92 (Site__Tool__CRM dev 5c07a5a), with the team vault",
+    "result": "21 of 28 passed, 7 known (QA-001, 002, 004, 005), 0 new failures"
   },
   "open_findings": [
     "findings/QA-001.md",
     "findings/QA-002.md",
-    "findings/QA-003.md",
-    "findings/QA-004.md"
+    "findings/QA-004.md",
+    "findings/QA-005.md"
   ],
-  "updated": "2026-12-01T13:30:42Z",
+  "updated": "2026-12-01T13:41:55Z",
   "current_task": {
     "id": "org-task0016",
     "from": "cl-1.conductor.crm",
@@ -55,5 +55,8 @@
       "name": "CRM team",
       "access": "read (key sealed by cl-1.maestro, signature verified 2026-12-01); key kept in session only"
     }
+  ],
+  "closed_findings": [
+    "findings/QA-003.md (fixed v0.1.92, verified)"
   ]
 }
