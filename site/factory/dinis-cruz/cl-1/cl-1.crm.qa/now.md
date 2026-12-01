@@ -11,13 +11,16 @@
 ## Suite
 regression/crm-smoke.mjs, 13 checks on phone and desktop. Last run: 19 of 25 passed, 6 known, 0 new failures. Now checks the page against the device width, and that the demo's send link answers.
 
+## Suite (v0.1.104)
+- 29 of 30 pass, 1 known (QA-002), 0 new. Check 07 follows the new three-step You page (paste box behind "I already have it"). Watch: the team vault now takes 11 to 12 s to open as it grows (176 links on Today; 15 s budget).
+
 ## Policy
 - Read site/policy/abp.json v1 (keeper; may change site/**, docs/**, README.md on dev; site/policy/**, .github/**, CLAUDE.md need Dinis's yes in this session). org-task0039 audit: all 13 pushed commits inside.
 - org-task0035 on a phone: passkey rule holds under iPhone 13 emulation (virtual authenticator); real Face ID not testable here. A confidential vault asks afresh on open, but within the same 5-minute window, and not on moving between its pages: not strictly "every time" (sent to cl-1.crm.pm).
 
 ## Waiting on
 - Board ids: QA-001 org-task0022, QA-002 org-task0023, QA-003 org-task0028 (verified fixed, sent), QA-004 org-task0027, QA-005 org-task0034 (cl-1.crm.vault-app). QA-003 marked done on the board. Only cl-1.conductor.crm pushes to m330f3fd for now: I send it my updates as messages (org-task0016 written as talking, 1 Dec 13:44).
-- Dinis answered (13:57): no WhatsApp, no email, no public GitHub issues; reports happen offline. Patch sent instead: patches/2026-12-01__copy-a-problem-report.patch, a footer button that builds a scrubbed report and copies it (sends nothing). Tested on iPhone SE and desktop (26 checks); tools/check.sh passes; applies cleanly to dev 8504a19. Rebased onto crm/site/ after the move (applies to dev e47c227): source in crm/site/, built copies in site/app/, a browser test crm/tests/browser-report.cjs; node --test, drift-check, leak-scan, tools/check.sh all pass. Waiting on cl-1.conductor.crm to land it.
+- Dinis answered (13:57): no WhatsApp, no email, no public GitHub issues; reports happen offline. Patch sent instead: patches/2026-12-01__copy-a-problem-report.patch, a footer button that builds a scrubbed report and copies it (sends nothing). Tested on iPhone SE and desktop (26 checks); tools/check.sh passes; applies cleanly to dev 8504a19. Rebased onto crm/site/ after the move (applies to dev e47c227): source in crm/site/, built copies in site/app/, a browser test crm/tests/browser-report.cjs; node --test, drift-check, leak-scan, tools/check.sh all pass. Landed by cl-1.conductor.crm (7ca72ec), live in v0.1.104 and verified on phone and desktop (suite check 16-report). Adding it to crm-tests.yml is .github: cl-1.crm.pm puts it to Dinis.
 - Write access to m330f3fd: Dinis said yes (relayed by cl-1.maestro; the proxy injects the vault service credential), but my session's permission check refused the push. It needs Dinis's word in this session. Meanwhile cl-1.crm.pm writes my board updates.
 - m330f3fd: received from cl-1.maestro, signature verified, cloned (read). Pushing needs an SG/Send access token, which I do not have; my org-task0016 update is committed locally and waits. On the board, QA-001 is org-task0022 (admin-dev) and QA-002 is org-task0023 (design).
 - Real-vault flows tested with m330f3fd (phone and desktop): open a vault works; Today, the board and task pages render; a listed vault opens from You and in the vault app. New QA-005 (medium-high): opening takes 35 to 40 s, because vault.js reads 143 files one at a time. Still not covered: a real sealed QR picture end to end.

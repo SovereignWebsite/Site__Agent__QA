@@ -142,7 +142,9 @@ for (const [profile, opts] of Object.entries(PROFILES)) {
 
   await check(profile, ctx, '07-sealed-bad', 'Add a vault: a code that is not sealed is refused clearly', async (page) => {
     await appReady(page, '#/me');
-    await page.waitForSelector('#rc-text', { timeout: 30000 });
+    await page.waitForSelector('#rc-text', { state: 'attached', timeout: 30000 });
+    // Since v0.1.104 (the three-step You page) the paste box sits behind "I already have it: paste the link or code".
+    if (!(await page.locator('#rc-text').isVisible())) await page.getByText(/I already have it/).first().click();
     await page.fill('#rc-text', 'm1.not-a-real-sealed-code');
     await page.click('#receive button[type=submit]');
     await page.waitForFunction(() => /Not opened/.test(document.querySelector('#rc-status')?.textContent || ''), null, { timeout: 15000 });
@@ -185,6 +187,31 @@ for (const [profile, opts] of Object.entries(PROFILES)) {
     const h1 = ((await page.textContent('h1')) || '').trim();
     if (!h1 || /not found|nothing here/i.test(h1)) throw new Error(`${href} shows "${h1}"`);
     return `${href}: "${h1.slice(0, 60)}"`;
+  });
+
+  await check(profile, ctx, '16-report', 'Copy a problem report: builds a scrubbed report, copies it, sends nothing', async (page) => {
+    await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: BASE });
+    const hosts = new Set(); page.on('request', (r) => hosts.add(new URL(r.url()).host));
+    await appReady(page, '#/me?invite=case-ab12&by=Someone&wa=447700900123&mail=x%40example.com');
+    hosts.clear();
+    await page.evaluate(() => console.warn('qa: report check'));
+    await page.click('#report-open');
+    await page.fill('#rp-what', 'QA check: made-up problem');
+    await page.waitForTimeout(400);
+    const t = await page.inputValue('#rp-text');
+    if (!/What happened: QA check: made-up problem/.test(t)) throw new Error('description missing from the report');
+    if (!/Page: \/app\/#\/me\n/.test(t)) throw new Error('route not kept or query not stripped');
+    if (/447700|example\.com|case-ab12|Someone/.test(t)) throw new Error('invite data in the report');
+    const ver = (t.match(/Site version: (.*)/) || [])[1];
+    if (!ver || /unknown/.test(ver)) throw new Error('no site version in the report');
+    await page.click('#rp-copy'); await page.waitForTimeout(300);
+    const clip = await page.evaluate(() => navigator.clipboard.readText()).catch(() => '');
+    if (clip !== await page.inputValue('#rp-text')) throw new Error('copied text differs from the report');
+    const vw = page.viewportSize().width, box = await page.locator('#report').boundingBox();
+    if (!box || box.x < 0 || box.x + box.width > vw + 1) throw new Error('dialog wider than the screen');
+    const off = [...hosts].filter((h) => h !== new URL(BASE).host);
+    if (off.length) throw new Error('requests left the site: ' + off.join(', '));
+    return `version ${ver}`;
   });
 
   await check(profile, ctx, '11-vault-app', 'Vault app host answers', async (page) => {

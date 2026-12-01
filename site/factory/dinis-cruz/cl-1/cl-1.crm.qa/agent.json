@@ -25,23 +25,18 @@
       "what": "my own push to m330f3fd: the vault service credential is injected by the proxy, but my session permission check refused the push (cl-1.maestro relayed Dinis's yes from another session); needs Dinis's word in this session. Meanwhile cl-1.crm.pm writes my board updates",
       "who": "Dinis Cruz",
       "since": "2026-12-01T14:01:08Z"
-    },
-    {
-      "what": "the Copy a problem report patch (rebased onto crm/site/, applies to dev e47c227) landed on Site__Tool__CRM, or a no; the CI line for crm-tests.yml is in the commit message (I may not change .github there)",
-      "who": "cl-1.conductor.crm",
-      "since": "2026-12-01T14:15:48Z"
     }
   ],
   "regression": {
     "suite": "regression/crm-smoke.mjs (+ regression/passkey-check.cjs)",
-    "last_run": "2026-12-01T14:12:02Z",
-    "against": "crm.tool.sovereignweb.site v0.1.101 (Site__Tool__CRM 37099cf), with the team vault",
-    "result": "27 of 28 passed, 1 known (QA-002), 0 new failures; passkey rule verified (org-task0035)"
+    "last_run": "2026-12-01T14:32:05Z",
+    "against": "crm.tool.sovereignweb.site v0.1.104 (Site__Tool__CRM bb751ba), with the team vault",
+    "result": "29 of 30 passed, 1 known (QA-002), 0 new failures; team vault opens in 11 to 12 s (176 links on Today, growing)"
   },
   "open_findings": [
     "findings/QA-002.md"
   ],
-  "updated": "2026-12-01T14:15:48Z",
+  "updated": "2026-12-01T14:32:05Z",
   "current_task": {
     "id": "org-task0016",
     "from": "cl-1.conductor.crm",
@@ -65,7 +60,7 @@
     "findings/QA-005.md (fixed v0.1.99, verified)"
   ],
   "patches": [
-    "patches/2026-12-01__copy-a-problem-report.patch"
+    "patches/2026-12-01__copy-a-problem-report.patch (landed: Site__Tool__CRM 7ca72ec, live in v0.1.104, verified; CI line for crm-tests.yml waits on Dinis via cl-1.crm.pm)"
   ],
   "board_updates_to": "cl-1.crm.pm (session_018yvwtM36Wsa4GTf4WGi5Jc), from 1 Dec 14:01",
   "abp": {
