@@ -1,27 +1,211 @@
-From e8640d7b4766a77a174d9facea22dffbcbda737a Mon Sep 17 00:00:00 2001
+From 6fe9aff1cc0de8ec4b37509467652fe1fb9900ce Mon Sep 17 00:00:00 2001
 From: "cl-1.crm.qa" <cl-1.crm.qa@SovereignWebsite.dinis>
-Date: Tue, 1 Dec 2026 13:59:48 +0000
-Subject: [PATCH] app: Copy a problem report, a footer button that sends
+Date: Tue, 1 Dec 2026 14:15:27 +0000
+Subject: [PATCH] crm/site: Copy a problem report, a footer button that sends
  nothing (cl-1.crm.qa, org-task0016)
 
-Reports happen offline (Dinis Cruz, 1 Dec 2026: no WhatsApp, no email, no
-public GitHub issues for now), so the page only builds a report and copies it:
-what happened, what was expected, the page and route, the site version, demo
-or vault, the browser, the screen size and the last five errors on the page.
-The route loses everything after '?' (invite links and sealed hand-overs), a
-vault's record ids and name are withheld, and errors are scrubbed of keys,
-emails, phone numbers and long opaque values. No request except /version.json.
-Tested on iPhone SE and desktop (26 checks); tools/check.sh passes.
+Reports happen offline (Dinis Cruz, 1 Dec 2026, relayed by cl-1.conductor.crm:
+no WhatsApp, no email, no public GitHub issues for now), so the page only builds
+a report and copies it: what happened, what was expected, the page and route,
+the site version, demo or vault, the browser, the screen size and the last five
+errors on the page. The route loses everything after '?' (invite links and
+sealed hand-overs), a vault's record ids and name are withheld, and errors are
+scrubbed of keys, emails, phone numbers and long opaque values. No request
+except /version.json.
+
+Source in crm/site/ (report.js, a script tag in index.html, CSS in style.css);
+site/app/ updated from the build (report.js, style.css; the script tag added to
+site/app/index.html by hand, as it carries the share tags). New
+crm/tests/browser-report.cjs (phone and desktop). Checked: node --test (79 pass),
+drift-check, leak-scan, tools/check.sh, browser-report and browser-foryou-index.
+To run it in CI, add to .github/workflows/crm-tests.yml after browser-foryou-index:
+  echo "== browser-report"; node crm/tests/browser-report.cjs
 
 Agent: cl-1.crm.qa@SovereignWebsite.dinis
 Claude-Session: https://claude.ai/code/session_018yvwtP7unwcy3KRmZRA9ys
 ---
- site/app/index.html |  1 +
- site/app/report.js  | 89 +++++++++++++++++++++++++++++++++++++++++++++
- site/app/style.css  |  6 +++
- 3 files changed, 96 insertions(+)
+ crm/site/index.html          |  1 +
+ crm/site/report.js           | 89 ++++++++++++++++++++++++++++++++++++
+ crm/site/style.css           |  6 +++
+ crm/tests/browser-report.cjs | 44 ++++++++++++++++++
+ site/app/index.html          |  1 +
+ site/app/report.js           | 89 ++++++++++++++++++++++++++++++++++++
+ site/app/style.css           |  6 +++
+ 7 files changed, 236 insertions(+)
+ create mode 100644 crm/site/report.js
+ create mode 100644 crm/tests/browser-report.cjs
  create mode 100644 site/app/report.js
 
+diff --git a/crm/site/index.html b/crm/site/index.html
+index e0f3185..fe161f4 100644
+--- a/crm/site/index.html
++++ b/crm/site/index.html
+@@ -59,5 +59,6 @@
+ <script defer src="vendor/sg-vault/v0.2.3/sg-vault/sg-vault--history.js"></script>
+ <script defer src="vendor/sg-vault/v0.2.3/sg-vault/sg-vault--branches.js"></script>
+ <script type="module" src="app.js"></script>
++<script type="module" src="report.js"></script>
+ </body>
+ </html>
+diff --git a/crm/site/report.js b/crm/site/report.js
+new file mode 100644
+index 0000000..fac2374
+--- /dev/null
++++ b/crm/site/report.js
+@@ -0,0 +1,89 @@
++// "Copy a problem report" (cl-1.crm.qa, QA proposal org-task0016; Dinis Cruz, 1 Dec 2026: reports happen offline, so
++// the page sends nothing). One button in the footer opens a small form; the report it builds is copied to the clipboard
++// for the person to paste wherever they talk to the team. It carries what QA needs to reproduce the problem:
++// the page and route, the site version, the browser and screen size, demo or vault, and the last few errors from this
++// page. It never carries a vault id, a key, a sealed code, an email address or a phone number: the route loses
++// everything after "?" (invite links and sealed hand-overs live there), a vault's record ids are withheld, and the
++// errors are scrubbed. Nothing is stored and no request leaves the site except reading /version.json.
++const MAX_ERRORS = 5;
++const errors = [];
++// Remove anything that could be a key, a sealed code, an email address, a phone number or a long opaque value.
++export function scrub(text) {
++  return String(text)
++    .replace(/sgit_[A-Za-z0-9_:+/=-]+/g, '<key>')
++    .replace(/[?#&](open|invite|by|wa|mail)=[^\s&#]*/gi, '')
++    .replace(/[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}/gi, '<email>')
++    .replace(/\+?\d[\d ()-]{7,}\d/g, '<number>')
++    .replace(/[A-Za-z0-9+/=_-]{40,}/g, '<long value>')
++    .slice(0, 300);
++}
++const remember = (msg) => { errors.push(`${new Date().toISOString().slice(11, 19)} ${scrub(msg)}`); if (errors.length > MAX_ERRORS) errors.shift(); };
++addEventListener('error', (e) => remember(e.message || (e.target && e.target.src ? 'could not load ' + new URL(e.target.src, location.href).pathname : 'error')), true);
++addEventListener('unhandledrejection', (e) => remember((e.reason && e.reason.message) || String(e.reason)));
++const origError = console.error.bind(console);
++console.error = (...a) => { remember(a.map((x) => (x && x.message) || String(x)).join(' ')); origError(...a); };
++
++// The route as a person sees it, without the query, and without a real vault's record ids.
++export function routeOf(loc = location, inVault = false) {
++  const hash = (loc.hash || '#/').split('?')[0];
++  const route = inVault ? hash.replace(/^(#\/[a-z-]+\/).+$/, '$1<id>') : hash;
++  return loc.pathname + route;
++}
++const mode = () => { const t = document.querySelector('#mode')?.textContent || ''; return /Demo/.test(t) ? 'demo' : t ? 'a vault (name withheld)' : 'unknown'; };
++async function version() {
++  try { const v = await (await fetch('/version.json', { cache: 'no-store' })).json(); return `${v.version} (${v.commit})`; } catch { return 'unknown'; }
++}
++export async function buildReport({ what = '', expected = '' } = {}) {
++  const inVault = mode() !== 'demo';
++  return [
++    'CRM problem report',
++    `What happened: ${what.trim() || '(not filled in)'}`,
++    `What I expected: ${expected.trim() || '(not filled in)'}`,
++    `Page: ${routeOf(location, inVault)}`,
++    `Site version: ${await version()}`,
++    `Open: ${mode()}`,
++    `Browser: ${navigator.userAgent}`,
++    `Screen: ${innerWidth} x ${innerHeight} px (device pixel ratio ${devicePixelRatio})`,
++    `Time: ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC`,
++    `Recent errors on this page: ${errors.length ? '\n  ' + errors.join('\n  ') : 'none'}`,
++  ].join('\n');
++}
++
++function openForm() {
++  let d = document.querySelector('#report');
++  if (!d) {
++    d = document.createElement('dialog');
++    d.id = 'report';
++    d.className = 'report';
++    d.innerHTML = `<form method="dialog" class="open">
++      <h2>Copy a problem report</h2>
++      <p class="small">Fill in what you can, copy it, then paste it wherever you talk to us. This page sends nothing. Do not include anyone's contact details.</p>
++      <label>What happened <textarea id="rp-what" rows="3"></textarea></label>
++      <label>What you expected <textarea id="rp-expected" rows="2"></textarea></label>
++      <label class="small">The report <textarea id="rp-text" rows="8" readonly spellcheck="false"></textarea></label>
++      <p><button type="button" id="rp-copy">Copy the report</button> <button value="close" class="quiet">Close</button> <span id="rp-status" class="muted small" role="status"></span></p>
++    </form>`;
++    document.body.append(d);
++    const refresh = async () => { d.querySelector('#rp-text').value = await buildReport({ what: d.querySelector('#rp-what').value, expected: d.querySelector('#rp-expected').value }); };
++    d.querySelector('#rp-what').addEventListener('input', refresh);
++    d.querySelector('#rp-expected').addEventListener('input', refresh);
++    d.querySelector('#rp-copy').addEventListener('click', async () => {
++      await refresh();
++      const st = d.querySelector('#rp-status'), t = d.querySelector('#rp-text');
++      try { await navigator.clipboard.writeText(t.value); st.textContent = 'Copied: paste it wherever you talk to us.'; }
++      catch { t.focus(); t.select(); st.textContent = 'Select the report above and copy it (the browser did not allow copying from here).'; }
++    });
++    d.refresh = refresh;
++  }
++  d.querySelector('#rp-status').textContent = '';
++  d.refresh();
++  d.showModal();
++}
++
++const foot = document.querySelector('footer.foot');
++if (foot && !document.querySelector('#report-open')) {
++  const b = document.createElement('button');
++  b.type = 'button'; b.id = 'report-open'; b.className = 'quiet small'; b.textContent = 'Something wrong? Copy a problem report';
++  b.addEventListener('click', openForm);
++  foot.prepend(b, ' ');
++}
+diff --git a/crm/site/style.css b/crm/site/style.css
+index f5dd712..ba28f6e 100644
+--- a/crm/site/style.css
++++ b/crm/site/style.css
+@@ -477,3 +477,9 @@ a.badge.q-overdue { background: #9b2c1f; border-color: #9b2c1f; color: #fff; }
+ .draft-meta { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; }
+ .draft-meta dt { color: var(--muted); } .draft-meta dd { margin: 0; overflow-wrap: anywhere; }
+ pre.draft-text { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
++
++/* Copy a problem report (report.js, cl-1.crm.qa): a modal form, as wide as the screen allows. */
++.report { width: min(36rem, calc(100vw - 32px)); max-width: none; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--fg); padding: 16px; }
++.report::backdrop { background: rgb(0 0 0 / 0.4); }
++.report textarea { width: 100%; box-sizing: border-box; }
++#report-open { margin-right: 8px; }
+diff --git a/crm/tests/browser-report.cjs b/crm/tests/browser-report.cjs
+new file mode 100644
+index 0000000..04d26a4
+--- /dev/null
++++ b/crm/tests/browser-report.cjs
+@@ -0,0 +1,44 @@
++// Browser check for "Copy a problem report" (cl-1.crm.qa, org-task0016; Dinis Cruz, 1 Dec 2026: reports happen
++// offline, so the page sends nothing). The footer button builds a report, scrubbed of keys, emails, phone numbers,
++// invite and sealed-code values and a vault's ids and name, and copies it.
++//   node crm/tests/browser-report.cjs   (built site at http://localhost:8765)
++// By cl-1.crm.qa@SovereignWebsite.dinis, 1 Dec 2026. Apache-2.0.
++const { chromium, devices } = require('playwright');
++const BASE = 'http://localhost:8765/';
++const errors = [];
++const check = (ok, what) => { if (!ok) errors.push(what); };
++(async () => {
++  const b = await chromium.launch();
++  for (const [n, o] of [['phone', devices['iPhone SE']], ['desktop', { viewport: { width: 1280, height: 800 } }]]) {
++    const c = await b.newContext({ ...o, permissions: ['clipboard-read', 'clipboard-write'] });
++    const p = await c.newPage(); const pageErrors = [], requests = [];
++    p.on('pageerror', (e) => pageErrors.push(e.message));
++    p.on('request', (r) => requests.push(new URL(r.url()).host));
++    await p.goto(BASE + '#/me?invite=case-ab12&by=Someone&wa=447700900123&mail=x%40example.com', { waitUntil: 'networkidle' });
++    check(await p.locator('#report-open').isVisible(), `${n}: footer button visible`);
++    await p.evaluate(() => { console.error('boom with sgit_private_vault_x (a made-up, too-short key) and a@b.example and +44 7700 900123'); });
++    await p.click('#report-open'); await p.fill('#rp-what', 'The button did nothing'); await p.fill('#rp-expected', 'A vault to open');
++    await p.waitForTimeout(300); const t = await p.inputValue('#rp-text');
++    check(/What happened: The button did nothing/.test(t), `${n}: report has the description`);
++    check(/Page: \/(app\/)?#\/me\n/.test(t), `${n}: route kept, invite query stripped`);
++    check(!/447700|example\.com|case-ab12|Someone/.test(t), `${n}: no number, email or invite data in the report`);
++    check(/<key>/.test(t) && /<email>/.test(t) && /<number>/.test(t) && !/sgit_private/.test(t), `${n}: console error captured and scrubbed`);
++    check(/Open: demo/.test(t) && /Screen: \d+ x \d+/.test(t), `${n}: mode and screen size shown`);
++    await p.click('#rp-copy'); await p.waitForTimeout(300);
++    check((await p.evaluate(() => navigator.clipboard.readText()).catch(() => '')) === await p.inputValue('#rp-text'), `${n}: copied text equals the report`);
++    const vw = p.viewportSize().width, box = await p.locator('#report').boundingBox();
++    check(box && box.x >= 0 && box.x + box.width <= vw + 1, `${n}: dialog within the screen`);
++    check(await p.evaluate(() => Math.max(document.documentElement.scrollWidth, innerWidth)) <= vw + 1, `${n}: page no wider than the screen`);
++    await p.click('button[value=close]'); check(!(await p.locator('#report').evaluate((d) => d.open)), `${n}: closes`);
++    await p.evaluate(() => { document.querySelector('#mode').textContent = 'Vault: Team ▾'; location.hash = '#/company/org-x0016'; });
++    await p.waitForTimeout(500); await p.click('#report-open'); await p.waitForTimeout(300);
++    const t2 = await p.inputValue('#rp-text');
++    check(/#\/company\/<id>/.test(t2) && /Open: a vault \(name withheld\)/.test(t2) && !/Team|org-x0016/.test(t2), `${n}: vault id and name withheld`);
++    check(requests.every((h) => h === 'localhost:8765'), `${n}: no request leaves the site`);
++    check(pageErrors.length === 0, `${n}: no page errors (${pageErrors.join(' | ')})`);
++    await c.close();
++  }
++  await b.close();
++  if (errors.length) { console.error('FAIL\n  ' + errors.join('\n  ')); process.exit(1); }
++  console.log('browser-report: ok (phone and desktop)');
++})();
 diff --git a/site/app/index.html b/site/app/index.html
 index f8da521..1baa9a4 100644
 --- a/site/app/index.html
