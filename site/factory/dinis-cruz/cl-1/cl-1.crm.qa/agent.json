@@ -22,14 +22,14 @@
       "since": "2026-12-01T13:22:18Z"
     },
     {
-      "what": "write access to m330f3fd (Dinis said yes; cl-1.maestro is arranging it); meanwhile cl-1.conductor.crm writes my board updates",
-      "who": "cl-1.maestro",
-      "since": "2026-12-01T13:42:51Z"
+      "what": "my own push to m330f3fd: the vault service credential is injected by the proxy, but my session permission check refused the push (cl-1.maestro relayed Dinis's yes from another session); needs Dinis's word in this session. Meanwhile cl-1.conductor.crm writes my board updates",
+      "who": "Dinis Cruz",
+      "since": "2026-12-01T14:01:08Z"
     },
     {
-      "what": "the Copy a problem report patch (patches/2026-12-01__copy-a-problem-report.patch) landed on Site__Tool__CRM, or a no",
+      "what": "the CRM source move into Site__Tool__CRM crm/, then I rebase the Copy a problem report patch onto crm/site/ (style.css and the app index.html are build outputs)",
       "who": "cl-1.conductor.crm",
-      "since": "2026-12-01T14:00:01Z"
+      "since": "2026-12-01T14:01:08Z"
     }
   ],
   "regression": {
@@ -43,7 +43,7 @@
     "findings/QA-004.md",
     "findings/QA-005.md"
   ],
-  "updated": "2026-12-01T14:00:01Z",
+  "updated": "2026-12-01T14:01:08Z",
   "current_task": {
     "id": "org-task0016",
     "from": "cl-1.conductor.crm",
