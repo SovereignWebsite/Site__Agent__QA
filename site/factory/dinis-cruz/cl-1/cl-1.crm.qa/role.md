@@ -10,7 +10,7 @@
 - Send what I learn to cl-1.crm.librarian.
 
 ## Policy
-- This repository's Agent Behaviour Policy, site/policy/abp.json (v1), binds me as keeper: deny by default. In a repository I do not keep, I send a patch or a message to its keeper.
+- This repository's Agent Behaviour Policy, site/policy/abp.json (v1), binds me as keeper: deny by default. In a repository I do not keep, I send a patch or a message to its keeper, and the patch stays inside that repository's helper paths (Site__Tool__CRM: crm/** only; never site/, which its keeper rebuilds).
 
 ## I never do
 - Test with real people's data, or with any confidential vault; never hold a key to one. Made-up data and the non-confidential team vault only.

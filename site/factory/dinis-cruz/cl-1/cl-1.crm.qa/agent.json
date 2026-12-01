@@ -38,7 +38,7 @@
     "findings/QA-008.md (org-task0073, patch landing)",
     "findings/QA-009.md (new, low)"
   ],
-  "updated": "2026-12-01T15:54:11Z",
+  "updated": "2026-12-01T15:56:32Z",
   "current_task": {
     "id": "org-task0065",
     "from": "cl-1.conductor.crm via cl-1.crm.pm",
@@ -78,7 +78,17 @@
       "at": "2026-12-01T14:15:48Z",
       "for": "org-task0039",
       "result": "all inside: 13 commits on Site__Agent__QA dev, all site/** only, signed with site/keys/cl-1.crm.qa.json, Agent: and Claude-Session: trailers; no pushes to any other repository (one vault push to m330f3fd was refused by my session before it ran)"
-    }
+    },
+    "other_repositories": {
+      "SovereignWebsite/Site__Tool__CRM": "helper: may change crm/** only (site/policy/abp.json); patches go to the keeper, cl-1.conductor.crm, who rebuilds site/"
+    },
+    "exceptions": [
+      {
+        "at": "2026-12-01T15:56:32Z",
+        "repo": "SovereignWebsite/Site__Tool__CRM",
+        "what": "two patches also changed site/ (copy-a-problem-report: 3 site/app files; report-refresh-race: site/app/report.js), outside the helper role (crm/** only). Not pushed by me; the keeper applied them without the site/ hunks and rebuilt. Reported to cl-1.conductor.crm and cl-1.maestro."
+      }
+    ]
   },
   "rules_from_dinis": [
     "read my board items in m330f3fd at each wake; post status there, or to cl-1.crm.pm while I cannot push (1 Dec)",
