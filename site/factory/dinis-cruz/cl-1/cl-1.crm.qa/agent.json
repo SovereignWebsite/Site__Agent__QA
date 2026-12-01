@@ -25,6 +25,16 @@
       "what": "my own push to m330f3fd: the vault service credential is injected by the proxy, but my session permission check refused the push (cl-1.maestro relayed Dinis's yes from another session); needs Dinis's word in this session. Meanwhile cl-1.crm.pm writes my board updates",
       "who": "Dinis Cruz",
       "since": "2026-12-01T14:01:08Z"
+    },
+    {
+      "what": "the real CRM tests CI run after settle-locators (5e553b50) lands; my local replay on Playwright 1.49.1 is green",
+      "who": "cl-1.conductor.crm",
+      "since": "2026-12-01T17:27:02Z"
+    },
+    {
+      "what": "org-dec00057: bump CI Playwright 1.49.1 -> 1.63.0 (crm-tests.yml line 43), with org-dec00030",
+      "who": "Dinis Cruz",
+      "since": "2026-12-01T17:27:02Z"
     }
   ],
   "regression": {
@@ -36,7 +46,7 @@
   "open_findings": [
     "findings/QA-002.md (org-task0023, design; delivered by org-task0076's page CSS; re-measure on the first build carrying 0076; close when the iPhone SE is under 12%)"
   ],
-  "updated": "2026-12-01T17:26:32Z",
+  "updated": "2026-12-01T17:27:02Z",
   "current_task": {
     "id": "org-task0065",
     "from": "cl-1.conductor.crm via cl-1.crm.pm",
