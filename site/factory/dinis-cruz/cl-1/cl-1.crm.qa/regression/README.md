@@ -19,7 +19,7 @@ NODE_PATH=$(npm root -g) node crm-smoke.mjs [base-url] [out-dir]
 | 09-open-badkey | Open a vault | an invalid key gives a clear message, no raw error |
 | 10-for-you | For you | the page renders for a logged-in browser |
 | 11-vault-app | The vault app | the SG/Send vault app host answers |
-| 12-phone-header | Phone layout | the sticky header takes at most 20% of the screen |
+| 12-phone-header | Phone layout | the sticky header takes at most 20% of the screen, on an iPhone 13 and an iPhone SE (a header that is not sticky passes) |
 | 13-send-link | Demo send | "Review the draft" on Today opens the draft in the app (or, for an outside link, the page answers) |
 | 14-real-open | Open a vault (real) | the team vault m330f3fd opens to Today within 15 s, with its name shown |
 | 16-report | Copy a problem report | the footer button builds a report (invite values stripped, version shown), copies it exactly, fits the screen, and makes no request off the site |

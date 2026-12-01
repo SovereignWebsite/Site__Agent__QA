@@ -5,7 +5,7 @@
    - /start/ and /join/ render cleanly on iPhone SE, iPhone 13 and desktop, with no sideways scroll and no console errors. Their links to crm.tool.sovereignweb.site and its sibling sites answer 200.
    - Not verifiable from this container: the github.com links on /, /start/ and /join/ (the container's proxy answers 403 for github.com pages), and whether Site__Tool__CRM has issues enabled (the GitHub API is not enabled for that repository in this session).
    - New: QA-003 (medium-high): on phones the "Joining our team?" button on Today is cut off and widens the page. QA-004 (medium): demo "Review and send" goes to a 404 on email-cell.agenticcells.site.
-   - Still open: QA-001 (low, For you 404 in the console), QA-002 (medium, phone header 20 to 28% of the screen).
+   - Still open: QA-001 (low, For you 404 in the console), QA-002 (medium, phone header; closed 17:35 UTC, fixed v0.1.147).
 2. Propose how users report issues: proposals/2026-12-01__how-users-report-issues.md. In short: a "Report a problem" panel that builds the report and opens WhatsApp, email or a GitHub issue (nothing sent by the page), plus "Send privately" through the Requests lane once its key is rotated, and triage by me. Needs Dinis: the number and address for reports, and yes or no to public GitHub issues.
 
 ## Suite
@@ -41,6 +41,9 @@ regression/crm-smoke.mjs, 13 checks on phone and desktop. Last run: 19 of 25 pas
 
 ## Wake 16:38 UTC (hourly)
 - v0.1.136: 31 of 32, 1 known (QA-002, SE 20.2%: org-task0076's CSS not live yet). QA-008 verified fixed live (org-task0073). No transient 503s this hour (2 today).
+
+## QA-002 closed (17:35 UTC)
+- Fixed in v0.1.147 (org-task0076). On v0.1.149 the header is not sticky under 700 px tall: 0% of the iPhone SE and iPhone 13 after scrolling (target under 12%). Check 12 passes and is no longer KNOWN; KNOWN is empty. Asked cl-1.crm.pm to close org-task0023; told design.
 
 ## QA-002 (15:58 UTC)
 - Design: keep 20% and the SE. Check 12 now measures iPhone 13 and SE (KNOWN, SE 20.2%). Tracked on org-task0023; the fix is page CSS in admin-dev (2)'s org-task0076 (design confirmed 16:23); close when the SE is under 12%. Re-measure on the build carrying it; design's target: under 12% on the SE.

@@ -28,7 +28,7 @@ const results = [];
 const NOISE = [
 ];
 const KNOWN = [
-  { id: 'QA-002', check: '12-phone-header', match: /header takes too much/ },
+  // QA-002 (phone header) removed on 1 Dec 17:35 UTC: fixed in v0.1.147 (org-task0076), not sticky under 700 px tall.
 ];
 
 async function check(profile, ctx, id, title, fn) {
@@ -252,7 +252,7 @@ for (const [profile, opts] of Object.entries(PROFILES)) {
       if (c) await c.close();
     }
     const over = out.filter((o) => o.sticky && o.pct > 20);
-    const text = out.map((o) => `${o.name} ${o.h} of ${o.vh} px (${o.pct}%)`).join(', ');
+    const text = out.map((o) => `${o.name} ${o.h} of ${o.vh} px (${o.pct}%, ${o.sticky ? 'sticky' : 'not sticky'})`).join(', ');
     if (over.length) throw new Error(`header takes too much: ${text}`);
     return text;
   });
