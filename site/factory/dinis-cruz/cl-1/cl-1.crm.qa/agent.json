@@ -29,14 +29,14 @@
   ],
   "regression": {
     "suite": "regression/crm-smoke.mjs, 17 checks (+ passkey-check.cjs)",
-    "last_run": "2026-12-01T15:54:11Z",
-    "against": "crm.tool.sovereignweb.site v0.1.125 (Site__Tool__CRM 0296c1d), with the team vault",
-    "result": "32 of 32 passed; known noise QA-009 on the Requests page; team vault opens in 8 to 9 s"
+    "last_run": "2026-12-01T16:40:45Z",
+    "against": "crm.tool.sovereignweb.site v0.1.136 (Site__Tool__CRM e652711), with the team vault",
+    "result": "31 of 32 passed, 1 known (QA-002: iPhone SE 20.2%, waiting on org-task0076); team vault opens in 7 to 8 s (79 open leads)"
   },
   "open_findings": [
     "findings/QA-002.md (org-task0023, design; delivered by org-task0076's page CSS; re-measure on the first build carrying 0076; close when the iPhone SE is under 12%)"
   ],
-  "updated": "2026-12-01T16:23:46Z",
+  "updated": "2026-12-01T16:40:45Z",
   "current_task": {
     "id": "org-task0065",
     "from": "cl-1.conductor.crm via cl-1.crm.pm",
@@ -59,7 +59,8 @@
     "findings/QA-004.md (fixed v0.1.99, verified)",
     "findings/QA-005.md (fixed v0.1.99, verified)",
     "findings/QA-007.md (fixed v0.1.124, verified)",
-    "findings/QA-009.md (fixed v0.1.132, verified)"
+    "findings/QA-009.md (fixed v0.1.132, verified)",
+    "findings/QA-008.md (fixed f3d59d1, live v0.1.136, verified)"
   ],
   "patches": [
     "patches/2026-12-01__copy-a-problem-report.patch (landed: Site__Tool__CRM 7ca72ec, live in v0.1.104, verified; CI line for crm-tests.yml waits on Dinis via cl-1.crm.pm)",
