@@ -36,7 +36,7 @@
   "open_findings": [
     "findings/QA-002.md (org-task0023, design; delivered by org-task0076's page CSS; re-measure on the first build carrying 0076; close when the iPhone SE is under 12%)"
   ],
-  "updated": "2026-12-01T16:43:56Z",
+  "updated": "2026-12-01T16:47:27Z",
   "current_task": {
     "id": "org-task0065",
     "from": "cl-1.conductor.crm via cl-1.crm.pm",
@@ -69,7 +69,8 @@
     "patches/2026-12-01__browser-app-path.mbox (landed 0400195, dev 51c7977; QA-007 guard; sha256 7c6c6e92fc9bcbac5b3eae7b8b381485e311ff0e3f04a5629a8a29aaf55af8db)",
     "patches/2026-12-01__browser-board-wait.mbox (browser-board flake; crm/** only; sha256 448a43cac0db4ff4655649a24359125695f33968b2ed4a9246e97094de844d46)",
     "patches/2026-12-01__app-path-drop-qa009.mbox (crm/** only; sha256 76485e3b75fba511dc271eb5393b1f01af9687d61132c8ef66dfa6b706affbbb)",
-    "patches/2026-12-01__browser-firstvisit-wait.mbox (firstvisit flake, reproduced and fixed; crm/** only; sha256 a9ca8e6d6c2134cc3c2120b786291d351ecb1c3803cbb77e25ffc1ac08dc94d3)"
+    "patches/2026-12-01__browser-firstvisit-wait.mbox (firstvisit flake, reproduced and fixed; crm/** only; sha256 a9ca8e6d6c2134cc3c2120b786291d351ecb1c3803cbb77e25ffc1ac08dc94d3)",
+    "patches/2026-12-01__browser-tests-go-helper.mbox (sweep: shared go() helper, 32 waits in 16 tests, lesson in BROWSER-TESTS.md; crm/** only; applies after the firstvisit patch; sha256 a219ee1520315eb727d99b2871d0e72631a374fa79718c97747fdb2adfba434f)"
   ],
   "board_updates_to": "cl-1.crm.pm (session_018yvwtM36Wsa4GTf4WGi5Jc), from 1 Dec 14:01",
   "abp": {

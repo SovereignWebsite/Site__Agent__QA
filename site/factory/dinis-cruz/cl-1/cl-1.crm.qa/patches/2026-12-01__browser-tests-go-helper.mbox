@@ -1,0 +1,555 @@
+From edf13bd2f21de7673bd3d6827c62166ab89daa74 Mon Sep 17 00:00:00 2001
+From: "cl-1.crm.qa" <cl-1.crm.qa@SovereignWebsite.dinis>
+Date: Tue, 1 Dec 2026 16:47:13 +0000
+Subject: [PATCH] crm/tests: wait for the page asked for in every browser test
+ (cl-1.crm.qa)
+
+After a hash-only goto the page does not reload, so waitForSelector('h1')
+can return the previous page's heading while route() is still drawing the
+new one (browser-firstvisit's "You: no theme"). A shared helper,
+crm/tests/lib/go.cjs, marks the current heading stale, navigates (reloading
+when the address is already the one asked for) and waits for a fresh
+heading; on a timeout it says which heading is still showing.
+
+32 goto-then-h1 waits in 16 tests now use go(): actions, add, agent-view,
+ask, ask-agent, board-items, coldwalk, decision, drafts, firstvisit (its own
+helper moved to the shared one), handover, hot, invite, observe, personal,
+vault. BROWSER-TESTS.md gains "Waiting for the right page": the pattern,
+the helper, and how to check a test with the CPU slowed.
+
+Checked on the built site: actions, agent-view, ask, ask-agent, board-items,
+coldwalk, decision, drafts, hot, invite, observe, personal and firstvisit all
+pass. add, handover and vault are local only (keys and the vault service):
+syntax checked, not run. Applies after the firstvisit patch (a9ca8e6d...).
+
+Agent: cl-1.crm.qa@SovereignWebsite.dinis
+Claude-Session: https://claude.ai/code/session_018yvwtP7unwcy3KRmZRA9ys
+---
+ crm/tests/BROWSER-TESTS.md        |  8 ++++++++
+ crm/tests/browser-actions.cjs     |  5 +++--
+ crm/tests/browser-add.cjs         |  3 ++-
+ crm/tests/browser-agent-view.cjs  |  3 ++-
+ crm/tests/browser-ask-agent.cjs   |  3 ++-
+ crm/tests/browser-ask.cjs         | 13 +++++++------
+ crm/tests/browser-board-items.cjs |  5 +++--
+ crm/tests/browser-coldwalk.cjs    |  5 +++--
+ crm/tests/browser-decision.cjs    |  5 +++--
+ crm/tests/browser-drafts.cjs      |  7 ++++---
+ crm/tests/browser-firstvisit.cjs  | 16 ++++------------
+ crm/tests/browser-handover.cjs    |  3 ++-
+ crm/tests/browser-hot.cjs         |  3 ++-
+ crm/tests/browser-invite.cjs      |  5 +++--
+ crm/tests/browser-observe.cjs     |  5 +++--
+ crm/tests/browser-personal.cjs    |  5 +++--
+ crm/tests/browser-vault.cjs       |  3 ++-
+ crm/tests/lib/go.cjs              | 13 +++++++++++++
+ 18 files changed, 69 insertions(+), 41 deletions(-)
+ create mode 100644 crm/tests/lib/go.cjs
+
+diff --git a/crm/tests/BROWSER-TESTS.md b/crm/tests/BROWSER-TESTS.md
+index aa4e574..41acdbc 100644
+--- a/crm/tests/BROWSER-TESTS.md
++++ b/crm/tests/BROWSER-TESTS.md
+@@ -49,3 +49,11 @@ These need real keys, a test vault or the vault service, so they never run in CI
+ | zip | `<folder>` with `.testcrm-vault`, `.crm-vault` and `.sign.pkcs8` (from its header; not changed here) |
+ 
+ Keys for these live outside the repository, are never printed, and are only ever for vaults of made-up data.
++
++## Waiting for the right page
++
++A hash-only navigation (`page.goto(BASE + '#/me')` when the page is already open) does not reload the page: the app redraws `main` in `route()`, which can await before it draws. So `await page.waitForSelector('h1')` can return the previous page's heading at once, and the test then checks the wrong page. That was browser-firstvisit's "You: no theme" (reproduced 4 of 6 runs at 4x CPU; 0 of 6 with the fix).
++
++- To move to a page and wait for it, use `go(page, url)` from `crm/tests/lib/go.cjs`. It marks the current heading stale, navigates (or reloads when the address is already the one asked for), and waits for a fresh heading; on a timeout it says which heading is still showing.
++- Otherwise, wait for something only the new page draws (its own form, list or button), never for `h1` alone, and never for an element that was already on the page before the action (browser-board waited for `.columns` after a write: it was already there).
++- To check a test for this, run it with the CPU slowed: `await (await ctx.newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: 4 })` straight after `newPage()`. A test that only passes on a fast machine fails there.
+diff --git a/crm/tests/browser-actions.cjs b/crm/tests/browser-actions.cjs
+index b0370ac..54e3f47 100644
+--- a/crm/tests/browser-actions.cjs
++++ b/crm/tests/browser-actions.cjs
+@@ -1,6 +1,7 @@
+ // Browser check of logging actions and editing a lead, in demo mode, at desktop and phone width (no network).
+ //   node crm/tests/browser-actions.cjs <out-folder>   (built site at http://localhost:8765)   By crm.dev.a@AgentiCCells.dinis, 2026-11-24. Apache-2.0.
+ const { chromium } = require('playwright'); const S = process.argv[2];
++const { go } = require('./lib/go.cjs'); // waits for the page asked for, not the previous page's heading
+ (async () => {
+   const b = await chromium.launch(); const errs = [];
+   for (const [w, tag] of [[1200, 'wide'], [390, 'phone']]) {
+@@ -17,9 +18,9 @@ const { chromium } = require('playwright'); const S = process.argv[2];
+     await p.click('text=Edit stage, owner and next step'); await p.selectOption('#l-stage', 'contacted'); await p.fill('#l-next', 'Nudge on LinkedIn'); await p.fill('#l-due', '2026-11-26');
+     await p.click('#edit-lead button[type=submit]'); await p.waitForSelector('#pending'); await p.click('#w-go'); await p.waitForSelector('#pending', { state: 'detached' });
+     console.log(tag, 'stage now:', await p.textContent('.facts dd .stage'), '| next:', (await p.textContent('.facts')).match(/Nudge on LinkedIn/) ? 'set' : 'missing');
+-    await p.goto('http://localhost:8765/#/follow-ups'); await p.waitForSelector('h1');
++    await go(p, 'http://localhost:8765/#/follow-ups');
+     console.log(tag, 'follow-up row for action:', await p.$$eval('tbody tr', (r) => r.some((x) => /linkedin: Sent a note/.test(x.textContent))));
+-    await p.goto('http://localhost:8765/#/company/o06'); await p.waitForSelector('h1');
++    await go(p, 'http://localhost:8765/#/company/o06');
+     if (tag === 'wide') await p.screenshot({ path: S + '/shots/11-company-activity.png', fullPage: true }); else await p.screenshot({ path: S + '/shots/12-phone-company.png', fullPage: true });
+     console.log(tag, 'scrollWidth:', await p.evaluate(() => document.documentElement.scrollWidth));
+   }
+diff --git a/crm/tests/browser-add.cjs b/crm/tests/browser-add.cjs
+index ede1c02..b706cf8 100644
+--- a/crm/tests/browser-add.cjs
++++ b/crm/tests/browser-add.cjs
+@@ -5,6 +5,7 @@
+ // Runs: LOCAL ONLY, not in CI (org-task0065, cl-1.crm.qa). Needs a folder to write the new test vault's key to, and a session whose HTTPS proxy reaches dev.send.sgraph.ai and injects the vault service credential (the page sends a placeholder token).
+ // Without them it prints NOT RUN and what is missing, and exits 2 (not 0: a skipped check is not a pass).
+ const { chromium } = require('playwright'); const fs = require('fs');
++const { go } = require('./lib/go.cjs'); // waits for the page asked for, not the previous page's heading
+ const S = process.argv[2];
+ { const miss = []; const need = (ok, what) => (ok || miss.push(what), true); need(S && fs.existsSync(S), 'a folder argument that exists') && need(process.env.HTTPS_PROXY, 'HTTPS_PROXY set (the proxy that injects the vault service credential)'); if (miss.length) { console.log('NOT RUN (local only): needs ' + miss.join('; ')); process.exit(2); } }
+ (async () => {
+@@ -15,7 +16,7 @@ const S = process.argv[2];
+   const T = 'http://localhost:8765/';
+   const addOrg = async (name, domain) => { await p.click('details.add summary'); await p.fill('#o-name', name); await p.fill('#o-domain', domain); await p.selectOption('#o-kind', 'prospect'); await p.fill('#o-next', 'Say hello'); await p.click('#add-org button[type=submit]'); };
+   // demo
+-  await p.goto(T + '#/board'); await p.waitForSelector('h1');
++  await go(p, T + '#/board');
+   await addOrg('Example Analytics (demo)', 'x.example.com'); console.log('duplicate refused:', await p.textContent('#form-error'));
+   await p.fill('#o-name', 'Example Newco (demo)'); await p.click('#add-org button[type=submit]'); await p.waitForSelector('#pending');
+   console.log('demo preview:', (await p.textContent('#pending h2')), '|', (await p.$$eval('#pending code', (c) => c.map((x) => x.textContent))).join(' '));
+diff --git a/crm/tests/browser-agent-view.cjs b/crm/tests/browser-agent-view.cjs
+index d5b0763..6dd794b 100644
+--- a/crm/tests/browser-agent-view.cjs
++++ b/crm/tests/browser-agent-view.cjs
+@@ -4,6 +4,7 @@
+ //   node crm/tests/browser-agent-view.cjs   (built site at http://localhost:8765)
+ // By cl-1.crm.admin-dev@SovereignWebsite.dinis, 1 Dec 2026. Apache-2.0.
+ const { chromium } = require('playwright');
++const { go } = require('./lib/go.cjs'); // waits for the page asked for, not the previous page's heading
+ const BASE = 'http://localhost:8765/';
+ const errors = [];
+ const check = (ok, what) => { if (!ok) errors.push(what); };
+@@ -18,7 +19,7 @@ const check = (ok, what) => { if (!ok) errors.push(what); };
+     const pre = async () => (await p.textContent('pre.agent-view').catch(() => '')) || '';
+ 
+     for (const page of ['today', 'board', 'hot', 'follow-ups', 'contacts', 'people', 'outbox', 'threads']) {
+-      await p.goto(BASE + `#/${page}`); await p.waitForSelector('h1');
++      await go(p, BASE + `#/${page}`);
+       check(!!(await p.$(`.agent-view-links a[href="#/${page}?view=agent"]`)), `${width} ${page}: no link to its agent view`);
+       await p.goto(BASE + `#/${page}?view=agent`); await p.waitForSelector('pre.agent-view');
+       let v = null; try { v = JSON.parse(await pre()); } catch (e) { errors.push(`${width} ${page}: not JSON (${e.message})`); }
+diff --git a/crm/tests/browser-ask-agent.cjs b/crm/tests/browser-ask-agent.cjs
+index 563a46e..e5c0865 100644
+--- a/crm/tests/browser-ask-agent.cjs
++++ b/crm/tests/browser-ask-agent.cjs
+@@ -6,6 +6,7 @@
+ //   node crm/tests/browser-ask-agent.cjs [screenshot dir]   (built site at http://localhost:8765)
+ // By cl-1.crm.llm@SovereignWebsite.dinis, 2026-12-01. Apache-2.0.
+ const { chromium } = require('playwright');
++const { go } = require('./lib/go.cjs'); // waits for the page asked for, not the previous page's heading
+ const path = require('path');
+ const shots = process.argv[2] || null;
+ const BASE = 'http://localhost:8765/';
+@@ -80,7 +81,7 @@ const SCRIPT = [
+     check(tag, 'Confirm offers the crm.task/1 record to copy and changes nothing else', /^crm\/tasks\/org-task\d{4}\.json\n/.test(copy) && JSON.parse(copy.slice(copy.indexOf('\n') + 1)).schema === 'crm.task/1' && (await p.evaluate(() => location.hash)) === hash);
+     // Another page without an agent view: page_view gives the panel's records for it.
+     const href = await p.$eval('tbody tr a[href^="#/company/"]', (a) => a.getAttribute('href'));
+-    await p.goto(BASE + href); await p.waitForSelector('h1');
++    await go(p, BASE + href);
+     await p.fill('#ask-q', 'What is this page?'); await p.click('#ask-go');
+     // The panel starts a fresh list of answers on a new page; the agent keeps its session.
+     await p.waitForFunction(() => /Written by/.test([...document.querySelectorAll('.ask-agent-turn .ask-label')].at(-1)?.textContent || ''));
+diff --git a/crm/tests/browser-ask.cjs b/crm/tests/browser-ask.cjs
+index 30d9ad6..13c30f4 100644
+--- a/crm/tests/browser-ask.cjs
++++ b/crm/tests/browser-ask.cjs
+@@ -4,6 +4,7 @@
+ // request leaves the page, no horizontal scroll.
+ //   node crm/tests/browser-ask.cjs <out-folder>   (built site at http://localhost:8765)   By cl-1.crm.llm@SovereignWebsite.dinis, 2026-12-01. Apache-2.0.
+ const { chromium } = require('playwright'); const S = process.argv[2];
++const { go } = require('./lib/go.cjs'); // waits for the page asked for, not the previous page's heading
+ // The site's public data, made up (crm/tests/fixtures/team.json, decisions.json, repos.json), served where the live site
+ // serves /data/*.json.
+ const FX = (n) => require('path').join(__dirname, 'fixtures', `${n}.json`);
+@@ -29,7 +30,7 @@ const VOICES = () => {
+     const p = await b.newPage({ viewport: { width: 1200, height: 900 }, deviceScaleFactor: 1 });
+     await withTeam(p);
+     p.on('pageerror', (e) => errs.push(e.message));
+-    await p.goto('http://localhost:8765/#/today'); await p.waitForSelector('h1');
++    await go(p, 'http://localhost:8765/#/today');
+     await p.click('#ask-toggle'); await p.waitForSelector('#ask:not([hidden])');
+     await p.waitForFunction(() => /No model is available here/.test(document.querySelector('#ask-status').textContent));
+     check('none', 'says plainly that no model is available, and Ask is off', await p.$eval('#ask-go', (x) => x.disabled));
+@@ -45,7 +46,7 @@ const VOICES = () => {
+     await p.addInitScript(STAND_IN); await p.addInitScript(VOICES);
+     await p.goto('http://localhost:8765/#/board'); await p.waitForSelector('tbody tr');
+     const href = await p.$eval('tbody a[href^="#/company/"]', (a) => a.getAttribute('href'));
+-    await p.goto('http://localhost:8765/' + href); await p.waitForSelector('h1');
++    await go(p, 'http://localhost:8765/' + href);
+     const name = await p.textContent('main h1');
+     await p.click('#ask-toggle'); await p.waitForSelector('#ask:not([hidden])');
+     await p.waitForFunction(() => /Ready/.test(document.querySelector('#ask-status').textContent));
+@@ -79,7 +80,7 @@ const VOICES = () => {
+     await withTeam(p); const outside = [];
+     p.on('request', (r) => { if (!r.url().startsWith('http://localhost:8765/')) outside.push(r.url()); });
+     p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
+-    await p.goto('http://localhost:8765/#/people'); await p.waitForSelector('h1');
++    await go(p, 'http://localhost:8765/#/people');
+     await p.click('#ask-toggle'); await p.waitForSelector('.ask-team:not([hidden])');
+     check('team, no model', 'offers the team, with its size', /Include the team's roles \(4 agents/.test(await p.textContent('.ask-team')));
+     await p.fill('#ask-q', 'Which agent looks after UX?');
+@@ -97,7 +98,7 @@ const VOICES = () => {
+     await withTeam(p);
+     p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
+     await p.addInitScript(STAND_IN); await p.addInitScript(VOICES);
+-    await p.goto('http://localhost:8765/#/people'); await p.waitForSelector('h1');
++    await go(p, 'http://localhost:8765/#/people');
+     await p.click('#ask-toggle'); await p.waitForSelector('.ask-team:not([hidden])');
+     await p.waitForFunction(() => /Ready/.test(document.querySelector('#ask-status').textContent));
+     await p.fill('#ask-q', 'Which agent looks after UX?');
+@@ -120,7 +121,7 @@ const VOICES = () => {
+     await withTeam(p); const outside = [];
+     p.on('request', (r) => { if (!r.url().startsWith('http://localhost:8765/')) outside.push(r.url()); });
+     p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
+-    await p.goto('http://localhost:8765/#/people'); await p.waitForSelector('h1');
++    await go(p, 'http://localhost:8765/#/people');
+     await p.click('#ask-toggle'); await p.waitForSelector('#ask-decisions:not([hidden])', { state: 'attached' }); await p.waitForSelector('.ask-src:has(#ask-repos):not([hidden])');
+     check('data, no model', 'offers all three, with their sizes', /Include the decisions \(3, titles and who decides only\)/.test(await p.textContent('.ask-src:has(#ask-decisions)')) && /Include the repositories \(2:/.test(await p.textContent('.ask-src:has(#ask-repos)')));
+     await p.fill('#ask-q', 'Which decisions are pending?');
+@@ -144,7 +145,7 @@ const VOICES = () => {
+     await withTeam(p);
+     p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
+     await p.addInitScript(STAND_IN); await p.addInitScript(VOICES);
+-    await p.goto('http://localhost:8765/#/people'); await p.waitForSelector('h1');
++    await go(p, 'http://localhost:8765/#/people');
+     await p.click('#ask-toggle'); await p.waitForSelector('.ask-src:has(#ask-repos):not([hidden])');
+     await p.waitForFunction(() => /Ready/.test(document.querySelector('#ask-status').textContent));
+     await p.fill('#ask-q', 'What decisions are waiting on me?');
+diff --git a/crm/tests/browser-board-items.cjs b/crm/tests/browser-board-items.cjs
+index e745fe3..bb37ee6 100644
+--- a/crm/tests/browser-board-items.cjs
++++ b/crm/tests/browser-board-items.cjs
+@@ -5,6 +5,7 @@
+ //   node crm/tests/browser-board-items.cjs   (built site at http://localhost:8765)
+ // By cl-1.crm.admin-dev@SovereignWebsite.dinis, 1 Dec 2026. Apache-2.0.
+ const { chromium } = require('playwright');
++const { go } = require('./lib/go.cjs'); // waits for the page asked for, not the previous page's heading
+ const path = require('path');
+ const fs = require('fs');
+ const BASE = 'http://localhost:8765/';
+@@ -52,13 +53,13 @@ async function read(b, layout) {
+   await p.goto(BASE + '#/decision/org-dec00001'); await p.waitForSelector('.decision');
+   out.decisionH1 = (await p.textContent('main h1')).trim();
+   out.decisionForm = !!(await p.$('#decide'));
+-  await p.goto(BASE + '#/task/org-task0001'); await p.waitForSelector('main h1');
++  await go(p, BASE + '#/task/org-task0001');
+   out.task = ((await p.textContent('main')) || '').replace(/←[^\n]*\n/, '').replace(/\s+/g, ' ').trim();
+   await p.goto(BASE + '#/company/org-dec00001'); await p.waitForFunction(() => location.hash.startsWith('#/decision/'), null, { timeout: 5000 }).catch(() => {});
+   out.companyDec = new URL(p.url()).hash;
+   await p.goto(BASE + '#/company/org-task0001'); await p.waitForFunction(() => location.hash.startsWith('#/task/'), null, { timeout: 5000 }).catch(() => {});
+   out.companyTask = new URL(p.url()).hash;
+-  await p.goto(BASE + '#/today'); await p.waitForSelector('main h1');
++  await go(p, BASE + '#/today');
+   out.next = ((await p.textContent('.next-for-you').catch(() => '')) || '').replace(/\s+/g, ' ').trim();
+   const sw = await p.evaluate(() => document.documentElement.scrollWidth); check(sw <= 390, `${layout}: page is ${sw} px wide`);
+   await ctx.close();
+diff --git a/crm/tests/browser-coldwalk.cjs b/crm/tests/browser-coldwalk.cjs
+index ae46eb5..3b07322 100644
+--- a/crm/tests/browser-coldwalk.cjs
++++ b/crm/tests/browser-coldwalk.cjs
+@@ -4,6 +4,7 @@
+ //   node crm/tests/browser-coldwalk.cjs <out-folder>   (built site at http://localhost:8765)
+ // By cl-1.crm.admin-dev@SovereignWebsite.dinis, 1 Dec 2026. Apache-2.0.
+ const { chromium } = require('playwright');
++const { go } = require('./lib/go.cjs'); // waits for the page asked for, not the previous page's heading
+ const path = require('path');
+ const fs = require('fs');
+ const BASE = 'http://localhost:8765/';
+@@ -30,7 +31,7 @@ const check = (ok, what) => { if (!ok) errors.push(what); };
+     // Open with a vault key is a quiet link on You, not in the menu (org-task0038).
+     check(!menu.includes('Open with a vault key') && !menu.includes('Open your vault') && menu.includes('You'), `${width} menu: ${menu.join(', ')}`);
+ 
+-    await p.goto(BASE + '#/open'); await p.waitForSelector('h1');
++    await go(p, BASE + '#/open');
+     check((await p.textContent('h1')).trim() === 'Open with a vault key', `${width} open page title`);
+     check(/Invited by someone\?/.test(await p.textContent('main')), `${width} open page: no line for invitees`);
+     await wide('Open with a vault key');
+@@ -69,7 +70,7 @@ const check = (ok, what) => { if (!ok) errors.push(what); };
+     p.on('pageerror', (e) => errors.push(`wide font: page error ${e.message}`));
+     await p.addInitScript(() => addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = 'html body, html body * { font-family: "DejaVu Sans", Verdana, sans-serif !important; }'; document.head.append(s); }));
+     for (const h of ['#/today', '#/open', '#/me', '#/board', '#/hot', '#/follow-ups', '#/contacts', '#/people', '#/outbox', '#/threads', '#/company/o01', '#/for', '#/import', '?design=board#/board']) {
+-      await p.goto(BASE + h); await p.waitForSelector('h1'); await p.waitForTimeout(300);
++      await go(p, BASE + h); await p.waitForTimeout(300);
+       const sw = await p.evaluate(() => document.documentElement.scrollWidth);
+       check(sw <= 320, `320 wide font ${h}: page is ${sw} px wide`);
+     }
+diff --git a/crm/tests/browser-decision.cjs b/crm/tests/browser-decision.cjs
+index 3641755..82cda36 100644
+--- a/crm/tests/browser-decision.cjs
++++ b/crm/tests/browser-decision.cjs
+@@ -4,6 +4,7 @@
+ //   node crm/tests/browser-decision.cjs [out-folder]   (built site at http://localhost:8765)
+ // By cl-1.crm.admin-dev@SovereignWebsite.dinis, 1 Dec 2026. Apache-2.0.
+ const { chromium } = require('playwright');
++const { go } = require('./lib/go.cjs'); // waits for the page asked for, not the previous page's heading
+ const path = require('path');
+ const fs = require('fs');
+ const BASE = 'http://localhost:8765/';
+@@ -20,13 +21,13 @@ const check = (ok, what) => { if (!ok) errors.push(what); };
+     const wide = async (where) => { const sw = await p.evaluate(() => document.documentElement.scrollWidth); check(sw <= width, `${width} ${where}: page is ${sw} px wide`); };
+ 
+     // Today never lists decisions (org-task0064): the owner gets one line linking to the Decisions page.
+-    await p.goto(BASE + '#/today'); await p.waitForSelector('h1');
++    await go(p, BASE + '#/today');
+     check(!(await p.$('.decisions-waiting')), `${width} Today: still lists decisions`);
+     const line = ((await p.textContent('.decisions-line').catch(() => '')) || '').trim();
+     check(/^1 decision waits for you\. Review$/.test(line), `${width} Today: the decisions line says "${line}"`);
+     check(!!(await p.$('.decisions-line a[href="#/decisions"]')), `${width} Today: Review does not link to #/decisions`);
+     await wide('Today');
+-    await p.goto(BASE + '#/decisions'); await p.waitForSelector('h1');
++    await go(p, BASE + '#/decisions');
+     const waiting = await p.$('.decisions-waiting');
+     check(!!waiting, `${width} Decisions: no "Waiting for you"`);
+     const href = waiting ? await waiting.$eval('a', (a) => a.getAttribute('href')) : null;
+diff --git a/crm/tests/browser-drafts.cjs b/crm/tests/browser-drafts.cjs
+index c70da3d..f32d24c 100644
+--- a/crm/tests/browser-drafts.cjs
++++ b/crm/tests/browser-drafts.cjs
+@@ -4,6 +4,7 @@
+ //   node crm/tests/browser-drafts.cjs   (built site at http://localhost:8765)
+ // By cl-1.crm.admin-dev@SovereignWebsite.dinis, 1 Dec 2026. Apache-2.0.
+ const { chromium } = require('playwright');
++const { go } = require('./lib/go.cjs'); // waits for the page asked for, not the previous page's heading
+ const BASE = 'http://localhost:8765/';
+ const errors = [];
+ const check = (ok, what) => { if (!ok) errors.push(what); };
+@@ -19,7 +20,7 @@ const check = (ok, what) => { if (!ok) errors.push(what); };
+       const hrefs = await p.$$eval('a', (as) => as.map((a) => a.getAttribute('href') || ''));
+       for (const h of hrefs) { if (/email-cell\.agenticcells\.site\/app\/send/.test(h)) errors.push(`${width} ${where}: a link to the old send.html (${h})`); if (h.startsWith('#/draft/')) links.add(h); }
+     };
+-    await p.goto(BASE + '#/today'); await p.waitForSelector('h1');
++    await go(p, BASE + '#/today');
+     const btn = await p.$('.welcome-ways a.button');
+     if (btn) { const r = await btn.boundingBox(); check(r && r.x >= 0 && r.x + r.width <= width, `${width} Today: the invite button runs off the screen (QA-003)`); }
+     check(await p.evaluate(() => document.documentElement.scrollWidth) <= width, `${width} Today: sideways scroll`);
+@@ -27,10 +28,10 @@ const check = (ok, what) => { if (!ok) errors.push(what); };
+     check(await p.$$eval('.card-actions a.button', (as) => as.some((a) => a.textContent.trim() === 'Review the draft')), `${width} Today: no "Review the draft" button`);
+     await p.goto(BASE + '#/board'); await p.waitForSelector('table.grid'); await collect('board');
+     const orgs = await p.$$eval('table.grid td:first-child > a', (as) => as.map((a) => a.getAttribute('href')));
+-    for (const o of orgs) { await p.goto(BASE + o); await p.waitForSelector('h1'); await collect(o); }
++    for (const o of orgs) { await go(p, BASE + o); await collect(o); }
+     check(links.size >= 7, `${width}: only ${links.size} draft links found (the demo has 7 drafts with a person)`);
+     for (const l of links) {
+-      await p.goto(BASE + l); await p.waitForSelector('h1');
++      await go(p, BASE + l);
+       check((await p.textContent('h1')).trim() === 'Review the draft', `${width} ${l}: not the draft page`);
+       check(((await p.textContent('pre.draft-text').catch(() => '')) || '').trim().length > 20, `${width} ${l}: no draft text`);
+       check(await p.evaluate(() => document.documentElement.scrollWidth) <= width, `${width} ${l}: sideways scroll`);
+diff --git a/crm/tests/browser-firstvisit.cjs b/crm/tests/browser-firstvisit.cjs
+index 539e2bf..7946f0a 100644
+--- a/crm/tests/browser-firstvisit.cjs
++++ b/crm/tests/browser-firstvisit.cjs
+@@ -6,19 +6,11 @@
+ //   node crm/tests/browser-firstvisit.cjs [out-folder]   (built site at http://localhost:8765)
+ // By cl-1.crm.admin-dev@SovereignWebsite.dinis, 1 Dec 2026. Apache-2.0.
+ const { chromium } = require('playwright');
++const { go } = require('./lib/go.cjs'); // waits for the page asked for, not the previous page's heading
+ const path = require('path');
+ const fs = require('fs');
+ const BASE = 'http://localhost:8765/';
+ const OUT = process.argv[2] || null;
+-// Hash-only navigation does not reload the page, so waiting for 'h1' can return the previous page's heading while
+-// route() is still drawing the new one (cl-1.crm.qa: "1440 You: no theme"). go() marks the current heading stale and
+-// waits for a fresh one, so each check reads the page it means to; on a timeout it says what the page shows.
+-async function go(p, hash, width) {
+-  await p.evaluate(() => { const h = document.querySelector('main h1'); if (h) h.dataset.qaStale = '1'; });
+-  await p.goto(BASE + hash);
+-  const ok = await p.waitForFunction(() => { const h = document.querySelector('main h1'); return !!h && !h.dataset.qaStale; }, null, { timeout: 15000 }).then(() => true, () => false);
+-  if (!ok) throw new Error(`${width} ${hash}: the page did not render (heading still "${((await p.textContent('main h1').catch(() => '')) || '').trim()}")`);
+-}
+ const errors = [];
+ const check = (ok, what) => { if (!ok) errors.push(what); };
+ // Text of an element as a reader sees it (with any components' shadow roots, for when they come).
+@@ -75,7 +67,7 @@ const task = (id, title, done_when) => JSON.stringify({ schema: 'crm.task/1', id
+     // A visit finishes a task: the board item leaves the queue.
+     await p.goto(BASE + '#/board'); await p.waitForSelector('table.grid, .columns', { timeout: 15000 });
+     check(!(await p.isVisible('#trail')), `${width} Board: a trail shows on a top page`);
+-    await go(p, '#/company/o01', width);
++    await go(p, BASE + '#/company/o01');
+     check(await p.isVisible('#trail'), `${width} company: no trail below a top page`);
+     // The decision's button goes to the decision.
+     await p.goto(BASE + '#/today'); await p.waitForSelector('.next-for-you');
+@@ -116,7 +108,7 @@ const task = (id, title, done_when) => JSON.stringify({ schema: 'crm.task/1', id
+     check(!/Read the four rules/.test(nfy), `${width} Next for you: still shows the task marked done`);
+ 
+     // People with no team, agents or synthetic users (org-task0068): one line and a full-size button to Contacts.
+-    await go(p, '#/people', width);
++    await go(p, BASE + '#/people');
+     const pe = ((await p.textContent('main').catch(() => '')) || '').replace(/\s+/g, ' ');
+     check(/Your \d+ contacts are on Contacts\./.test(pe) && !/None yet\./.test(pe) && !/Email Cell/.test(pe), `${width} People: "${pe.slice(0, 160)}"`);
+     const bh = await p.$eval('.people-empty a.button', (a) => a.getBoundingClientRect().height).catch(() => 0);
+@@ -125,7 +117,7 @@ const task = (id, title, done_when) => JSON.stringify({ schema: 'crm.task/1', id
+     check(p.url().endsWith('#/contacts') && (await p.textContent('main h1')).trim() === 'Contacts', `${width} People: Open Contacts went to ${p.url()}`);
+ 
+     // The theme lives on You.
+-    await go(p, '#/me', width);
++    await go(p, BASE + '#/me');
+     check(!!(await p.$('main select#theme')), `${width} You: no theme`);
+     if (await p.$('main select#theme')) { await p.selectOption('main select#theme', 'night'); check(await p.evaluate(() => document.documentElement.dataset.theme) === 'night', `${width} You: the theme does not apply`); }
+     check(!!(await p.$('main a[href="send/"]')), `${width} You: no link to Requests`);
+diff --git a/crm/tests/browser-handover.cjs b/crm/tests/browser-handover.cjs
+index 3823389..2af3af7 100644
+--- a/crm/tests/browser-handover.cjs
++++ b/crm/tests/browser-handover.cjs
+@@ -4,13 +4,14 @@
+ // Runs: LOCAL ONLY, not in CI (org-task0065, cl-1.crm.qa). Needs <folder>/.testcrm-vault and <folder>/.sign.pkcs8 (an agent key on the trusted list), and network to dev.send.sgraph.ai to open the vault.
+ // Without them it prints NOT RUN and what is missing, and exits 2 (not 0: a skipped check is not a pass).
+ const { chromium } = require('playwright'); const fs = require('fs'); const { execFileSync } = require('child_process'); const S = process.argv[2];
++const { go } = require('./lib/go.cjs'); // waits for the page asked for, not the previous page's heading
+ { const miss = []; const need = (ok, what) => (ok || miss.push(what), true); need(S && fs.existsSync(S + '/.testcrm-vault'), '<folder>/.testcrm-vault') && need(S && fs.existsSync(S + '/.sign.pkcs8'), '<folder>/.sign.pkcs8 (a key on the trusted list)') && need(process.env.HTTPS_PROXY, 'HTTPS_PROXY set (network to dev.send.sgraph.ai)'); if (miss.length) { console.log('NOT RUN (local only): needs ' + miss.join('; ')); process.exit(2); } }
+ (async () => {
+   const b = await chromium.launch({ proxy: { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } });
+   const ctx = await b.newContext({ viewport: { width: 1280, height: 1000 }, deviceScaleFactor: 2 }); await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: 'http://localhost:8765' });
+   const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => m.type() === 'error' && !/404/.test(m.text()) && errs.push(m.text())); p.on('dialog', (d) => d.accept());
+   const T = 'http://localhost:8765/';
+-  await p.goto(T); await p.waitForSelector('h1'); console.log('first page:', await p.textContent('h1'), '| chip:', await p.textContent('#mode'));
++  await go(p, T); console.log('first page:', await p.textContent('h1'), '| chip:', await p.textContent('#mode'));
+   await p.goto(T + '#/me'); await p.fill('#li-name', 'Test Person'); await p.click('#login button[type=submit]'); await p.waitForSelector('#drop', { timeout: 60000 });
+   await p.waitForTimeout(800); console.log('auto copy:', await p.textContent('#copy-status'));
+   await p.screenshot({ path: S + '/shots/16-you-two-halves.png' });
+diff --git a/crm/tests/browser-hot.cjs b/crm/tests/browser-hot.cjs
+index 53b514a..64a6116 100644
+--- a/crm/tests/browser-hot.cjs
++++ b/crm/tests/browser-hot.cjs
+@@ -3,6 +3,7 @@
+ // a new case with no company, the draft links, no horizontal scroll.
+ //   node crm/tests/browser-hot.cjs <out-folder>   (built site at http://localhost:8765)   By cl-2.crm.dev@SovereignWebsite.dinis, 2026-11-26. Apache-2.0.
+ const { chromium } = require('playwright'); const S = process.argv[2];
++const { go } = require('./lib/go.cjs'); // waits for the page asked for, not the previous page's heading
+ (async () => {
+   const b = await chromium.launch(); const errs = []; let bad = 0;
+   const check = (tag, what, ok) => { console.log(tag, what, ok ? 'ok' : 'FAIL'); if (!ok) bad++; };
+@@ -11,7 +12,7 @@ const { chromium } = require('playwright'); const S = process.argv[2];
+     const p = await b.newPage({ viewport: { width: w, height: 900 }, deviceScaleFactor: 1 });
+     p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
+     p.on('dialog', (d) => d.accept('Owner A'));
+-    await p.goto('http://localhost:8765/#/hot'); await p.waitForSelector('h1');
++    await go(p, 'http://localhost:8765/#/hot');
+     let r = await rows(p);
+     console.log(tag, 'rows:', r.map((x) => x.split(' (demo)')[0]).join(' | '));
+     check(tag, 'five open cases, the paused one left out', r.length === 5 && !r.some((x) => /Kim/.test(x)) && /1 paused/.test(await p.textContent('.stages')));
+diff --git a/crm/tests/browser-invite.cjs b/crm/tests/browser-invite.cjs
+index 8246d8b..96ea79b 100644
+--- a/crm/tests/browser-invite.cjs
++++ b/crm/tests/browser-invite.cjs
+@@ -6,6 +6,7 @@
+ //   node crm/tests/browser-invite.cjs   (built site at http://localhost:8765)
+ // By cl-1.crm.admin-dev@SovereignWebsite.dinis, 1 Dec 2026. Apache-2.0.
+ const { chromium } = require('playwright');
++const { go } = require('./lib/go.cjs'); // waits for the page asked for, not the previous page's heading
+ const BASE = 'http://localhost:8765/';
+ const errors = [];
+ const check = (ok, what) => { if (!ok) errors.push(what); };
+@@ -49,13 +50,13 @@ const step = async (p) => text(p, 'ol.stepper li[aria-current="step"]');
+     check(await p.$eval('details.step3', (d) => d.open).catch(() => false), `${width} after Send: step 3 is not open`);
+     check(await p.$eval('details.other-ways', (d) => !d.open).catch(() => false), `${width} after Send: the other ways are not folded`);
+ 
+-    await p.goto(BASE + '#/today'); await p.waitForSelector('h1');
++    await go(p, BASE + '#/today');
+     await p.goto(BASE + '#/me?open=m1.0123456789ab'); await p.waitForSelector('#rc-status');
+     await p.waitForFunction(() => (document.querySelector('#rc-status')?.textContent || '').length > 0, null, { timeout: 10000 }).catch(() => {});
+     check(/^This link did not open a vault: it may have been cut short\. Ask Sam Organiser for a new link \(step 3\)\.$/.test(await text(p, '#rc-status')), `${width} cut-short link: "${await text(p, '#rc-status')}"`);
+ 
+     const other = JSON.stringify({ v: 1, kind: 'pki.sgit.ai/qr/sealed/v1', to: 'sha256:0123456789abcdef', code: 'm1.0123456789abcdef.AAAA.AAAA.AAAA' });
+-    await p.goto(BASE + '#/today'); await p.waitForSelector('h1');
++    await go(p, BASE + '#/today');
+     await p.goto(BASE + '#/me?open=' + encodeURIComponent(other)); await p.waitForSelector('#rc-status');
+     await p.waitForFunction(() => /Not opened/.test(document.querySelector('#rc-status')?.textContent || ''), null, { timeout: 15000 }).catch(() => {});
+     check(/This code was made for another browser's key \(sha256:0123456789abcdef\)/.test(await text(p, '#rc-status')), `${width} other-key link: "${await text(p, '#rc-status')}"`);
+diff --git a/crm/tests/browser-observe.cjs b/crm/tests/browser-observe.cjs
+index d7a9ef3..3c10c1b 100644
+--- a/crm/tests/browser-observe.cjs
++++ b/crm/tests/browser-observe.cjs
+@@ -7,6 +7,7 @@
+ //   node crm/tests/browser-observe.cjs   (built site at http://localhost:8765, or CRM_BASE)
+ // By cl-1.crm.vault-app@SovereignWebsite.dinis, 1 Dec 2026. Apache-2.0.
+ const { chromium } = require('playwright');
++const { go } = require('./lib/go.cjs'); // waits for the page asked for, not the previous page's heading
+ const crypto = require('crypto');
+ const BASE = process.env.CRM_BASE || 'http://localhost:8765/';
+ const errors = [];
+@@ -17,7 +18,7 @@ const check = (ok, what) => { if (!ok) errors.push(what); };
+   const obs = (p, fn, arg) => p.evaluate(async ([f, a]) => { const O = await import('./observe.js'); return O[f](a); }, [fn, arg]);
+   // The first visit loads the page; later ones change the hash in it, as a person's clicks do.
+   const visit = async (p, hash) => {
+-    if (!p.url().startsWith(BASE)) { await p.goto(BASE + hash); await p.waitForSelector('main h1'); await p.evaluate(async () => { window.__obs = await import('./observe.js'); }); return; }
++    if (!p.url().startsWith(BASE)) { await go(p, BASE + hash); await p.evaluate(async () => { window.__obs = await import('./observe.js'); }); return; }
+     const want = hash.slice(2).split(/[/?]/)[0] || 'today';
+     await p.evaluate((h) => { location.hash = h; }, hash);
+     // a synchronous check (an async one returns a promise, which is always truthy)
+@@ -121,7 +122,7 @@ const check = (ok, what) => { if (!ok) errors.push(what); };
+       return r.fulfill({ status: res.status(), headers: res.headers(), body: await res.body() });
+     });
+     p.on('pageerror', (e) => errors.push('page error ' + e.message));
+-    await p.goto(ROOT + '/app/#/today'); await p.waitForSelector('main h1'); await p.waitForTimeout(500);
++    await go(p, ROOT + '/app/#/today'); await p.waitForTimeout(500);
+     const commit = (await (await fetch(ROOT + '/version.json')).json()).commit;
+     await p.evaluate(async () => (await import('./observe.js')).record('view', { page: 'hot' }));
+     const ev = await p.evaluate(async () => (await import('./observe.js')).pending());
+diff --git a/crm/tests/browser-personal.cjs b/crm/tests/browser-personal.cjs
+index b869cf7..6847385 100644
+--- a/crm/tests/browser-personal.cjs
++++ b/crm/tests/browser-personal.cjs
+@@ -9,6 +9,7 @@
+ //   node crm/tests/browser-personal.cjs   (built site at http://localhost:8765, or CRM_BASE)
+ // By cl-1.crm.vault-app@SovereignWebsite.dinis, 1 Dec 2026. Apache-2.0.
+ const { chromium } = require('playwright');
++const { go } = require('./lib/go.cjs'); // waits for the page asked for, not the previous page's heading
+ const BASE = process.env.CRM_BASE || 'http://localhost:8765/';
+ const errors = [];
+ const check = (ok, what) => { if (!ok) errors.push(what); };
+@@ -90,9 +91,9 @@ function fakeWebAuthn() {
+   await wide('You, after');
+ 
+   // the invitee path: no personal vault section at all
+-  await p.goto(BASE + '#/me?invite=demo-0001&by=Sam%20Organiser'); await p.waitForSelector('main h1');
++  await go(p, BASE + '#/me?invite=demo-0001&by=Sam%20Organiser');
+   await p.evaluate(() => { try { localStorage.removeItem('crm.personal'); } catch {} });
+-  await p.goto(BASE + '#/today'); await p.goto(BASE + '#/me?invite=demo-0001&by=Sam%20Organiser'); await p.waitForSelector('main h1'); await p.waitForTimeout(300);
++  await p.goto(BASE + '#/today'); await go(p, BASE + '#/me?invite=demo-0001&by=Sam%20Organiser'); await p.waitForTimeout(300);
+   check(!(await p.$('#personal')) && !(await p.$('#pv-setup')), 'invitee path: the personal vault section is shown');
+   await p.evaluate(() => { try { sessionStorage.clear(); } catch {} });
+   await p.goto(BASE + '#/today'); await p.goto(BASE + '#/me'); await p.waitForSelector('#logout');
+diff --git a/crm/tests/browser-vault.cjs b/crm/tests/browser-vault.cjs
+index 89f3651..b0fa26d 100644
+--- a/crm/tests/browser-vault.cjs
++++ b/crm/tests/browser-vault.cjs
+@@ -4,6 +4,7 @@
+ // Needs the built site served at http://localhost:8765 (node crm/scripts/build-site.mjs, then serve crm/_build/site).
+ // By crm.dev.a@AgentiCCells.dinis, 2026-11-23. Apache-2.0.
+ const { chromium } = require('playwright');
++const { go } = require('./lib/go.cjs'); // waits for the page asked for, not the previous page's heading
+ const fs = require('fs');
+ const S = process.argv[2];
+ const crmKey = fs.readFileSync(S + '/.crm-read', 'utf8').trim(), twinKey = fs.readFileSync(S + '/.twin-read', 'utf8').trim();
+@@ -13,7 +14,7 @@ const crmKey = fs.readFileSync(S + '/.crm-read', 'utf8').trim(), twinKey = fs.re
+   const p = await ctx.newPage(); const errs = [], hosts = new Set();
+   p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
+   p.on('request', (r) => hosts.add(new URL(r.url()).host));
+-  await p.goto('http://localhost:8765/'); await p.waitForSelector('h1');
++  await go(p, 'http://localhost:8765/');
+   console.log('default mode:', await p.textContent('#mode'));
+   await p.goto('http://localhost:8765/#/open'); await p.waitForSelector('#k-crm');
+   // wrong key shape
+diff --git a/crm/tests/lib/go.cjs b/crm/tests/lib/go.cjs
+new file mode 100644
+index 0000000..3feac39
+--- /dev/null
++++ b/crm/tests/lib/go.cjs
+@@ -0,0 +1,13 @@
++// Navigate and wait for the page that was asked for (cl-1.crm.qa, 1 Dec 2026). A hash-only goto does not reload the
++// page, so waiting for 'h1' can return the previous page's heading while route() is still drawing the new one: tests
++// then check the wrong page (browser-firstvisit's "You: no theme", reproduced 4 of 6 at 4x CPU). go() marks the current
++// heading stale, navigates (reloading when the address is already the one asked for, as nothing would re-render), and
++// waits for a fresh heading; on a timeout it says which heading is still showing. Apache-2.0.
++async function go(page, url, { timeout = 15000 } = {}) {
++  await page.evaluate(() => { const h = document.querySelector('main h1'); if (h) h.dataset.qaStale = '1'; }).catch(() => {});
++  if (page.url() === url) await page.reload(); else await page.goto(url);
++  const fresh = () => { const h = document.querySelector('main h1'); return !!h && !h.dataset.qaStale; };
++  const ok = await page.waitForFunction(fresh, null, { timeout }).then(() => true, () => false);
++  if (!ok) throw new Error(`${url}: the page did not render (heading still "${((await page.textContent('main h1').catch(() => '')) || '').trim()}")`);
++}
++module.exports = { go };
+-- 
+2.43.0
+

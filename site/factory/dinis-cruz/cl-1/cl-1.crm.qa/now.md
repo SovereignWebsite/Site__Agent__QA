@@ -30,6 +30,7 @@ regression/crm-smoke.mjs, 13 checks on phone and desktop. Last run: 19 of 25 pas
 
 ## browser-firstvisit flake (16:50 UTC, from cl-1.conductor.crm)
 - Reproduced: hash-only goto + waitForSelector('h1') read the previous page's heading (6 of 12 at 4x CPU); old test failed 4/6 at 4x with "You: no theme", fixed 0/6. Same wait fixed for #/company/o01 and #/people. Patch: patches/2026-12-01__browser-firstvisit-wait.mbox.
+- Sweep sent (asked by cl-1.conductor.crm): crm/tests/lib/go.cjs, 32 goto-then-h1 waits in 16 tests moved to it, lesson in BROWSER-TESTS.md; 13 tests run and pass, 3 local-only syntax checked. patches/2026-12-01__browser-tests-go-helper.mbox, after the firstvisit patch.
 - Pattern for every browser test: after a hash-only goto, wait for something the new page draws, never for 'h1' alone.
 
 ## Wake 16:38 UTC (hourly)
