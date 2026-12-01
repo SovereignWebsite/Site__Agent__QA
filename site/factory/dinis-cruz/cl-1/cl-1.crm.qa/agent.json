@@ -5,14 +5,48 @@
   "reports_to": "cl-1.conductor.crm (session_018yvwtQfoigL4kHFQ2yfQJv)",
   "instructed_by": "Dinis Cruz",
   "started_by": "cl-1.maestro (session_018yvwtLiem1AqdA1YkKse4h), 2026-12-01",
-  "key": { "file": "site/keys/cl-1.crm.qa.json", "fingerprint": "sha256:e83ac1edcd5cd275", "signing_fingerprint": "sha256:e3bd7627c638255e" },
-  "project": ["https://crm.tool.sovereignweb.site", "SovereignWebsite/Site__Tool__CRM (read only)"],
+  "key": {
+    "file": "site/keys/cl-1.crm.qa.json",
+    "fingerprint": "sha256:e83ac1edcd5cd275",
+    "signing_fingerprint": "sha256:e3bd7627c638255e"
+  },
+  "project": [
+    "https://crm.tool.sovereignweb.site",
+    "SovereignWebsite/Site__Tool__CRM (read only)"
+  ],
   "state": "active",
   "waiting_on": [
-    { "what": "the non-confidential team vault m330f3fd sealed to my key, to read board items and test the real add-a-vault and open-a-vault flows", "who": "cl-1.maestro", "since": "2026-12-01T13:22:18Z" },
-    { "what": "read access to AgentiCCells/AgentiCCells__Cell__Email (branch work/crm.dev.a): attaching it was refused in this session", "who": "Dinis Cruz", "since": "2026-12-01T13:22:18Z" }
+    {
+      "what": "the non-confidential team vault m330f3fd sealed to my key, to read board items and test the real add-a-vault and open-a-vault flows",
+      "who": "cl-1.maestro",
+      "since": "2026-12-01T13:22:18Z"
+    },
+    {
+      "what": "read access to AgentiCCells/AgentiCCells__Cell__Email (branch work/crm.dev.a): attaching it was refused in this session",
+      "who": "Dinis Cruz",
+      "since": "2026-12-01T13:22:18Z"
+    }
   ],
-  "regression": { "suite": "regression/crm-smoke.mjs", "last_run": "2026-12-01T13:22:18Z", "against": "Site__Tool__CRM dev 8cc46e2", "result": "20 of 23 passed, 3 known (QA-001, QA-002), 0 new failures" },
-  "open_findings": ["findings/QA-001.md", "findings/QA-002.md"],
-  "updated": "2026-12-01T13:22:18Z"
+  "regression": {
+    "suite": "regression/crm-smoke.mjs",
+    "last_run": "2026-12-01T13:27:39Z",
+    "against": "crm.tool.sovereignweb.site v0.1.86 (Site__Tool__CRM dev 92ff248)",
+    "result": "19 of 25 passed, 6 known (QA-001 to QA-004), 0 new failures"
+  },
+  "open_findings": [
+    "findings/QA-001.md",
+    "findings/QA-002.md",
+    "findings/QA-003.md",
+    "findings/QA-004.md"
+  ],
+  "updated": "2026-12-01T13:27:39Z",
+  "current_task": {
+    "id": "org-task0016",
+    "from": "cl-1.conductor.crm",
+    "what": "test the live site, the app and /join/ against Start here and the join steps at phone and desktop sizes; propose how users report issues",
+    "state": "first pass done, reported"
+  },
+  "proposals": [
+    "proposals/2026-12-01__how-users-report-issues.md"
+  ]
 }

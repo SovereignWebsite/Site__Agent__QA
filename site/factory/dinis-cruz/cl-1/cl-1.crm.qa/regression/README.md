@@ -9,7 +9,7 @@ NODE_PATH=$(npm root -g) node crm-smoke.mjs [base-url] [out-dir]
 | Check | Flow | What passes |
 |---|---|---|
 | 01-home | Home page | 200, an h1, a link to /app/, no sideways scroll |
-| 02-demo-today | App opens | demo on Today, no sideways scroll |
+| 02-demo-today | App opens | demo on Today; the page is no wider than the device (a too-wide element on a phone grows the layout width, so the check compares with the device width) |
 | 03-board | Board | company links listed; one opens |
 | 04-decision | Decisions | demo company o03 shows a decision with option buttons; choosing one records "Decided:" |
 | 05-me-login | You page key | log in with a made-up name; fingerprint, public key text and QR image appear |
@@ -20,6 +20,7 @@ NODE_PATH=$(npm root -g) node crm-smoke.mjs [base-url] [out-dir]
 | 10-for-you | For you | the page renders for a logged-in browser |
 | 11-vault-app | The vault app | the SG/Send vault app host answers |
 | 12-phone-header | Phone layout | the sticky header takes at most 20% of the screen |
+| 13-send-link | Demo send | "Review and send" on Today goes to a page that answers |
 
 Every check also fails on a console error or an HTTP 4xx/5xx from the CRM's own host. A filed finding still waiting on a fix is listed in `KNOWN` in the script and shows as KNOWN, so a new failure still stands out.
 

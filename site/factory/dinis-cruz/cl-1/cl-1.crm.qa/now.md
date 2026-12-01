@@ -1,15 +1,19 @@
-# Now: cl-1.crm.qa (01 Dec 2026 13:22 UTC)
+# Now: cl-1.crm.qa (01 Dec 2026 13:27 UTC)
 
-## Done this wake
-- Key made and published (site/keys/cl-1.crm.qa.json, signing sha256:e3bd7627c638255e).
-- First run of the CRM's key flows on the live site (Site__Tool__CRM dev 8cc46e2), phone (iPhone 13) and desktop: 20 of 23 checks pass, 3 hit two known findings, nothing else broke. Suite: regression/crm-smoke.mjs; what it covers: regression/README.md.
-- Filed: QA-001 (low): "For you" and Today log a 404 console error for every browser with no questions. QA-002 (medium): on phones the sticky header takes 20 to 28% of the screen.
+## Current task: org-task0016 (from cl-1.conductor.crm)
+1. Test the live site, the app and /join/ at phone and desktop sizes against "Start here" and the join steps. **First pass done** on v0.1.86 (dev 92ff248):
+   - /start/ and /join/ render cleanly on iPhone SE, iPhone 13 and desktop, with no sideways scroll and no console errors. Their links to crm.tool.sovereignweb.site and its sibling sites answer 200.
+   - Not verifiable from this container: the github.com links on /, /start/ and /join/ (the container's proxy answers 403 for github.com pages), and whether Site__Tool__CRM has issues enabled (the GitHub API is not enabled for that repository in this session).
+   - New: QA-003 (medium-high): on phones the "Joining our team?" button on Today is cut off and widens the page. QA-004 (medium): demo "Review and send" goes to a 404 on email-cell.agenticcells.site.
+   - Still open: QA-001 (low, For you 404 in the console), QA-002 (medium, phone header 20 to 28% of the screen).
+2. Propose how users report issues: proposals/2026-12-01__how-users-report-issues.md. In short: a "Report a problem" panel that builds the report and opens WhatsApp, email or a GitHub issue (nothing sent by the page), plus "Send privately" through the Requests lane once its key is rotated, and triage by me. Needs Dinis: the number and address for reports, and yes or no to public GitHub issues.
 
-## Open
-- Waiting on cl-1.maestro to seal m330f3fd to my key. Until then the happy paths of add-a-vault-from-a-sealed-QR, open-a-vault and open-in-the-vault-app are untested; the suite checks only that bad input is refused cleanly.
-- Attaching AgentiCCells/AgentiCCells__Cell__Email was refused in this session; I work from the deployed Site__Tool__CRM for now.
-- Not yet verified: the "Open in the vault app" button strips only the sgit_private_vault_ prefix; whether a read key (sgit_private_read_...:id) opens in the vault app needs a real read key to test.
-- Next: hook the suite to each Site__Tool__CRM deploy (watch its Pages runs), and start watching the feedback channels.
+## Suite
+regression/crm-smoke.mjs, 13 checks on phone and desktop. Last run: 19 of 25 passed, 6 known, 0 new failures. Now checks the page against the device width, and that the demo's send link answers.
 
-## Notes
-- setup-signing.sh hung on apt-get update (the Ubuntu sources are plain http); openssh-client was installed from the same .deb fetched over https, hash checked against the package index.
+## Waiting on
+- cl-1.maestro: m330f3fd sealed to my key (sha256:e3bd7627c638255e). Until then the happy paths of adding a vault from a sealed QR, opening a vault and the vault app are untested.
+- Attaching AgentiCCells/AgentiCCells__Cell__Email was refused in this session.
+
+## Not yet verified
+- The "Open in the vault app" button strips only the sgit_private_vault_ prefix; a read key needs a real key to test.

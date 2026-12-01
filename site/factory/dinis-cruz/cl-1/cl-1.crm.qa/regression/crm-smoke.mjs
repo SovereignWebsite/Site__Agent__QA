@@ -23,6 +23,8 @@ const results = [];
 const KNOWN = [
   { id: 'QA-001', check: '10-for-you', match: /http 404: .*\/app\/for\/sha256-[0-9a-f]+\/index\.json/ },
   { id: 'QA-002', check: '12-phone-header', match: /header takes/ },
+  { id: 'QA-003', check: '02-demo-today', match: /wider than the screen.*Joining our team/ },
+  { id: 'QA-004', check: '13-send-link', match: /email-cell\.agenticcells\.site\/app\/send\.html.* 404/ },
 ];
 
 async function check(profile, ctx, id, title, fn) {
@@ -69,8 +71,13 @@ for (const [profile, opts] of Object.entries(PROFILES)) {
     await appReady(page, '#/today');
     const body = await page.textContent('body');
     if (!/demo/i.test(body)) throw new Error('no demo marker');
-    const wide = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
-    if (wide) throw new Error('page scrolls sideways');
+    // On a phone a too-wide element grows the layout width itself (the page is zoomed out), so compare with the device width.
+    const dw = page.viewportSize().width;
+    const w = await page.evaluate(() => Math.max(document.documentElement.scrollWidth, window.innerWidth));
+    if (w > dw + 1) {
+      const culprit = await page.evaluate((dw) => { const e = [...document.querySelectorAll('main *')].find((x) => x.getBoundingClientRect().right > dw + 1 && x.getBoundingClientRect().width > 0); return e ? `${e.tagName.toLowerCase()}.${e.className} "${e.textContent.trim().slice(0, 40)}"` : '?'; }, dw);
+      throw new Error(`page is wider than the screen: ${w} of ${dw} px, first: ${culprit}`);
+    }
     return (await page.textContent('h1')).trim();
   });
 
@@ -159,6 +166,15 @@ for (const [profile, opts] of Object.entries(PROFILES)) {
   await check(profile, ctx, '10-for-you', 'For you: logged-in page renders', async (page) => {
     await appReady(page, '#/for');
     return (await page.textContent('h1')).trim() + ': ' + ((await page.textContent('main p')) || '').trim().slice(0, 100);
+  });
+
+  await check(profile, ctx, '13-send-link', 'Demo: "Review and send" opens a page that exists', async (page) => {
+    await appReady(page, '#/today');
+    const href = await page.getAttribute('a.button:has-text("Review and send")', 'href', { timeout: 10000 });
+    if (!href) throw new Error('no Review and send button on Today');
+    const r = await page.request.get(href, { maxRedirects: 5 });
+    if (r.status() >= 400) throw new Error(`${href} answers ${r.status()}`);
+    return `${href} answers ${r.status()}`;
   });
 
   await check(profile, ctx, '11-vault-app', 'Vault app host answers', async (page) => {
