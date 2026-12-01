@@ -24,6 +24,9 @@ const PROFILES = {
 const results = [];
 // Known issues, filed and waiting on a fix: a failure whose detail matches is reported as KNOWN, not FAIL, so a new
 // regression still stands out. Remove an entry once its fix is live and the check passes.
+// Known noise: a 404 on these URLs is a filed finding, reported on each check that hits it but not failed.
+const NOISE = [
+];
 const KNOWN = [
   { id: 'QA-002', check: '12-phone-header', match: /header takes/ },
 ];
@@ -36,7 +39,10 @@ async function check(profile, ctx, id, title, fn) {
   // The vault service answers 404 to its own probe for a ref that does not exist yet (noted under QA-005): count those,
   // so the console line each one makes is not taken for a fault of this site.
   let refProbes = 0;
-  page.on('response', (r) => { if (r.status() >= 400 && r.url().startsWith(BASE)) errors.push(`http ${r.status()}: ${r.url()}`);
+  // Known noise (a filed finding): the request is counted, not failed, so the rest of the check still decides.
+  let noise = 0;
+  page.on('response', (r) => { if (r.status() === 404 && NOISE.some((n) => n.url.test(r.url()))) { noise++; return; }
+    if (r.status() >= 400 && r.url().startsWith(BASE)) errors.push(`http ${r.status()}: ${r.url()}`);
     if (r.status() === 404 && /dev\.send\.sgraph\.ai\/api\/vault\/read\/[^/]+\/bare\/refs\//.test(r.url())) refProbes++; });
   const started = Date.now();
   let ok = true, detail = '';
@@ -44,11 +50,12 @@ async function check(profile, ctx, id, title, fn) {
   const shot = path.join(OUT, `${id}-${profile}.png`);
   await page.screenshot({ path: shot, fullPage: false }).catch(() => {});
   // Console errors fail a check only when they come from this site's own scripts.
-  let probes = refProbes;
+  let probes = refProbes + noise;
   const own = errors.filter((e) => !/favicon/.test(e)).filter((e) => !(/console: Failed to load resource: .* 404/.test(e) && probes-- > 0));
   if (ok && own.length) { ok = false; detail = (detail ? detail + '; ' : '') + own.slice(0, 3).join(' | '); }
   const known = ok ? null : KNOWN.find((k) => k.check === id && k.match.test(detail));
-  results.push({ id, title, profile, ok, known: known?.id || null, ms: Date.now() - started, detail, errors: own, screenshot: shot });
+  if (noise) detail = (detail ? detail + '; ' : '') + `${NOISE.map((n) => n.id).join(', ')} seen (${noise})`;
+  results.push({ id, title, profile, ok, known: known?.id || null, noise, ms: Date.now() - started, detail, errors: own, screenshot: shot });
   console.log(`${ok ? 'PASS' : known ? 'KNOWN ' + known.id : 'FAIL'} ${profile.padEnd(7)} ${id.padEnd(16)} ${title}${detail ? ' :: ' + detail : ''}`);
   await page.close();
 }
@@ -269,5 +276,6 @@ for (const [profile, opts] of Object.entries(PROFILES)) {
 await browser.close();
 const failed = results.filter((r) => !r.ok && !r.known), knownHit = results.filter((r) => r.known);
 fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify({ base: BASE, at: new Date().toISOString(), passed: results.filter((r) => r.ok).length, known: knownHit.length, failed: failed.length, results }, null, 2));
-console.log(`\n${results.filter((r) => r.ok).length}/${results.length} passed, ${knownHit.length} known, ${failed.length} new failures`);
+const noisy = results.filter((r) => r.noise).length;
+console.log(`\n${results.filter((r) => r.ok).length}/${results.length} passed, ${knownHit.length} known, ${failed.length} new failures${noisy ? `; known noise (${NOISE.map((n) => n.id).join(', ')}) on ${noisy} checks` : ''}`);
 process.exit(failed.length ? 1 : 0);

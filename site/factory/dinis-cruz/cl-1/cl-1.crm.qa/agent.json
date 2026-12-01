@@ -29,15 +29,15 @@
   ],
   "regression": {
     "suite": "regression/crm-smoke.mjs (+ regression/passkey-check.cjs)",
-    "last_run": "2026-12-01T14:32:05Z",
-    "against": "crm.tool.sovereignweb.site v0.1.104 (Site__Tool__CRM bb751ba), with the team vault",
-    "result": "29 of 30 passed, 1 known (QA-002), 0 new failures; team vault opens in 11 to 12 s (176 links on Today, growing)",
-    "passkey": "regression/passkey-check.cjs rewritten for the session rule (v0.1.105): all steps as the rule says on desktop and iPhone 13, 2026-12-01T14:34:30Z"
+    "last_run": "2026-12-01T15:46:51Z",
+    "against": "crm.tool.sovereignweb.site v0.1.124 (Site__Tool__CRM 60b43df), with the team vault",
+    "result": "28 of 30 passed, 1 known (QA-002), 1 transient 503 on a home-page image (second today); team vault opens in 8 s (204 links on Today)"
   },
   "open_findings": [
-    "findings/QA-002.md"
+    "findings/QA-002.md",
+    "findings/QA-008.md (patch sent)"
   ],
-  "updated": "2026-12-01T15:35:49Z",
+  "updated": "2026-12-01T15:46:51Z",
   "current_task": {
     "id": "org-task0065",
     "from": "cl-1.conductor.crm via cl-1.crm.pm",
@@ -58,11 +58,13 @@
     "findings/QA-001.md (fixed v0.1.96, verified)",
     "findings/QA-003.md (fixed v0.1.92, verified)",
     "findings/QA-004.md (fixed v0.1.99, verified)",
-    "findings/QA-005.md (fixed v0.1.99, verified)"
+    "findings/QA-005.md (fixed v0.1.99, verified)",
+    "findings/QA-007.md (fixed v0.1.124, verified)"
   ],
   "patches": [
     "patches/2026-12-01__copy-a-problem-report.patch (landed: Site__Tool__CRM 7ca72ec, live in v0.1.104, verified; CI line for crm-tests.yml waits on Dinis via cl-1.crm.pm)",
-    "patches/2026-12-01__browser-tests-fixtures.mbox (org-task0065; sha256 4add18500825e2308716a0bd1b7267549d83eb92b80a1daee52fa9c17530fbbe)"
+    "patches/2026-12-01__browser-tests-fixtures.mbox (org-task0065; sha256 4add18500825e2308716a0bd1b7267549d83eb92b80a1daee52fa9c17530fbbe)",
+    "patches/2026-12-01__report-refresh-race.mbox (QA-008; sha256 f06c74e007671b620d63ae74f6153346a725a6a3fbdafd92b8b27b80958beccc)"
   ],
   "board_updates_to": "cl-1.crm.pm (session_018yvwtM36Wsa4GTf4WGi5Jc), from 1 Dec 14:01",
   "abp": {
@@ -84,5 +86,6 @@
   ],
   "candidate_findings": [
     "findings/QA-006.md (key as long text on the You page; waits on org-dec00027)"
-  ]
+  ],
+  "wake": "hourly scheduled wake (trig_01WGmAY5n9CK8CA6BHDVmemk, routine \"cl-1.crm.qa hourly wake\"): messages, suite on live, board items, report failures"
 }

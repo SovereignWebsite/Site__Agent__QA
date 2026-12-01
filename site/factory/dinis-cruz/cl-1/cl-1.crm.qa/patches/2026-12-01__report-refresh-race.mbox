@@ -1,0 +1,73 @@
+From f31957cf6a49ab5fa24ac2009e6d86abd193a42f Mon Sep 17 00:00:00 2001
+From: "cl-1.crm.qa" <cl-1.crm.qa@SovereignWebsite.dinis>
+Date: Tue, 1 Dec 2026 15:44:03 +0000
+Subject: [PATCH] crm/site: Copy a problem report keeps what was typed when
+ /version.json is slow (cl-1.crm.qa, QA-008)
+
+The dialog's opening refresh waits on /version.json; if it came back after
+the person typed, it overwrote the report with an empty description. Only
+the latest refresh writes now. browser-report gains the case (the first
+/version.json after opening is held back 1.5 s): it fails without the fix
+and passes with it.
+
+Agent: cl-1.crm.qa@SovereignWebsite.dinis
+Claude-Session: https://claude.ai/code/session_018yvwtP7unwcy3KRmZRA9ys
+---
+ crm/site/report.js           | 4 +++-
+ crm/tests/browser-report.cjs | 9 +++++++++
+ site/app/report.js           | 4 +++-
+ 3 files changed, 15 insertions(+), 2 deletions(-)
+
+diff --git a/crm/site/report.js b/crm/site/report.js
+index fac2374..fe52ef6 100644
+--- a/crm/site/report.js
++++ b/crm/site/report.js
+@@ -64,7 +64,9 @@ function openForm() {
+       <p><button type="button" id="rp-copy">Copy the report</button> <button value="close" class="quiet">Close</button> <span id="rp-status" class="muted small" role="status"></span></p>
+     </form>`;
+     document.body.append(d);
+-    const refresh = async () => { d.querySelector('#rp-text').value = await buildReport({ what: d.querySelector('#rp-what').value, expected: d.querySelector('#rp-expected').value }); };
++    // Only the latest refresh writes: an earlier one still waiting on /version.json must not overwrite newer text (QA-008).
++    let seq = 0;
++    const refresh = async () => { const n = ++seq; const t = await buildReport({ what: d.querySelector('#rp-what').value, expected: d.querySelector('#rp-expected').value }); if (n === seq) d.querySelector('#rp-text').value = t; };
+     d.querySelector('#rp-what').addEventListener('input', refresh);
+     d.querySelector('#rp-expected').addEventListener('input', refresh);
+     d.querySelector('#rp-copy').addEventListener('click', async () => {
+diff --git a/crm/tests/browser-report.cjs b/crm/tests/browser-report.cjs
+index 04d26a4..42c50bc 100644
+--- a/crm/tests/browser-report.cjs
++++ b/crm/tests/browser-report.cjs
+@@ -38,6 +38,15 @@ const check = (ok, what) => { if (!ok) errors.push(what); };
+     check(pageErrors.length === 0, `${n}: no page errors (${pageErrors.join(' | ')})`);
+     await c.close();
+   }
++  // QA-008: the dialog's opening refresh waits on /version.json; if it comes back after the person has typed, it must not
++  // overwrite the report. The first /version.json answer is held back 1.5 s to force that order.
++  // Only the first request made after the dialog opens is held back (other scripts read version.json on load too).
++  { const c = await b.newContext(); const p = await c.newPage(); let armed = false;
++    await p.route((u) => u.pathname === '/version.json', async (r) => { if (armed) { armed = false; await new Promise((x) => setTimeout(x, 1500)); } r.fulfill({ contentType: 'application/json', body: '{"version":"v0","commit":"abc"}' }); });
++    await p.goto(BASE + '#/today', { waitUntil: 'networkidle' }); await p.waitForSelector('#report-open');
++    armed = true; await p.click('#report-open'); await p.fill('#rp-what', 'typed before the first refresh came back'); await p.waitForTimeout(2500);
++    check(/typed before the first refresh/.test(await p.inputValue('#rp-text')), 'a slow first refresh does not overwrite what was typed (QA-008)');
++    await c.close(); }
+   await b.close();
+   if (errors.length) { console.error('FAIL\n  ' + errors.join('\n  ')); process.exit(1); }
+   console.log('browser-report: ok (phone and desktop)');
+diff --git a/site/app/report.js b/site/app/report.js
+index fac2374..fe52ef6 100644
+--- a/site/app/report.js
++++ b/site/app/report.js
+@@ -64,7 +64,9 @@ function openForm() {
+       <p><button type="button" id="rp-copy">Copy the report</button> <button value="close" class="quiet">Close</button> <span id="rp-status" class="muted small" role="status"></span></p>
+     </form>`;
+     document.body.append(d);
+-    const refresh = async () => { d.querySelector('#rp-text').value = await buildReport({ what: d.querySelector('#rp-what').value, expected: d.querySelector('#rp-expected').value }); };
++    // Only the latest refresh writes: an earlier one still waiting on /version.json must not overwrite newer text (QA-008).
++    let seq = 0;
++    const refresh = async () => { const n = ++seq; const t = await buildReport({ what: d.querySelector('#rp-what').value, expected: d.querySelector('#rp-expected').value }); if (n === seq) d.querySelector('#rp-text').value = t; };
+     d.querySelector('#rp-what').addEventListener('input', refresh);
+     d.querySelector('#rp-expected').addEventListener('input', refresh);
+     d.querySelector('#rp-copy').addEventListener('click', async () => {
+-- 
+2.43.0
+

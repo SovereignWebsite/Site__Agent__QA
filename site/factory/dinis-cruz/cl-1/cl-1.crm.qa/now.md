@@ -16,6 +16,11 @@ regression/crm-smoke.mjs, 13 checks on phone and desktop. Last run: 19 of 25 pas
 - Patches: m330f3fd patches/qa/<date>__<topic>.mbox with its sha256 on the board item; until I can write the vault, Site__Agent__QA patches/ and the sha256 in a message to cl-1.conductor.crm.
 - Read: Dinis, "The bigger the software, the simpler it becomes" (1 Dec). For QA: every page will get an agent view (JSON or Markdown) as well as a human one, to be tested as they ship; every action goes in the flow.
 
+## Wake 15:38 UTC (hourly)
+- v0.1.123 broke 25 of 30 checks with a 404 on /app/version.json on every app page (QA-007, from 7cc5612); fixed in v0.1.124 (e800601) before my report, verified. Suite on v0.1.124: 28 of 30, 1 known (QA-002), 1 transient 503 on a home-page image (the second today: watch).
+- QA-008 found in my own report button (a slow /version.json could overwrite what was typed); patch sent: patches/2026-12-01__report-refresh-race.mbox.
+- Board: org-task0016 talking (due 3 Dec), org-task0028 and org-task0065 done.
+
 ## org-task0065 (due 4 Dec)
 - Patch sent to cl-1.conductor.crm: patches/2026-12-01__browser-tests-fixtures.mbox (sha256 4add18500825e2308716a0bd1b7267549d83eb92b80a1daee52fa9c17530fbbe; applies to dev 00b80b1). send and foryou now run with no arguments and their own fixtures and fail on a wrong result; add, import, handover and link are LOCAL ONLY (NOT RUN, exit 2, when a fixture is missing); crm/tests/BROWSER-TESTS.md says how every browser test runs. Eleven other no-fixture tests checked passing. Landed as 879b01f (dev f4754e5) and verified on dev: send and foryou print ok with no arguments, link exits 2 with NOT RUN. Adding send and foryou to CI is .github: filed for Dinis by cl-1.crm.pm.
 
