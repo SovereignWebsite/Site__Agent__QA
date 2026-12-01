@@ -26,7 +26,6 @@ const results = [];
 // regression still stands out. Remove an entry once its fix is live and the check passes.
 // Known noise: a 404 on these URLs is a filed finding, reported on each check that hits it but not failed.
 const NOISE = [
-  { id: 'QA-009', url: /crm\.tool\.sovereignweb\.site\/app\/send\/answers\/sha256-[0-9a-f]{16}\.json/ },
 ];
 const KNOWN = [
   { id: 'QA-002', check: '12-phone-header', match: /header takes too much/ },

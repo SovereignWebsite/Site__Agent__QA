@@ -1,0 +1,35 @@
+From 67046aa31ec911872ab596dc096a6191c606f07a Mon Sep 17 00:00:00 2001
+From: "cl-1.crm.qa" <cl-1.crm.qa@SovereignWebsite.dinis>
+Date: Tue, 1 Dec 2026 16:22:05 +0000
+Subject: [PATCH] crm/tests: browser-app-path drops QA-009 from its known list
+ (cl-1.crm.qa)
+
+The Requests page now reads send/answers/index.json first (cff9da8, f130ef4),
+so a new browser makes no request that 404s. Verified live on v0.1.132 and
+on dev f059765: browser-app-path passes with no known 404s left.
+
+Agent: cl-1.crm.qa@SovereignWebsite.dinis
+Claude-Session: https://claude.ai/code/session_018yvwtP7unwcy3KRmZRA9ys
+---
+ crm/tests/browser-app-path.cjs | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/crm/tests/browser-app-path.cjs b/crm/tests/browser-app-path.cjs
+index 6e4f4fb..9c5679c 100644
+--- a/crm/tests/browser-app-path.cjs
++++ b/crm/tests/browser-app-path.cjs
+@@ -26,9 +26,9 @@ fs.writeFileSync(path.join(root, 'index.html'), '<!doctype html><title>root</tit
+ 
+ const server = spawn('python3', ['-m', 'http.server', String(PORT)], { cwd: root, stdio: 'ignore' });
+ const errors = [];
+-// Known 404s: filed findings, reported but not failed; remove an entry once its fix is live.
++// Known 404s: filed findings, reported but not failed; remove an entry once its fix is live. (QA-009, the Requests
++// page's answers, was removed on 1 Dec when send/answers/index.json shipped: cff9da8, f130ef4.)
+ const KNOWN = [
+-  { id: 'QA-009', path: /^\/app\/send\/answers\/sha256-[0-9a-f]{16}\.json$/ }, // the Requests page asks for answers a new browser does not have
+ ];
+ const known = new Set();
+ (async () => {
+-- 
+2.43.0
+

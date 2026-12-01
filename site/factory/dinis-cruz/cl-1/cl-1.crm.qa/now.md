@@ -22,6 +22,7 @@ regression/crm-smoke.mjs, 13 checks on phone and desktop. Last run: 19 of 25 pas
 - Board: org-task0016 talking (due 3 Dec), org-task0028 and org-task0065 done.
 
 ## Landed
+- QA-009 fixed (cff9da8, f130ef4), live v0.1.132, verified; dropped from the live suite; patch drops it from browser-app-path. Board wait landed (873bcfc).
 - browser-app-path: 0400195 (dev 51c7977), prints ok with QA-009 known. QA-008: f3d59d1. browser-board-wait: in the conductor's next run.
 
 ## browser-board flake (16:10 UTC, from cl-1.conductor.crm)
