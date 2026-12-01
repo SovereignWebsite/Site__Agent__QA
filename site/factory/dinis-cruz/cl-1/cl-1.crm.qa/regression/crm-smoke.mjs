@@ -29,10 +29,12 @@ const NOISE = [
   { id: 'QA-009', url: /crm\.tool\.sovereignweb\.site\/app\/send\/answers\/sha256-[0-9a-f]{16}\.json/ },
 ];
 const KNOWN = [
-  { id: 'QA-002', check: '12-phone-header', match: /header takes/ },
+  { id: 'QA-002', check: '12-phone-header', match: /header takes too much/ },
 ];
 
 async function check(profile, ctx, id, title, fn) {
+  // ONLY=<id prefix> runs just the matching checks (for a quick recheck).
+  if (process.env.ONLY && !process.env.ONLY.split(',').some((o) => id.startsWith(o))) return;
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(scrub('pageerror: ' + e.message)));
@@ -238,11 +240,22 @@ for (const [profile, opts] of Object.entries(PROFILES)) {
     return 'status ' + r.status();
   });
 
-  if (profile === 'phone') await check(profile, ctx, '12-phone-header', 'Phone: the sticky header leaves room for the page (at most 20% of the screen)', async (page) => {
-    await appReady(page, '#/company/o03');
-    const r = await page.evaluate(() => { const h = document.querySelector('header'); return { h: Math.round(h.getBoundingClientRect().height), vh: innerHeight, pos: getComputedStyle(h).position }; });
-    if (['sticky', 'fixed'].includes(r.pos) && r.h > 0.2 * r.vh) throw new Error(`header takes ${r.h} of ${r.vh} px (${Math.round(100 * r.h / r.vh)}%)`);
-    return `${r.h} of ${r.vh} px`;
+  if (profile === 'phone') await check(profile, ctx, '12-phone-header', 'Phone: the sticky header takes at most 20% of the screen, on an iPhone 13 and an iPhone SE', async (page) => {
+    // cl-1.crm.design, 1 Dec 15:58: keep the 20% line and the SE (small phones are where invitees on older devices meet us
+    // first). Design's target after org-task0076: under 12% on the SE.
+    const out = [];
+    for (const [name, pg] of [['iPhone 13', page], ['iPhone SE', null]]) {
+      let p = pg, c = null;
+      if (!p) { c = await browser.newContext({ ...devices['iPhone SE'], locale: 'en-GB' }); p = await c.newPage(); }
+      await p.goto(`${BASE}/app/#/company/o03`, { waitUntil: 'networkidle' });
+      const r = await p.evaluate(() => { const h = document.querySelector('header'); return { h: Math.round(h.getBoundingClientRect().height), vh: innerHeight, pos: getComputedStyle(h).position }; });
+      out.push({ name, ...r, pct: Math.round(1000 * r.h / r.vh) / 10, sticky: ['sticky', 'fixed'].includes(r.pos) });
+      if (c) await c.close();
+    }
+    const over = out.filter((o) => o.sticky && o.pct > 20);
+    const text = out.map((o) => `${o.name} ${o.h} of ${o.vh} px (${o.pct}%)`).join(', ');
+    if (over.length) throw new Error(`header takes too much: ${text}`);
+    return text;
   });
 
   if (TEST_KEY) {
@@ -268,7 +281,12 @@ for (const [profile, opts] of Object.entries(PROFILES)) {
       if (await page.locator('#login').count()) { await page.fill('#li-name', 'QA Tester (made up)'); await page.click('#login button[type=submit]'); }
       await page.waitForSelector('img.qr, [data-openv]', { timeout: 30000 });
       // Stands in for the sealed-QR hand-over: the app's own addVault, with the test vault.
-      await page.evaluate(async (k) => { const ME = await import('/app/me.js'); await ME.addVault(k, 'CRM team (QA test)', 'team'); }, TEST_KEY);
+      // The app can reopen the last vault (a navigation) while this runs, in a context that opened one before: retry.
+      for (let i = 0; ; i++) {
+        try { await page.waitForLoadState('networkidle'); await page.evaluate(async (k) => { const ME = await import('/app/me.js'); await ME.addVault(k, 'CRM team (QA test)', 'team'); }, TEST_KEY); break; }
+        catch (e) { if (i >= 2 || !/context was destroyed|navigation/i.test(e.message)) throw e; await page.waitForTimeout(1000); }
+      }
+      await appReady(page, '#/me');
       await page.reload({ waitUntil: 'networkidle' });
       await page.waitForSelector('[data-vaultapp]', { timeout: 20000 });
       const [pop] = await Promise.all([ctx.waitForEvent('page', { timeout: 20000 }), page.click('[data-vaultapp]')]);

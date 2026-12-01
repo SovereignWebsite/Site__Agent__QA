@@ -34,11 +34,10 @@
     "result": "32 of 32 passed; known noise QA-009 on the Requests page; team vault opens in 8 to 9 s"
   },
   "open_findings": [
-    "findings/QA-002.md (improved: 115 px; iPhone SE 20.2%)",
-    "findings/QA-008.md (org-task0073, patch landing)",
-    "findings/QA-009.md (new, low)"
+    "findings/QA-002.md (SE 20.2%; fix org-task0076 with admin-dev (2); target under 12% on the SE)",
+    "findings/QA-009.md (org-task0077)"
   ],
-  "updated": "2026-12-01T15:56:32Z",
+  "updated": "2026-12-01T16:01:03Z",
   "current_task": {
     "id": "org-task0065",
     "from": "cl-1.conductor.crm via cl-1.crm.pm",

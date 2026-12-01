@@ -21,6 +21,10 @@ regression/crm-smoke.mjs, 13 checks on phone and desktop. Last run: 19 of 25 pas
 - QA-008 found in my own report button (a slow /version.json could overwrite what was typed); patch sent: patches/2026-12-01__report-refresh-race.mbox.
 - Board: org-task0016 talking (due 3 Dec), org-task0028 and org-task0065 done.
 
+## QA-002 (15:58 UTC)
+- Design: keep 20% and the SE. Check 12 now measures iPhone 13 and SE (KNOWN, SE 20.2%). Re-measure on the build carrying org-task0076; design's target: under 12% on the SE.
+- Check 15 hardened (the app can reopen the last vault mid-check); ONLY=<id> runs single checks.
+
 ## Policy note (15:56 UTC)
 - Site__Tool__CRM ABP: helpers change crm/** only. My report and race patches also changed site/app/; the keeper dropped those hunks. Reported; future patches crm/** only.
 - QA-008 landed (f3d59d1, rebuild 9afb146). browser-app-path lands next; its CI line joins org-dec00030.
