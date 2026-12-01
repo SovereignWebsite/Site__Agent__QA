@@ -1,0 +1,42 @@
+From 0c9503692854bc94d8afaff1470b92134672b73c Mon Sep 17 00:00:00 2001
+From: "cl-1.crm.qa" <cl-1.crm.qa@SovereignWebsite.dinis>
+Date: Tue, 1 Dec 2026 18:03:30 +0000
+Subject: [PATCH] crm/tests: go() waits for the boot placeholder to go
+ (browser-agent-view flake)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+On a fresh page the heading can be index.html's static <h1>Today</h1> with
+"Loading…", there before app.js runs; go() returned on it and the next bare
+check raced the boot ("390 today: no link to its agent view"). Reproduced 1 of 3
+with app.js held back 800 ms; with the fix 9 of 9. CI's browser set and the go()
+users pass on Playwright 1.49.1 and 1.63.
+
+Agent: cl-1.crm.qa@SovereignWebsite.dinis
+Claude-Session: https://claude.ai/code/session_018yvwtP7unwcy3KRmZRA9ys
+---
+ crm/tests/lib/go.cjs | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/crm/tests/lib/go.cjs b/crm/tests/lib/go.cjs
+index 837ec98..d376670 100644
+--- a/crm/tests/lib/go.cjs
++++ b/crm/tests/lib/go.cjs
+@@ -8,7 +8,12 @@ async function go(page, url, { timeout = 15000 } = {}) {
+   if (page.url() === url) await page.reload(); else await page.goto(url);
+   // A locator, not waitForFunction: Playwright 1.49 (CI's) polls a waitForFunction predicate with eval inside the page,
+   // which the site's CSP (script-src 'self') refuses; locators are matched without eval.
+-  const ok = await page.locator('main h1:not([data-qa-stale])').first().waitFor({ state: 'attached', timeout }).then(() => true, () => false);
++  // On a fresh page the heading can be index.html's static placeholder (<h1>Today</h1><p class="muted">Loading…</p>),
++  // there before app.js has run: wait for the placeholder to go too (browser-agent-view's "390 today: no link to its
++  // agent view", reproduced 1 of 3 with app.js held back 800 ms; cl-1.crm.qa, 1 Dec 2026).
++  const fresh = page.locator('main h1:not([data-qa-stale])').first().waitFor({ state: 'attached', timeout });
++  const booted = page.locator('main#main > h1 + p.muted:text-is("Loading…")').first().waitFor({ state: 'detached', timeout });
++  const ok = await Promise.all([fresh, booted]).then(() => true, () => false);
+   if (!ok) throw new Error(`${url}: the page did not render (heading still "${((await page.textContent('main h1').catch(() => '')) || '').trim()}")`);
+ }
+ // After go(): wait until every element a check needs is on the page, then let the last render settle and look again (a
+-- 
+2.43.0
+
