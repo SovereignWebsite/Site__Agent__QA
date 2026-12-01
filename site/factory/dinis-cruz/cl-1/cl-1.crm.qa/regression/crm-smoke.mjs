@@ -1,0 +1,183 @@
+// The CRM's key-flow regression run (cl-1.crm.qa). Run after every deploy of Site__Tool__CRM:
+//   node crm-smoke.mjs [base-url] [out-dir]
+// Defaults: https://crm.tool.sovereignweb.site and ./out. Uses the pre-installed Playwright Chromium.
+// Made-up data only: a test name, the synthetic demo vault and deliberately invalid codes and keys. It never
+// holds or types a real vault key. Each check runs on a phone (iPhone 13) and a desktop (1280x800).
+// Exit code 0 only if every check passed. A JSON report and a screenshot per check go to out-dir.
+import { createRequire } from 'node:module';
+import fs from 'node:fs';
+import path from 'node:path';
+// require() so the globally installed Playwright is found (NODE_PATH=$(npm root -g)), as ESM imports ignore NODE_PATH.
+const { chromium, devices } = createRequire(import.meta.url)('playwright');
+
+const BASE = (process.argv[2] || 'https://crm.tool.sovereignweb.site').replace(/\/$/, '');
+const OUT = process.argv[3] || 'out';
+fs.mkdirSync(OUT, { recursive: true });
+const PROFILES = {
+  phone: { ...devices['iPhone 13'], defaultBrowserType: undefined },
+  desktop: { viewport: { width: 1280, height: 800 } },
+};
+const results = [];
+// Known issues, filed and waiting on a fix: a failure whose detail matches is reported as KNOWN, not FAIL, so a new
+// regression still stands out. Remove an entry once its fix is live and the check passes.
+const KNOWN = [
+  { id: 'QA-001', check: '10-for-you', match: /http 404: .*\/app\/for\/sha256-[0-9a-f]+\/index\.json/ },
+  { id: 'QA-002', check: '12-phone-header', match: /header takes/ },
+];
+
+async function check(profile, ctx, id, title, fn) {
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
+  page.on('response', (r) => { if (r.status() >= 400 && r.url().startsWith(BASE)) errors.push(`http ${r.status()}: ${r.url()}`); });
+  const started = Date.now();
+  let ok = true, detail = '';
+  try { detail = (await fn(page)) || ''; } catch (e) { ok = false; detail = e.message.split('\n')[0]; }
+  const shot = path.join(OUT, `${id}-${profile}.png`);
+  await page.screenshot({ path: shot, fullPage: false }).catch(() => {});
+  // Console errors fail a check only when they come from this site's own scripts.
+  const own = errors.filter((e) => !/favicon/.test(e));
+  if (ok && own.length) { ok = false; detail = (detail ? detail + '; ' : '') + own.slice(0, 3).join(' | '); }
+  const known = ok ? null : KNOWN.find((k) => k.check === id && k.match.test(detail));
+  results.push({ id, title, profile, ok, known: known?.id || null, ms: Date.now() - started, detail, errors: own, screenshot: shot });
+  console.log(`${ok ? 'PASS' : known ? 'KNOWN ' + known.id : 'FAIL'} ${profile.padEnd(7)} ${id.padEnd(16)} ${title}${detail ? ' :: ' + detail : ''}`);
+  await page.close();
+}
+
+const appReady = async (page, hash) => {
+  await page.goto(`${BASE}/app/${hash}`, { waitUntil: 'networkidle' });
+  await page.waitForSelector('main h1, #app h1, h1', { timeout: 15000 });
+};
+
+const browser = await chromium.launch();
+for (const [profile, opts] of Object.entries(PROFILES)) {
+  const ctx = await browser.newContext({ ...opts, locale: 'en-GB' });
+
+  await check(profile, ctx, '01-home', 'Home page loads, links to the app', async (page) => {
+    const r = await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+    if (r.status() !== 200) throw new Error('status ' + r.status());
+    const h1 = (await page.textContent('h1'))?.trim();
+    if (!h1) throw new Error('no h1');
+    if (!(await page.locator('a[href="/app/"]').count())) throw new Error('no link to /app/');
+    const wide = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+    if (wide) throw new Error('page scrolls sideways');
+    return `h1 "${h1}"`;
+  });
+
+  await check(profile, ctx, '02-demo-today', 'App opens in the demo on Today', async (page) => {
+    await appReady(page, '#/today');
+    const body = await page.textContent('body');
+    if (!/demo/i.test(body)) throw new Error('no demo marker');
+    const wide = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+    if (wide) throw new Error('page scrolls sideways');
+    return (await page.textContent('h1')).trim();
+  });
+
+  await check(profile, ctx, '03-board', 'Board lists demo companies, a company opens', async (page) => {
+    await appReady(page, '#/board');
+    const links = page.locator('a[href^="#/company/"]');
+    const n = await links.count();
+    if (!n) throw new Error('no company links on the board');
+    await links.first().click();
+    await page.waitForFunction(() => location.hash.startsWith('#/company/'));
+    await page.waitForSelector('h1');
+    return `${n} company links; opened ${(await page.textContent('h1')).trim()}`;
+  });
+
+  await check(profile, ctx, '04-decision', 'Demo decision (o03) shows options and records an answer', async (page) => {
+    await appReady(page, '#/company/o03');
+    const dec = page.locator('section.decision');
+    if (!(await dec.count())) throw new Error('no decision panel on o03');
+    const buttons = page.locator('#decide button[type=submit], #decide button[value]');
+    const nb = await buttons.count();
+    if (!nb) throw new Error('decision has no option buttons');
+    page.once('dialog', (d) => d.accept('QA Tester (made up)'));
+    await buttons.first().click();
+    // The app asks to confirm a write; accept the in-page confirm if one shows.
+    const confirm = page.locator('button:has-text("Yes"), button:has-text("Write"), button:has-text("Confirm"), button:has-text("Record")');
+    if (await confirm.count()) await confirm.first().click().catch(() => {});
+    await page.waitForFunction(() => /Decided:/.test(document.body.innerText), null, { timeout: 10000 });
+    return `${nb} option buttons; answer recorded (Decided: shown)`;
+  });
+
+  await check(profile, ctx, '05-me-login', 'You page: log in with a made-up name, key and QR appear', async (page) => {
+    await appReady(page, '#/me');
+    if (await page.locator('#login').count()) {
+      await page.fill('#li-name', 'QA Tester (made up)');
+      await page.click('#login button[type=submit]');
+    }
+    await page.waitForSelector('img.qr', { timeout: 30000 });
+    const fp = (await page.locator('code').first().textContent())?.trim();
+    const key = await page.inputValue('#mykey').catch(() => page.textContent('#mykey'));
+    if (!key || key.length < 40) throw new Error('public key text missing');
+    const src = await page.getAttribute('img.qr', 'src');
+    if (!/^data:image\//.test(src || '')) throw new Error('QR is not an inline image');
+    return `fingerprint ${fp}`;
+  });
+
+  await check(profile, ctx, '06-me-reload', 'You page: key survives a reload (same fingerprint)', async (page) => {
+    await appReady(page, '#/me');
+    await page.waitForSelector('img.qr', { timeout: 30000 });
+    const a = (await page.locator('code').first().textContent()).trim();
+    await page.reload({ waitUntil: 'networkidle' });
+    await page.waitForSelector('img.qr', { timeout: 30000 });
+    const b = (await page.locator('code').first().textContent()).trim();
+    if (a !== b) throw new Error(`fingerprint changed: ${a} -> ${b}`);
+    return a;
+  });
+
+  await check(profile, ctx, '07-sealed-bad', 'Add a vault: a code that is not sealed is refused clearly', async (page) => {
+    await appReady(page, '#/me');
+    await page.waitForSelector('#rc-text', { timeout: 30000 });
+    await page.fill('#rc-text', 'm1.not-a-real-sealed-code');
+    await page.click('#receive button[type=submit]');
+    await page.waitForFunction(() => /Not opened/.test(document.querySelector('#rc-status')?.textContent || ''), null, { timeout: 15000 });
+    return (await page.textContent('#rc-status')).trim().slice(0, 160);
+  });
+
+  await check(profile, ctx, '08-qr-noqr', 'Add a vault: a picture with no QR code is refused clearly', async (page) => {
+    await appReady(page, '#/me');
+    await page.waitForSelector('#qrfile', { state: 'attached', timeout: 30000 });
+    // A 1x1 white PNG: no QR code in it.
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg==', 'base64');
+    await page.setInputFiles('#qrfile', { name: 'blank.png', mimeType: 'image/png', buffer: png });
+    await page.waitForFunction(() => /Not opened/.test(document.querySelector('#rc-status')?.textContent || ''), null, { timeout: 20000 });
+    return (await page.textContent('#rc-status')).trim().slice(0, 160);
+  });
+
+  await check(profile, ctx, '09-open-badkey', 'Open a vault: an invalid key gives a clear error, no crash', async (page) => {
+    await appReady(page, '#/open');
+    await page.fill('#k-crm', 'sgit_private_vault_notarealkey');
+    await page.click('form#open button[type=submit]');
+    await page.waitForFunction(() => (document.querySelector('#status')?.textContent || '').length > 0 && !/^Opening/.test(document.querySelector('#status').textContent), null, { timeout: 20000 });
+    const t = (await page.textContent('#status')).trim();
+    if (/undefined|TypeError|\[object/.test(t)) throw new Error('raw error shown: ' + t);
+    return t.slice(0, 160);
+  });
+
+  await check(profile, ctx, '10-for-you', 'For you: logged-in page renders', async (page) => {
+    await appReady(page, '#/for');
+    return (await page.textContent('h1')).trim() + ': ' + ((await page.textContent('main p')) || '').trim().slice(0, 100);
+  });
+
+  await check(profile, ctx, '11-vault-app', 'Vault app host answers', async (page) => {
+    const r = await page.goto('https://dev.vault.sgraph.ai/en-gb/', { waitUntil: 'domcontentloaded' });
+    if (!r || r.status() >= 400) throw new Error('status ' + (r && r.status()));
+    return 'status ' + r.status();
+  });
+
+  if (profile === 'phone') await check(profile, ctx, '12-phone-header', 'Phone: the sticky header leaves room for the page (at most 20% of the screen)', async (page) => {
+    await appReady(page, '#/company/o03');
+    const r = await page.evaluate(() => { const h = document.querySelector('header'); return { h: Math.round(h.getBoundingClientRect().height), vh: innerHeight, pos: getComputedStyle(h).position }; });
+    if (['sticky', 'fixed'].includes(r.pos) && r.h > 0.2 * r.vh) throw new Error(`header takes ${r.h} of ${r.vh} px (${Math.round(100 * r.h / r.vh)}%)`);
+    return `${r.h} of ${r.vh} px`;
+  });
+
+  await ctx.close();
+}
+await browser.close();
+const failed = results.filter((r) => !r.ok && !r.known), knownHit = results.filter((r) => r.known);
+fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify({ base: BASE, at: new Date().toISOString(), passed: results.filter((r) => r.ok).length, known: knownHit.length, failed: failed.length, results }, null, 2));
+console.log(`\n${results.filter((r) => r.ok).length}/${results.length} passed, ${knownHit.length} known, ${failed.length} new failures`);
+process.exit(failed.length ? 1 : 0);

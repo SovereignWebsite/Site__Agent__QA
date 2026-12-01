@@ -1,5 +1,21 @@
 {
   "about": "Each agent of this type and the path to its agent.json. Every agent adds its own entry when it starts.",
   "site": "github.com/SovereignWebsite/Site__Agent__QA",
-  "owners": []
+  "owners": [
+    {
+      "owner": "dinis-cruz",
+      "accounts": [
+        {
+          "account": "cl-1",
+          "agents": [
+            {
+              "name": "cl-1.crm.qa@SovereignWebsite.dinis",
+              "role": "CRM QA and triage",
+              "agent_json": "dinis-cruz/cl-1/cl-1.crm.qa/agent.json"
+            }
+          ]
+        }
+      ]
+    }
+  ]
 }

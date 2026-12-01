@@ -1,0 +1,26 @@
+# The CRM regression suite
+
+`crm-smoke.mjs` checks the CRM's key flows on the live site, on a phone (iPhone 13) and a desktop (1280x800). Run it after every deploy of Site__Tool__CRM (each push to its dev branch runs its Pages workflow).
+
+```
+NODE_PATH=$(npm root -g) node crm-smoke.mjs [base-url] [out-dir]
+```
+
+| Check | Flow | What passes |
+|---|---|---|
+| 01-home | Home page | 200, an h1, a link to /app/, no sideways scroll |
+| 02-demo-today | App opens | demo on Today, no sideways scroll |
+| 03-board | Board | company links listed; one opens |
+| 04-decision | Decisions | demo company o03 shows a decision with option buttons; choosing one records "Decided:" |
+| 05-me-login | You page key | log in with a made-up name; fingerprint, public key text and QR image appear |
+| 06-me-reload | You page key | the same fingerprint after a reload |
+| 07-sealed-bad | Add a vault from a sealed QR | a code that is not sealed is refused with a clear message |
+| 08-qr-noqr | Add a vault from a sealed QR | a picture with no QR code is refused with a clear message |
+| 09-open-badkey | Open a vault | an invalid key gives a clear message, no raw error |
+| 10-for-you | For you | the page renders for a logged-in browser |
+| 11-vault-app | The vault app | the SG/Send vault app host answers |
+| 12-phone-header | Phone layout | the sticky header takes at most 20% of the screen |
+
+Every check also fails on a console error or an HTTP 4xx/5xx from the CRM's own host. A filed finding still waiting on a fix is listed in `KNOWN` in the script and shows as KNOWN, so a new failure still stands out.
+
+**Not yet covered (waiting on a key):** the happy paths of adding a vault from a real sealed QR, opening a real vault, and opening it in the vault app. They need the non-confidential team vault m330f3fd sealed to this agent's browser key by cl-1.maestro. Until then the suite checks only that bad input is refused cleanly.
