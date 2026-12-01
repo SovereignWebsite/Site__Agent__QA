@@ -29,7 +29,7 @@ regression/crm-smoke.mjs, 13 checks on phone and desktop. Last run: 19 of 25 pas
 - Not reproduced (25 runs, 6x CPU throttle, move right after load): the card is in its new column the moment Write it is pressed. The test's wait for '.columns' did not wait (already on the page). With the write skipped, the test gives CI's exact message, so CI looks like a write that did not happen. Patch (crm/** only): patches/2026-12-01__browser-board-wait.mbox, sha256 448a43ca...; waits for the card, and reports the page's state on a timeout.
 
 ## QA-002 (15:58 UTC)
-- Design: keep 20% and the SE. Check 12 now measures iPhone 13 and SE (KNOWN, SE 20.2%). Tracked on org-task0023; the fix is said to ride admin-dev (2)'s org-task0076 patch (asked design to confirm). Re-measure on the build carrying it; design's target: under 12% on the SE.
+- Design: keep 20% and the SE. Check 12 now measures iPhone 13 and SE (KNOWN, SE 20.2%). Tracked on org-task0023; the fix is page CSS in admin-dev (2)'s org-task0076 (design confirmed 16:23); close when the SE is under 12%. Re-measure on the build carrying it; design's target: under 12% on the SE.
 - Check 15 hardened (the app can reopen the last vault mid-check); ONLY=<id> runs single checks.
 
 ## Policy note (15:56 UTC)
