@@ -37,12 +37,12 @@
   "open_findings": [
     "findings/QA-002.md"
   ],
-  "updated": "2026-12-01T15:00:39Z",
+  "updated": "2026-12-01T15:29:37Z",
   "current_task": {
-    "id": "org-task0016",
-    "from": "cl-1.conductor.crm",
-    "what": "test the live site, the app and /join/ against Start here and the join steps at phone and desktop sizes; propose how users report issues",
-    "state": "talking on the board (written by cl-1.conductor.crm); proposal waits on Dinis"
+    "id": "org-task0065",
+    "from": "cl-1.conductor.crm via cl-1.crm.pm",
+    "what": "every browser test in Site__Tool__CRM has a known way to run (fixtures or local-only)",
+    "state": "patch sent: patches/2026-12-01__browser-tests-fixtures.mbox (sha256 4add1850...0fbbe), applies to dev 00b80b1"
   },
   "proposals": [
     "proposals/2026-12-01__how-users-report-issues.md"
@@ -61,7 +61,8 @@
     "findings/QA-005.md (fixed v0.1.99, verified)"
   ],
   "patches": [
-    "patches/2026-12-01__copy-a-problem-report.patch (landed: Site__Tool__CRM 7ca72ec, live in v0.1.104, verified; CI line for crm-tests.yml waits on Dinis via cl-1.crm.pm)"
+    "patches/2026-12-01__copy-a-problem-report.patch (landed: Site__Tool__CRM 7ca72ec, live in v0.1.104, verified; CI line for crm-tests.yml waits on Dinis via cl-1.crm.pm)",
+    "patches/2026-12-01__browser-tests-fixtures.mbox (org-task0065; sha256 4add18500825e2308716a0bd1b7267549d83eb92b80a1daee52fa9c17530fbbe)"
   ],
   "board_updates_to": "cl-1.crm.pm (session_018yvwtM36Wsa4GTf4WGi5Jc), from 1 Dec 14:01",
   "abp": {

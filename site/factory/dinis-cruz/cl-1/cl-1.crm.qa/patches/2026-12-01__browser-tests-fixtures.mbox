@@ -1,0 +1,256 @@
+From 677c29bcb9aff3031ddfa4bd766bd5616731ba98 Mon Sep 17 00:00:00 2001
+From: "cl-1.crm.qa" <cl-1.crm.qa@SovereignWebsite.dinis>
+Date: Tue, 1 Dec 2026 15:29:21 +0000
+Subject: [PATCH] crm/tests: every browser test has a known way to run
+ (cl-1.crm.qa, org-task0065)
+
+send and foryou run with no arguments and their own fixtures, and now fail
+on a wrong result (they only printed before):
+- send: a temporary out-folder and the public keeper key by default; exit 1
+  unless the request was appended, sealed, with no page errors.
+- foryou: a throwaway agent made with the site's own generate(), trusted for
+  that page only (trusted.js answered by the test); for/index.json answered
+  too, which it lacked since QA-001; exit 1 unless the answer is sent sealed.
+add, import, handover and link are marked LOCAL ONLY: each says what it needs,
+and without it prints NOT RUN and exits 2 (not 0).
+New crm/tests/BROWSER-TESTS.md: how each browser test runs (CI, anywhere, or
+local only). Checked: send, foryou and eleven other no-fixture tests pass on
+the built site; node --test, drift-check and leak-scan pass.
+For CI (a .github change, needs Dinis's yes), after browser-foryou-index:
+  node crm/tests/browser-send.cjs; node crm/tests/browser-foryou.cjs
+
+Agent: cl-1.crm.qa@SovereignWebsite.dinis
+Claude-Session: https://claude.ai/code/session_018yvwtP7unwcy3KRmZRA9ys
+---
+ crm/tests/BROWSER-TESTS.md     | 46 ++++++++++++++++++++++++++++++++++
+ crm/tests/browser-add.cjs      |  3 +++
+ crm/tests/browser-foryou.cjs   | 36 +++++++++++++++++++++-----
+ crm/tests/browser-handover.cjs |  3 +++
+ crm/tests/browser-import.cjs   |  3 +++
+ crm/tests/browser-link.cjs     |  3 +++
+ crm/tests/browser-send.cjs     | 22 ++++++++++++----
+ 7 files changed, 105 insertions(+), 11 deletions(-)
+ create mode 100644 crm/tests/BROWSER-TESTS.md
+
+diff --git a/crm/tests/BROWSER-TESTS.md b/crm/tests/BROWSER-TESTS.md
+new file mode 100644
+index 0000000..28ac44c
+--- /dev/null
++++ b/crm/tests/BROWSER-TESTS.md
+@@ -0,0 +1,46 @@
++# How each browser test runs
++
++Every `crm/tests/browser-*.cjs` test, and the way it is meant to run (org-task0065, cl-1.crm.qa, 1 Dec 2026). The `*.test.mjs` files run with `node --test crm/tests/*.test.mjs`.
++
++Before any browser test: build the site, serve it on port 8765, and use the Playwright Chromium already in the container.
++
++```
++node crm/scripts/build-site.mjs
++(cd crm/_build/site && python3 -m http.server 8765 >/dev/null 2>&1 &)
++```
++
++The vault-app tests take the built vault app instead: `node crm/vault-app/build.mjs`, then pass `crm/_build/vault-app/index.html`.
++
++## In CI (`.github/workflows/crm-tests.yml`)
++
++hot, actions, outbox, ask, coldwalk, invite, drafts, decision, foryou-index, vault-app. The demo only; no network beyond the local site.
++
++## Run anywhere, no fixtures needed (not in CI yet)
++
++Each of these passed with only the built site, on 1 Dec 2026 (Site__Tool__CRM 9995dae):
++
++| Test | Run |
++|---|---|
++| send | `node crm/tests/browser-send.cjs` (a temporary out-folder and the public key `crm/team/keys/crm-dev-a-agenticcells.json` by default; the inbox and the append are answered by the test) |
++| foryou | `node crm/tests/browser-foryou.cjs` (the test makes a throwaway agent with the site's own `generate()` and trusts it for that page only; `for/index.json` is answered by the test) |
++| report | `node crm/tests/browser-report.cjs` |
++| board, observe, passkey, personal, personal-rotate, personal-step3, personal-step4 | `node crm/tests/browser-<name>.cjs` |
++| keys | `node crm/tests/browser-keys.cjs <folder for shots>` |
++| vault-app-agent, vault-app-ask | `node crm/tests/browser-<name>.cjs crm/_build/vault-app/index.html <folder for shots>` |
++
++Adding these to CI is a change to `.github/`, which needs the owner's yes.
++
++## Local only
++
++These need real keys, a test vault or the vault service, so they never run in CI. Each says what it needs at the top. The four marked * also print `NOT RUN (local only): needs ...` and exit 2 when something is missing, so a missing fixture is never mistaken for a pass or a bug.
++
++| Test | Needs |
++|---|---|
++| add * | a folder to write the new test vault's key to; a session whose HTTPS proxy reaches dev.send.sgraph.ai and injects the vault service credential |
++| import * | `<folder>/.testcrm-vault` (a TEST vault of made-up data, written to), `crm/site/template.csv`, network to dev.send.sgraph.ai |
++| handover * | `<folder>/.testcrm-vault` and `<folder>/.sign.pkcs8` (a key on the trusted list), network to dev.send.sgraph.ai |
++| link * | `<folder>` with `.crm-read`, `.crm-vault`, `.twin-read` and a `crm-vault/` clone of a SYNTHETIC vault, the sgit CLI, network to dev.send.sgraph.ai |
++| vault | `<folder>` with `.crm-read` and `.twin-read` (from its header; not changed here) |
++| zip | `<folder>` with `.testcrm-vault`, `.crm-vault` and `.sign.pkcs8` (from its header; not changed here) |
++
++Keys for these live outside the repository, are never printed, and are only ever for vaults of made-up data.
+diff --git a/crm/tests/browser-add.cjs b/crm/tests/browser-add.cjs
+index 7359725..ede1c02 100644
+--- a/crm/tests/browser-add.cjs
++++ b/crm/tests/browser-add.cjs
+@@ -2,8 +2,11 @@
+ // the real vault service with made-up data only. It creates a NEW test vault each run and saves its
+ // key to <folder>/.testcrm-vault (mode 600); nothing is printed. Needs the built site at http://localhost:8765.
+ //   node crm/tests/browser-add.cjs <folder>     By crm.dev.a@AgentiCCells.dinis, 2026-11-23. Apache-2.0.
++// Runs: LOCAL ONLY, not in CI (org-task0065, cl-1.crm.qa). Needs a folder to write the new test vault's key to, and a session whose HTTPS proxy reaches dev.send.sgraph.ai and injects the vault service credential (the page sends a placeholder token).
++// Without them it prints NOT RUN and what is missing, and exits 2 (not 0: a skipped check is not a pass).
+ const { chromium } = require('playwright'); const fs = require('fs');
+ const S = process.argv[2];
++{ const miss = []; const need = (ok, what) => (ok || miss.push(what), true); need(S && fs.existsSync(S), 'a folder argument that exists') && need(process.env.HTTPS_PROXY, 'HTTPS_PROXY set (the proxy that injects the vault service credential)'); if (miss.length) { console.log('NOT RUN (local only): needs ' + miss.join('; ')); process.exit(2); } }
+ (async () => {
+   const b = await chromium.launch({ proxy: { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } });
+   const p = await (await b.newContext({ viewport: { width: 1200, height: 900 }, deviceScaleFactor: 2 })).newPage(); const errs = [], hosts = new Set();
+diff --git a/crm/tests/browser-foryou.cjs b/crm/tests/browser-foryou.cjs
+index e1ecde5..fb49347 100644
+--- a/crm/tests/browser-foryou.cjs
++++ b/crm/tests/browser-foryou.cjs
+@@ -1,32 +1,56 @@
+ // Browser check of "For you": log in, seal a made-up decision to this browser's key with crm/tools/seal-decision.mjs
+ // (signed by the agent key in <folder>/.sign.pkcs8), see "1 decision for you" on Today, open it, pick and send. The
+ // answer lane is faked in the test (no real inbox is written to): the captured append is checked to be sealed.
+-//   node crm/tests/browser-foryou.cjs <folder with .sign.pkcs8>   (built site at :8765)   By crm.dev.a@AgentiCCells.dinis, 2026-11-24. Apache-2.0.
+-const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path'); const { execFileSync } = require('child_process');
+-const S = process.argv[2], T = 'http://localhost:8765/';
++//   node crm/tests/browser-foryou.cjs [folder with .sign.pkcs8]   (built site at :8765)   By crm.dev.a@AgentiCCells.dinis, 2026-11-24. Apache-2.0.
++// Runs in CI with no folder (org-task0065, cl-1.crm.qa): the test makes a throwaway agent (the site's own generate(), in a
++// new temporary folder), signs with it, and adds it to the trusted list for this page only (trusted.js is answered by
++// the test). for/index.json is answered too, so the page sees this browser listed (QA-001). With a folder, it signs with
++// <folder>/.sign.pkcs8 as crm.dev.a, as before. Exit 1 unless the decision shows, is answered, and the answer is sealed.
++const { chromium } = require('playwright'); const fs = require('fs'); const os = require('os'); const path = require('path'); const { execFileSync } = require('child_process');
++const T = 'http://localhost:8765/';
++const S = process.argv[2] || fs.mkdtempSync(path.join(os.tmpdir(), 'crm-foryou-'));
++const OWN = !process.argv[2];
++// A throwaway agent: its public bundle and private signing key (PKCS8), in S only; deleted with S's temporary folder.
++if (OWN) execFileSync('node', ['--input-type=module', '-e', `
++  import { generate } from './crm/vendor/pki/v0.2.28/keys.js'; import { writeFileSync } from 'node:fs';
++  const id = await generate('test agent (made up)');
++  writeFileSync(${JSON.stringify(S)} + '/bundle.json', JSON.stringify(id.bundle));
++  writeFileSync(${JSON.stringify(S)} + '/.sign.pkcs8', id.private.sign, { mode: 0o600 });`]);
++const FROM = OWN ? path.join(S, 'bundle.json') : 'crm/team/keys/crm-dev-a-agenticcells.json';
++fs.mkdirSync(path.join(S, 'shots'), { recursive: true });
+ (async () => {
+   const b = await chromium.launch(); const errs = [];
+-  const p = await (await b.newContext({ viewport: { width: 1280, height: 1000 } })).newPage();
++  const ctx = await b.newContext({ viewport: { width: 1280, height: 1000 } });
++  if (OWN) { const agent = JSON.parse(fs.readFileSync(FROM, 'utf8'));
++    await ctx.route('**/trusted.js', async (r) => { const res = await r.fetch(); const body = (await res.text()).replace('export const TRUSTED = [', 'export const TRUSTED = [' + JSON.stringify({ label: 'test agent (made up)', bundle: agent }) + ',');
++      await r.fulfill({ response: res, body }); }); }
++  const p = await ctx.newPage();
+   p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => m.type() === 'error' && !/404/.test(m.text()) && errs.push(m.text())); p.on('dialog', (d) => d.accept());
+   await p.goto(T + '#/me'); await p.fill('#li-name', 'Test Person'); await p.click('#login button[type=submit]'); await p.waitForSelector('#mykey', { timeout: 60000 });
+   const tmp = fs.mkdtempSync(path.join(S, 'fy-')); fs.writeFileSync(path.join(tmp, 'key.txt'), await p.inputValue('#mykey'));
+   fs.writeFileSync(path.join(tmp, 'd.json'), JSON.stringify({ v: 1, id: 'test-pick', agent: 'test agent', asked_at: '2026-11-24T17:00:00Z', title: 'Pick a colour and a shape (made up)', why: 'A test of the For you page.',
+     options: ['colour a) Green', 'colour b) Blue', 'shape a) Round', 'shape b) Square'], recommendation: 'colour a, shape a', needed_by: '2026-11-30T18:00:00Z', links: ['https://crm.tool.sovereignweb.site/'] }));
+-  console.log(execFileSync('node', ['crm/tools/seal-decision.mjs', '--to', path.join(tmp, 'key.txt'), '--decision', path.join(tmp, 'd.json'), '--sign-key', path.join(S, '.sign.pkcs8'), '--from-bundle', 'crm/team/keys/crm-dev-a-agenticcells.json', '--site', tmp], { encoding: 'utf8' }).trim().replace(tmp, '<tmp>'));
++  console.log(execFileSync('node', ['crm/tools/seal-decision.mjs', '--to', path.join(tmp, 'key.txt'), '--decision', path.join(tmp, 'd.json'), '--sign-key', path.join(S, '.sign.pkcs8'), '--from-bundle', FROM, '--site', tmp], { encoding: 'utf8' }).trim().replace(tmp, '<tmp>'));
+   const fp = (await p.textContent('main')).match(/sha256:[0-9a-f]{16}/)[0].replace(':', '-');
+   const idx = fs.readFileSync(path.join(tmp, 'site/app/for', fp, 'index.json'), 'utf8');
+   const recipient = JSON.parse(fs.readFileSync('crm/team/keys/crm-dev-a-agenticcells.json', 'utf8'));
+   let appended = null;
+   await p.route('**/for/' + fp + '/index.json', (r) => r.fulfill({ contentType: 'application/json', body: idx }));
++  // Since QA-001 the page reads for/index.json first and fetches its own list only when it is listed there.
++  await p.route('**/for/index.json', (r) => r.fulfill({ contentType: 'application/json', body: fs.readFileSync(path.join(tmp, 'site/app/for/index.json'), 'utf8') }));
+   await p.route('**/send/inbox.json', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ agent: 'crm.dev.a', endpoint: 'https://dev.send.sgraph.ai', vault_id: 'testlane', append_token: 'test', recipient: { encrypt: recipient.bundle ? recipient.bundle.encrypt : recipient.encrypt } }) }));
+   await p.route('https://dev.send.sgraph.ai/api/vault/append/write/testlane', (r) => { appended = r.request().postDataJSON(); r.fulfill({ status: 200, contentType: 'application/json', body: '{}' }); });
+   await p.goto(T + '#/today'); await p.waitForSelector('#for-you-note:not([hidden])', { timeout: 30000 }); console.log('today:', (await p.textContent('#for-you-note')).trim());
+   await p.click('#for-you-note a'); await p.waitForSelector('form.decide', { timeout: 30000 }); console.log('page:', await p.textContent('main h2'));
+   await p.check('input[name="g-colour"][value="b"]'); await p.check('input[name="g-shape"][value="a"]');
+   await p.click('form.decide button[type=submit]'); await p.waitForFunction(() => /Sent|Not sent/.test(document.querySelector('[data-decst]').textContent), null, { timeout: 30000 });
+-  console.log('answer:', await p.textContent('[data-decst]'));
++  const answerText = await p.textContent('[data-decst]'); console.log('answer:', answerText);
++  if (!/^Sent/.test(answerText.trim())) errs.push('the answer was not sent: ' + answerText.trim().slice(0, 80));
+   const sealedOk = appended && typeof appended.payload === 'string' && !/colour|shape|test-pick/.test(atob(appended.payload));
+   console.log('appended and sealed (no plain text in it):', sealedOk);
+   await p.screenshot({ path: path.join(S, 'shots', 'for-you.png') }); fs.rmSync(tmp, { recursive: true, force: true });
+   console.log('errors:', errs); await b.close();
++  if (OWN) fs.rmSync(S, { recursive: true, force: true });
++  if (!sealedOk || errs.length) { console.log('FAILED', !sealedOk ? 'the answer was not appended sealed' : 'page errors'); process.exit(1); }
++  console.log('browser-foryou: ok');
+ })().catch((e) => { console.log('FAILED', String(e.message).slice(0, 400)); process.exit(1); });
+diff --git a/crm/tests/browser-handover.cjs b/crm/tests/browser-handover.cjs
+index 24d71fc..3823389 100644
+--- a/crm/tests/browser-handover.cjs
++++ b/crm/tests/browser-handover.cjs
+@@ -1,7 +1,10 @@
+ // Browser check of the two-halves You page: log in (the QR copied by itself), seal a TEST vault key to it as a QR
+ // picture (crm/tools/seal-for.mjs --qr), drop the picture, and open the vault; the chip then names it.
+ //   node crm/tests/browser-handover.cjs <folder with .testcrm-vault and .sign.pkcs8>   (built site at :8765)   By crm.dev.a@AgentiCCells.dinis, 2026-11-24. Apache-2.0.
++// Runs: LOCAL ONLY, not in CI (org-task0065, cl-1.crm.qa). Needs <folder>/.testcrm-vault and <folder>/.sign.pkcs8 (an agent key on the trusted list), and network to dev.send.sgraph.ai to open the vault.
++// Without them it prints NOT RUN and what is missing, and exits 2 (not 0: a skipped check is not a pass).
+ const { chromium } = require('playwright'); const fs = require('fs'); const { execFileSync } = require('child_process'); const S = process.argv[2];
++{ const miss = []; const need = (ok, what) => (ok || miss.push(what), true); need(S && fs.existsSync(S + '/.testcrm-vault'), '<folder>/.testcrm-vault') && need(S && fs.existsSync(S + '/.sign.pkcs8'), '<folder>/.sign.pkcs8 (a key on the trusted list)') && need(process.env.HTTPS_PROXY, 'HTTPS_PROXY set (network to dev.send.sgraph.ai)'); if (miss.length) { console.log('NOT RUN (local only): needs ' + miss.join('; ')); process.exit(2); } }
+ (async () => {
+   const b = await chromium.launch({ proxy: { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } });
+   const ctx = await b.newContext({ viewport: { width: 1280, height: 1000 }, deviceScaleFactor: 2 }); await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: 'http://localhost:8765' });
+diff --git a/crm/tests/browser-import.cjs b/crm/tests/browser-import.cjs
+index e366158..48e2cd4 100644
+--- a/crm/tests/browser-import.cjs
++++ b/crm/tests/browser-import.cjs
+@@ -1,6 +1,9 @@
+ // Browser check of the CSV import: in the demo, and as one real write to a TEST vault of made-up data.
+ //   node crm/tests/browser-import.cjs <folder holding .testcrm-vault> crm/site/template.csv  (built site at :8765)   By crm.dev.a@AgentiCCells.dinis, 2026-11-24. Apache-2.0.
++// Runs: LOCAL ONLY, not in CI (org-task0065, cl-1.crm.qa). Needs <folder>/.testcrm-vault (a TEST vault of made-up data, written to) and the CSV path, and network to dev.send.sgraph.ai.
++// Without them it prints NOT RUN and what is missing, and exits 2 (not 0: a skipped check is not a pass).
+ const { chromium } = require('playwright'); const fs = require('fs'); const S = process.argv[2];
++{ const miss = []; const need = (ok, what) => (ok || miss.push(what), true); need(S && fs.existsSync(S + '/.testcrm-vault'), '<folder>/.testcrm-vault') && need(process.argv[3] && fs.existsSync(process.argv[3]), 'the CSV path (crm/site/template.csv)') && need(process.env.HTTPS_PROXY, 'HTTPS_PROXY set (network to dev.send.sgraph.ai)'); if (miss.length) { console.log('NOT RUN (local only): needs ' + miss.join('; ')); process.exit(2); } }
+ (async () => {
+   const b = await chromium.launch({ proxy: { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } });
+   const p = await (await b.newContext({ viewport: { width: 1200, height: 900 }, deviceScaleFactor: 2 })).newPage(); const errs = [];
+diff --git a/crm/tests/browser-link.cjs b/crm/tests/browser-link.cjs
+index b405a83..0a7b597 100644
+--- a/crm/tests/browser-link.cjs
++++ b/crm/tests/browser-link.cjs
+@@ -3,9 +3,12 @@
+ // Keys are read at run time from files outside the repository and never printed:
+ //   node crm/tests/browser-link.cjs <folder holding .crm-read, .crm-vault, .twin-read and a crm-vault/ clone>
+ // Needs the built site served at http://localhost:8765. By crm.dev.a@AgentiCCells.dinis, 2026-11-23. Apache-2.0.
++// Runs: LOCAL ONLY, not in CI (org-task0065, cl-1.crm.qa). Needs <folder>/.crm-read, .crm-vault, .twin-read and a crm-vault/ clone of a SYNTHETIC CRM vault, the sgit CLI, and network to dev.send.sgraph.ai.
++// Without them it prints NOT RUN and what is missing, and exits 2 (not 0: a skipped check is not a pass).
+ const { chromium } = require('playwright');
+ const fs = require('fs'), { execSync } = require('child_process');
+ const S = process.argv[2], R = (f) => fs.readFileSync(S + '/' + f, 'utf8').trim();
++{ const miss = []; const need = (ok, what) => (ok || miss.push(what), true); need(S && ['.crm-read', '.crm-vault', '.twin-read', 'crm-vault'].every((f) => fs.existsSync(S + '/' + f)), '<folder> with .crm-read, .crm-vault, .twin-read and crm-vault/') && need(process.env.HTTPS_PROXY, 'HTTPS_PROXY set (network to dev.send.sgraph.ai)'); if (miss.length) { console.log('NOT RUN (local only): needs ' + miss.join('; ')); process.exit(2); } }
+ const pulled = () => { execSync('sgit-ai pull', { cwd: S + '/crm-vault', stdio: 'ignore' }); return fs.existsSync(S + '/crm-vault/crm/links/t-004.json'); };
+ (async () => {
+   const b = await chromium.launch({ proxy: { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } });
+diff --git a/crm/tests/browser-send.cjs b/crm/tests/browser-send.cjs
+index dfdda0a..85de47c 100644
+--- a/crm/tests/browser-send.cjs
++++ b/crm/tests/browser-send.cjs
+@@ -1,8 +1,12 @@
+ // Browser check of the Requests page with no network: log in on You, send a request, catch the append, and save the
+ // sealed request for the keeper key to open (sgit pki decrypt) and check (the signature against the bundle in it).
+-//   node crm/tests/browser-send.cjs <out-folder> crm/team/keys/<keeper public key>.json   (built site at :8765)   By crm.dev.a@AgentiCCells.dinis, 2026-11-24. Apache-2.0.
+-const { chromium } = require('playwright'); const fs = require('fs'); const { webcrypto: C } = require('crypto');
+-const S = process.argv[2], pub = JSON.parse(fs.readFileSync(process.argv[3], 'utf8'));
++//   node crm/tests/browser-send.cjs [out-folder] [crm/team/keys/<keeper public key>.json]   (built site at :8765)
++// Runs in CI with no arguments (org-task0065, cl-1.crm.qa): the out-folder defaults to a new temporary folder and the key
++// to crm/team/keys/crm-dev-a-agenticcells.json (public only). Exit 1 unless the request was sent, sealed, with no errors.
++// By crm.dev.a@AgentiCCells.dinis, 2026-11-24. Apache-2.0.
++const { chromium } = require('playwright'); const fs = require('fs'); const os = require('os'); const path = require('path');
++const S = process.argv[2] || fs.mkdtempSync(path.join(os.tmpdir(), 'crm-send-'));
++const pub = JSON.parse(fs.readFileSync(process.argv[3] || 'crm/team/keys/crm-dev-a-agenticcells.json', 'utf8'));
+ (async () => {
+   const inbox = { agent: 'crm.dev.a@AgentiCCells.dinis (TEST)', endpoint: 'https://dev.send.sgraph.ai', vault_id: 'testtest', append_token: 'test-append-token', recipient: { fingerprint: pub.fingerprint, encrypt: pub.encrypt } };
+   const b = await chromium.launch(); const ctx = await b.newContext(); const errs = []; let posted = null;
+@@ -13,7 +17,15 @@ const S = process.argv[2], pub = JSON.parse(fs.readFileSync(process.argv[3], 'ut
+   await p.goto('http://localhost:8765/#/me'); await p.waitForSelector('#login'); await p.fill('#li-name', 'Test Person'); await p.click('#login button[type=submit]'); await p.waitForSelector('#mykey', { timeout: 60000 });
+   await p.goto('http://localhost:8765/send/'); await p.waitForSelector('#form:not([hidden])'); console.log('after login:', await p.textContent('#who'));
+   await p.selectOption('#kind', 'feature'); await p.fill('#text', 'Test request: a vault switcher in the top bar.'); await p.click('#send');
+-  await p.waitForFunction(() => /Sent|Not sent/.test(document.querySelector('#status').textContent)); console.log('status:', await p.textContent('#status'));
+-  fs.writeFileSync(S + '/req.enc', Buffer.from(posted.payload, 'base64').toString()); console.log('token sent:', posted.append_token);
++  await p.waitForFunction(() => /Sent|Not sent/.test(document.querySelector('#status').textContent)); const status = await p.textContent('#status'); console.log('status:', status);
++  if (!/^Sent/.test(status.trim())) errs.push('status is not Sent');
++  if (posted) { fs.writeFileSync(path.join(S, 'req.enc'), Buffer.from(posted.payload, 'base64').toString()); console.log('token sent:', posted.append_token, '| sealed request saved in', S); }
+   console.log('errors:', errs); await b.close();
++  const sealed = posted && typeof posted.payload === 'string' && !/vault switcher/.test(Buffer.from(posted.payload, 'base64').toString());
++  const fail = [];
++  if (!posted) fail.push('nothing was appended'); else if (posted.append_token !== 'test-append-token') fail.push('the append token was not the inbox one');
++  if (!sealed) fail.push('the request was not sealed (its text is readable)');
++  if (errs.length) fail.push('page errors: ' + errs.join(' | '));
++  if (fail.length) { console.log('FAILED', fail.join('; ')); process.exit(1); }
++  console.log('browser-send: ok');
+ })().catch((e) => { console.log('FAILED', e.message); process.exit(1); });
+-- 
+2.43.0
+

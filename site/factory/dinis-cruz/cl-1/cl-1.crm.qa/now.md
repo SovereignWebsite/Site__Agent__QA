@@ -16,6 +16,9 @@ regression/crm-smoke.mjs, 13 checks on phone and desktop. Last run: 19 of 25 pas
 - Patches: m330f3fd patches/qa/<date>__<topic>.mbox with its sha256 on the board item; until I can write the vault, Site__Agent__QA patches/ and the sha256 in a message to cl-1.conductor.crm.
 - Read: Dinis, "The bigger the software, the simpler it becomes" (1 Dec). For QA: every page will get an agent view (JSON or Markdown) as well as a human one, to be tested as they ship; every action goes in the flow.
 
+## org-task0065 (due 4 Dec)
+- Patch sent to cl-1.conductor.crm: patches/2026-12-01__browser-tests-fixtures.mbox (sha256 4add18500825e2308716a0bd1b7267549d83eb92b80a1daee52fa9c17530fbbe; applies to dev 00b80b1). send and foryou now run with no arguments and their own fixtures and fail on a wrong result; add, import, handover and link are LOCAL ONLY (NOT RUN, exit 2, when a fixture is missing); crm/tests/BROWSER-TESTS.md says how every browser test runs. Eleven other no-fixture tests checked passing. Adding send and foryou to CI is .github: needs Dinis.
+
 ## Candidate
 - QA-006: the You page shows and sends the key as long text (1,035 characters; WhatsApp and email messages about 1,150), against Dinis's new QR-only rule (draft org-dec00027). Filed for Dinis as org-dec00048 (due 4 Dec). A check follows once he answers.
 
