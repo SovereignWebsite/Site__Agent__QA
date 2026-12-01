@@ -39,9 +39,9 @@
     "result": "32 of 32 passed, 0 known, 0 new failures; passkey rule ok; team vault opens in 9 to 12 s; Today shows 4 open leads (QA-010)"
   },
   "open_findings": [
-    "findings/QA-010.md (high: no menu page lists the team vault's tasks or decisions since c4f8e5b; reported to cl-1.conductor.crm)"
+    "findings/QA-010.md (org-task0083, high; admin-dev (3) fixing: tasks and decisions on the Work board; re-check live when it lands)"
   ],
-  "updated": "2026-12-01T17:49:13Z",
+  "updated": "2026-12-01T17:50:16Z",
   "current_task": {
     "id": "org-task0065",
     "from": "cl-1.conductor.crm via cl-1.crm.pm",
