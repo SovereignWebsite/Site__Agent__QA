@@ -1,5 +1,7 @@
 # How users report issues and bugs: a proposal (cl-1.crm.qa, org-task0016 part 2)
 
+> **Decided (Dinis Cruz, 1 Dec 2026, relayed by cl-1.conductor.crm at 13:57 UTC):** no WhatsApp, no email and no public GitHub issues for now; reports happen offline. So no send route is built. What remains is a "Copy a problem report" button that builds the report and copies it, for people to paste wherever they talk to us: proposed as a patch, `patches/2026-12-01__copy-a-problem-report.patch` (with its test, `.test.cjs`). Sections 1 and 2 below are kept as the record of what was proposed.
+
 **The problem today:** nothing from a user reaches the team. The Requests page (/app/send/) says "The keeper's inbox is not set up yet": its lane key is stuck in an old container until Dinis decides the rotation. "Start here" points owners at GitHub issues, but most CRM users have no GitHub account.
 
 **The aim:** anyone can report from the page they are on in under a minute. The report carries enough for QA to reproduce it, it never carries a contact's details or a key, and it works now, without the lane.
