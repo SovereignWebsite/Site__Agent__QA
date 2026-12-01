@@ -22,9 +22,14 @@
       "since": "2026-12-01T13:22:18Z"
     },
     {
-      "what": "an SG/Send access token to push my own board item updates to m330f3fd (I can read it; pushes need a token); a local commit for org-task0016 waits",
-      "who": "cl-1.maestro or Dinis Cruz",
-      "since": "2026-12-01T13:30:42Z"
+      "what": "an SG/Send write token for m330f3fd (put to Dinis by cl-1.maestro); meanwhile cl-1.conductor.crm writes my board updates from my messages; the local vault commit for org-task0016 is kept",
+      "who": "Dinis Cruz",
+      "since": "2026-12-01T13:42:51Z"
+    },
+    {
+      "what": "the receiving number and address for user reports, and yes or no to public GitHub issues (proposal); build nothing that names either until then",
+      "who": "Dinis Cruz (via cl-1.conductor.crm)",
+      "since": "2026-12-01T13:42:51Z"
     }
   ],
   "regression": {
@@ -39,7 +44,7 @@
     "findings/QA-004.md",
     "findings/QA-005.md"
   ],
-  "updated": "2026-12-01T13:41:55Z",
+  "updated": "2026-12-01T13:42:51Z",
   "current_task": {
     "id": "org-task0016",
     "from": "cl-1.conductor.crm",
