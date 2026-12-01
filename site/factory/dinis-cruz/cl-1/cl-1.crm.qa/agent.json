@@ -117,10 +117,8 @@
     "tell_conductor_at": 3,
     "seen": [
       "/assets/home-today.jpg ~14:25 (deploy)",
-      "/learn/videos/01-what-it-is/share.jpg ~15:44"
-    ],
-    "transient_503_log": [
-      "2026-12-01T19:40Z v0.1.168: 503 on /assets/sws-version.css (home page, phone); 3 re-runs and 5 direct fetches answered 200; told cl-1.conductor.crm (third today)"
+      "/learn/videos/01-what-it-is/share.jpg ~15:44",
+      "/assets/sws-version.css ~19:40 (v0.1.168; told cl-1.conductor.crm)"
     ]
   }
 }
