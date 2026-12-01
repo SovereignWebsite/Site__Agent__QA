@@ -28,6 +28,10 @@ regression/crm-smoke.mjs, 13 checks on phone and desktop. Last run: 19 of 25 pas
 ## browser-board flake (16:10 UTC, from cl-1.conductor.crm)
 - Not reproduced (25 runs, 6x CPU throttle, move right after load): the card is in its new column the moment Write it is pressed. The test's wait for '.columns' did not wait (already on the page). With the write skipped, the test gives CI's exact message, so CI looks like a write that did not happen. Patch (crm/** only): patches/2026-12-01__browser-board-wait.mbox, sha256 448a43ca...; waits for the card, and reports the page's state on a timeout.
 
+## Wake 17:37 UTC (hourly)
+- v0.1.150 (f856a1d): 32 of 32 pass, 0 known, 0 new; passkey rule ok; team vault opens in 9 to 12 s.
+- New: QA-010 (high). With the team vault open, Today and the Work board show 5 of 85 open items; tasks and decisions are on no menu page (since c4f8e5b, on purpose for the move to board/, but nothing lists them instead). Reported to cl-1.conductor.crm, status to cl-1.crm.pm.
+
 ## CI green again on f856a1d (17:34 UTC, from cl-1.conductor.crm)
 - settle-locators landed as f856a1d on dev; CI's CRM tests passed there, the first green since 97a0cca (signers also passed). Closed.
 

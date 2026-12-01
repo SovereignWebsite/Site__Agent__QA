@@ -34,12 +34,14 @@
   ],
   "regression": {
     "suite": "regression/crm-smoke.mjs, 17 checks (+ passkey-check.cjs)",
-    "last_run": "2026-12-01T17:30:00Z",
-    "against": "crm.tool.sovereignweb.site v0.1.149 (Site__Tool__CRM 0c8e4a4), check 12 only",
-    "result": "12-phone-header passes: iPhone SE and iPhone 13 header not sticky (0% after scrolling); KNOWN is empty"
+    "last_run": "2026-12-01T17:39:25Z",
+    "against": "crm.tool.sovereignweb.site v0.1.150 (Site__Tool__CRM f856a1d), with the team vault",
+    "result": "32 of 32 passed, 0 known, 0 new failures; passkey rule ok; team vault opens in 9 to 12 s; Today shows 4 open leads (QA-010)"
   },
-  "open_findings": [],
-  "updated": "2026-12-01T17:35:12Z",
+  "open_findings": [
+    "findings/QA-010.md (high: no menu page lists the team vault's tasks or decisions since c4f8e5b; reported to cl-1.conductor.crm)"
+  ],
+  "updated": "2026-12-01T17:49:13Z",
   "current_task": {
     "id": "org-task0065",
     "from": "cl-1.conductor.crm via cl-1.crm.pm",
