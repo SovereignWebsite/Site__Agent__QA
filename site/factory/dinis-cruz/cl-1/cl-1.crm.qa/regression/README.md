@@ -27,3 +27,6 @@ NODE_PATH=$(npm root -g) node crm-smoke.mjs [base-url] [out-dir]
 Every check also fails on a console error or an HTTP 4xx/5xx from the CRM's own host. A filed finding still waiting on a fix is listed in `KNOWN` in the script and shows as KNOWN, so a new failure still stands out.
 
 **Not yet covered (waiting on a key):** the happy paths of adding a vault from a real sealed QR, opening a real vault, and opening it in the vault app. They need the non-confidential team vault m330f3fd sealed to this agent's browser key by cl-1.maestro. Until then the suite checks only that bad input is refused cleanly.
+
+## passkey-check.cjs
+Checks the passkey rule (org-task0035) with Chromium's virtual authenticator: reading asks once per tab, a sensitive step asks afresh unless the page checked the passkey in the last 5 minutes, logging in counts as a check, and a reload clears the in-memory check. It moves the clock on 6 minutes with Playwright's clock. Needs `CRM_TEST_KEY` as for checks 14 and 15.

@@ -33,15 +33,15 @@
     }
   ],
   "regression": {
-    "suite": "regression/crm-smoke.mjs",
-    "last_run": "2026-12-01T14:05:07Z",
-    "against": "crm.tool.sovereignweb.site v0.1.99 (Site__Tool__CRM 8504a19), with the team vault",
-    "result": "27 of 28 passed, 1 known (QA-002), 0 new failures"
+    "suite": "regression/crm-smoke.mjs (+ regression/passkey-check.cjs)",
+    "last_run": "2026-12-01T14:12:02Z",
+    "against": "crm.tool.sovereignweb.site v0.1.101 (Site__Tool__CRM 37099cf), with the team vault",
+    "result": "27 of 28 passed, 1 known (QA-002), 0 new failures; passkey rule verified (org-task0035)"
   },
   "open_findings": [
     "findings/QA-002.md"
   ],
-  "updated": "2026-12-01T14:05:07Z",
+  "updated": "2026-12-01T14:12:02Z",
   "current_task": {
     "id": "org-task0016",
     "from": "cl-1.conductor.crm",
