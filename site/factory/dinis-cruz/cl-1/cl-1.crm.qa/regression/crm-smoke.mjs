@@ -311,7 +311,11 @@ for (const [profile, opts] of Object.entries(PROFILES)) {
       await page.reload({ waitUntil: 'networkidle' });
       // Since org-task0080 (v0.1.15x) "Open in the vault app" sits under More on You: open it first.
       await page.locator('[data-vaultapp]').first().waitFor({ state: 'attached', timeout: 20000 });
-      await page.evaluate(() => { for (const d of document.querySelectorAll('details.you-more')) d.open = true; });
+      // The app can reopen the last vault (a navigation) here too: retry, as for addVault above.
+      for (let i = 0; ; i++) {
+        try { await page.locator('[data-vaultapp]').first().waitFor({ state: 'attached', timeout: 20000 }); await page.evaluate(() => { for (const d of document.querySelectorAll('details.you-more')) d.open = true; }); break; }
+        catch (e) { if (i >= 2 || !/context was destroyed|navigation/i.test(e.message)) throw e; await page.waitForTimeout(1000); }
+      }
       await page.locator('[data-vaultapp]').first().waitFor({ state: 'visible', timeout: 5000 });
       const [pop] = await Promise.all([ctx.waitForEvent('page', { timeout: 20000 }), page.click('[data-vaultapp]')]);
       if (await pop.evaluate(() => window.opener !== null)) throw new Error('the vault app tab has an opener');

@@ -34,12 +34,12 @@
   ],
   "regression": {
     "suite": "regression/crm-smoke.mjs, 18 checks (+ passkey-check.cjs)",
-    "last_run": "2026-12-01T18:43:04Z",
-    "against": "crm.tool.sovereignweb.site v0.1.159 (Site__Tool__CRM bb0e739), with the team vault",
-    "result": "34 of 34 after a test fix (15-vault-app first failed: the vault-app button moved under More on You, org-task0080); passkey rule ok; team vault opens in 9 to 12 s; 34 open tasks and 41 decisions on the board and Today"
+    "last_run": "2026-12-01T19:43:09Z",
+    "against": "crm.tool.sovereignweb.site v0.1.168 (Site__Tool__CRM a3a7571), with the team vault",
+    "result": "32 of 34 at first, both transient: 01-home a 503 on sws-version.css (third transient 503 today; 3 re-runs pass), 15-vault-app lost its page to the app's own navigation (now retried; passes 5 of 5); passkey rule ok; team vault opens in 10 to 13 s; 34 open tasks and 41 decisions on board and Today"
   },
   "open_findings": [],
-  "updated": "2026-12-01T18:45:50Z",
+  "updated": "2026-12-01T19:47:26Z",
   "current_task": {
     "id": "org-task0065",
     "from": "cl-1.conductor.crm via cl-1.crm.pm",
@@ -113,11 +113,14 @@
   ],
   "wake": "hourly scheduled wake (trig_01WGmAY5n9CK8CA6BHDVmemk, routine \"cl-1.crm.qa hourly wake\"): messages, suite on live, board items, report failures",
   "watch": {
-    "transient_503s": 2,
+    "transient_503s": 3,
     "tell_conductor_at": 3,
     "seen": [
       "/assets/home-today.jpg ~14:25 (deploy)",
       "/learn/videos/01-what-it-is/share.jpg ~15:44"
+    ],
+    "transient_503_log": [
+      "2026-12-01T19:40Z v0.1.168: 503 on /assets/sws-version.css (home page, phone); 3 re-runs and 5 direct fetches answered 200; told cl-1.conductor.crm (third today)"
     ]
   }
 }
