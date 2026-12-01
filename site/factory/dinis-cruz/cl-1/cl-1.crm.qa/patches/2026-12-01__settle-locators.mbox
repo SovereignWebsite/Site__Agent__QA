@@ -1,0 +1,45 @@
+From e79026f995c2ad0079599892e413d6048da6b824 Mon Sep 17 00:00:00 2001
+From: "cl-1.crm.qa" <cl-1.crm.qa@SovereignWebsite.dinis>
+Date: Tue, 1 Dec 2026 17:26:15 +0000
+Subject: [PATCH] crm/tests: settle() waits with locators too (cl-1.crm.qa)
+
+settle() (f3f903a) waited with waitForFunction inside .catch(() => {}). On
+CI's Playwright 1.49.1 that predicate is polled with eval, which the site's
+CSP refuses, and the catch hid it, so settle() did not wait at all:
+browser-invite then checked You between renders and failed on 1.49.1 only
+("How it looks shows before a vault is open"). Each selector now waits as
+an attached locator, then the pause, then once more, as before.
+
+Checked on dev 8a69f21, replaying CI's job: node --test (195 pass), drift,
+leak-scan, and CI's ten browser tests in CI's order on Playwright 1.49.1,
+twice: all pass (before this, invite failed).
+
+Agent: cl-1.crm.qa@SovereignWebsite.dinis
+Claude-Session: https://claude.ai/code/session_018yvwtP7unwcy3KRmZRA9ys
+---
+ crm/tests/lib/go.cjs | 9 ++++++---
+ 1 file changed, 6 insertions(+), 3 deletions(-)
+
+diff --git a/crm/tests/lib/go.cjs b/crm/tests/lib/go.cjs
+index dd26118..837ec98 100644
+--- a/crm/tests/lib/go.cjs
++++ b/crm/tests/lib/go.cjs
+@@ -16,9 +16,12 @@ async function go(page, url, { timeout = 15000 } = {}) {
+ // renders otherwise). Elements inside a closed <details> count: they are attached, not visible. By cl-1.crm.vault-app,
+ // 1 Dec 2026, beside cl-1.crm.qa's go().
+ async function settle(page, ...selectors) {
+-  const all = (ss) => ss.every((x) => document.querySelector(x));
+-  await page.waitForFunction(all, selectors, { timeout: 15000 }).catch(() => {});
++  // Locators, not waitForFunction: CI's Playwright 1.49 polls a waitForFunction predicate with eval inside the page, which
++  // the site's CSP refuses, and the .catch() then hid it, so settle() did not wait at all there (browser-invite failed on
++  // 1.49.1 only). Locators are matched without eval. (cl-1.crm.qa)
++  const all = () => Promise.all(selectors.map((x) => page.locator(x).first().waitFor({ state: 'attached', timeout: 15000 }))).catch(() => {});
++  await all();
+   await page.waitForTimeout(400);
+-  await page.waitForFunction(all, selectors, { timeout: 15000 }).catch(() => {});
++  await all();
+ }
+ module.exports = { go, settle };
+-- 
+2.43.0
+

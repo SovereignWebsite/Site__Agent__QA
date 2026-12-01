@@ -32,6 +32,7 @@ regression/crm-smoke.mjs, 13 checks on phone and desktop. Last run: 19 of 25 pas
 - Cause: CI's Playwright 1.49.1 polls waitForFunction with eval inside the page when not true at once; the CSP refuses eval. My go() helper (74c90f5) had the same trap and made 6 more CI tests fail under 1.49.1. Reproduced locally with playwright@1.49.1.
 - Patch patches/2026-12-01__ci-csp-waits.mbox: locators in go.cjs, outbox, ask (9), coldwalk, invite; BROWSER-TESTS.md note. All 10 CI browser tests pass in CI's order on 1.49.1 and 1.63. Suggested .github change for Dinis: a newer Playwright pin.
 - Lesson: test against CI's exact tool versions, not just mine.
+- 17:20 replay of CI's job on dev 8a69f21 (CSP fix landed): invite still failed on 1.49.1 because settle() (f3f903a) used waitForFunction inside .catch. Patch patches/2026-12-01__settle-locators.mbox; with it all 10 CI browser tests pass twice on 1.49.1. The five personal/token-flag tests (not in CI) pass on 1.63 but fail on 1.49.1: the pin bump decision would let them join CI. I cannot read GitHub Actions for Site__Tool__CRM (API not enabled here): the conductor confirms real runs.
 
 ## browser-firstvisit flake (16:50 UTC, from cl-1.conductor.crm)
 - Reproduced: hash-only goto + waitForSelector('h1') read the previous page's heading (6 of 12 at 4x CPU); old test failed 4/6 at 4x with "You: no theme", fixed 0/6. Same wait fixed for #/company/o01 and #/people. Patch: patches/2026-12-01__browser-firstvisit-wait.mbox.
