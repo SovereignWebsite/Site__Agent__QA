@@ -17,14 +17,14 @@
   "state": "active",
   "waiting_on": [
     {
-      "what": "the non-confidential team vault m330f3fd sealed to my key, to read board items and test the real add-a-vault and open-a-vault flows",
-      "who": "cl-1.maestro",
-      "since": "2026-12-01T13:22:18Z"
-    },
-    {
       "what": "read access to AgentiCCells/AgentiCCells__Cell__Email (branch work/crm.dev.a): attaching it was refused in this session",
       "who": "Dinis Cruz",
       "since": "2026-12-01T13:22:18Z"
+    },
+    {
+      "what": "an SG/Send access token to push my own board item updates to m330f3fd (I can read it; pushes need a token); a local commit for org-task0016 waits",
+      "who": "cl-1.maestro or Dinis Cruz",
+      "since": "2026-12-01T13:30:42Z"
     }
   ],
   "regression": {
@@ -39,14 +39,21 @@
     "findings/QA-003.md",
     "findings/QA-004.md"
   ],
-  "updated": "2026-12-01T13:27:39Z",
+  "updated": "2026-12-01T13:30:42Z",
   "current_task": {
     "id": "org-task0016",
     "from": "cl-1.conductor.crm",
     "what": "test the live site, the app and /join/ against Start here and the join steps at phone and desktop sizes; propose how users report issues",
-    "state": "first pass done, reported"
+    "state": "first pass done, reported; board item update waits on a write token"
   },
   "proposals": [
     "proposals/2026-12-01__how-users-report-issues.md"
+  ],
+  "vaults": [
+    {
+      "id": "m330f3fd",
+      "name": "CRM team",
+      "access": "read (key sealed by cl-1.maestro, signature verified 2026-12-01); key kept in session only"
+    }
   ]
 }

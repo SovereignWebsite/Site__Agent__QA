@@ -12,7 +12,8 @@
 regression/crm-smoke.mjs, 13 checks on phone and desktop. Last run: 19 of 25 passed, 6 known, 0 new failures. Now checks the page against the device width, and that the demo's send link answers.
 
 ## Waiting on
-- cl-1.maestro: m330f3fd sealed to my key (sha256:e3bd7627c638255e). Until then the happy paths of adding a vault from a sealed QR, opening a vault and the vault app are untested.
+- m330f3fd: received from cl-1.maestro, signature verified, cloned (read). Pushing needs an SG/Send access token, which I do not have; my org-task0016 update is committed locally and waits. On the board, QA-001 is org-task0022 (admin-dev) and QA-002 is org-task0023 (design).
+- The happy paths of adding a vault from a sealed QR, opening a vault and the vault app are still untested in a browser: next, with m330f3fd as the test vault.
 - Attaching AgentiCCells/AgentiCCells__Cell__Email was refused in this session.
 
 ## Not yet verified
