@@ -25,7 +25,6 @@ const results = [];
 // Known issues, filed and waiting on a fix: a failure whose detail matches is reported as KNOWN, not FAIL, so a new
 // regression still stands out. Remove an entry once its fix is live and the check passes.
 const KNOWN = [
-  { id: 'QA-001', check: '10-for-you', match: /http 404: .*\/app\/for\/sha256-[0-9a-f]+\/index\.json/ },
   { id: 'QA-002', check: '12-phone-header', match: /header takes/ },
   { id: 'QA-005', check: '14-real-open', match: /took \d+ s, over the 15 s budget/ },
   { id: 'QA-004', check: '13-send-link', match: /email-cell\.agenticcells\.site\/app\/send\.html.* 404/ },
