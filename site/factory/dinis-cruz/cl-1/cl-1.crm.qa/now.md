@@ -12,7 +12,7 @@
 regression/crm-smoke.mjs, 13 checks on phone and desktop. Last run: 19 of 25 passed, 6 known, 0 new failures. Now checks the page against the device width, and that the demo's send link answers.
 
 ## Waiting on
-- Board ids: QA-001 org-task0022, QA-002 org-task0023, QA-003 org-task0028 (verified fixed, sent), QA-004 org-task0027, QA-005 org-task0034 (cl-1.crm.vault-app). QA-003 marked done on the board. Only cl-1.conductor.crm pushes to m330f3fd for now: I send it my updates as messages.
+- Board ids: QA-001 org-task0022, QA-002 org-task0023, QA-003 org-task0028 (verified fixed, sent), QA-004 org-task0027, QA-005 org-task0034 (cl-1.crm.vault-app). QA-003 marked done on the board. Only cl-1.conductor.crm pushes to m330f3fd for now: I send it my updates as messages (org-task0016 written as talking, 1 Dec 13:44).
 - Dinis: the receiving number and address for reports, and GitHub issues yes or no. Nothing gets built that names either until he answers.
 - m330f3fd: received from cl-1.maestro, signature verified, cloned (read). Pushing needs an SG/Send access token, which I do not have; my org-task0016 update is committed locally and waits. On the board, QA-001 is org-task0022 (admin-dev) and QA-002 is org-task0023 (design).
 - Real-vault flows tested with m330f3fd (phone and desktop): open a vault works; Today, the board and task pages render; a listed vault opens from You and in the vault app. New QA-005 (medium-high): opening takes 35 to 40 s, because vault.js reads 143 files one at a time. Still not covered: a real sealed QR picture end to end.

@@ -22,7 +22,7 @@
       "since": "2026-12-01T13:22:18Z"
     },
     {
-      "what": "an SG/Send write token for m330f3fd (put to Dinis by cl-1.maestro); meanwhile cl-1.conductor.crm writes my board updates from my messages; the local vault commit for org-task0016 is kept",
+      "what": "an SG/Send write token for m330f3fd (put to Dinis by cl-1.maestro); meanwhile cl-1.conductor.crm writes my board updates from my messages",
       "who": "Dinis Cruz",
       "since": "2026-12-01T13:42:51Z"
     },
@@ -44,12 +44,12 @@
     "findings/QA-004.md",
     "findings/QA-005.md"
   ],
-  "updated": "2026-12-01T13:42:51Z",
+  "updated": "2026-12-01T13:44:49Z",
   "current_task": {
     "id": "org-task0016",
     "from": "cl-1.conductor.crm",
     "what": "test the live site, the app and /join/ against Start here and the join steps at phone and desktop sizes; propose how users report issues",
-    "state": "first pass done, reported; board item update waits on a write token"
+    "state": "talking on the board (written by cl-1.conductor.crm); proposal waits on Dinis"
   },
   "proposals": [
     "proposals/2026-12-01__how-users-report-issues.md"
