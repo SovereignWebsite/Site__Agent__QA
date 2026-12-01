@@ -28,6 +28,10 @@ regression/crm-smoke.mjs, 13 checks on phone and desktop. Last run: 19 of 25 pas
 ## browser-board flake (16:10 UTC, from cl-1.conductor.crm)
 - Not reproduced (25 runs, 6x CPU throttle, move right after load): the card is in its new column the moment Write it is pressed. The test's wait for '.columns' did not wait (already on the page). With the write skipped, the test gives CI's exact message, so CI looks like a write that did not happen. Patch (crm/** only): patches/2026-12-01__browser-board-wait.mbox, sha256 448a43ca...; waits for the card, and reports the page's state on a timeout.
 
+## browser-firstvisit flake (16:50 UTC, from cl-1.conductor.crm)
+- Reproduced: hash-only goto + waitForSelector('h1') read the previous page's heading (6 of 12 at 4x CPU); old test failed 4/6 at 4x with "You: no theme", fixed 0/6. Same wait fixed for #/company/o01 and #/people. Patch: patches/2026-12-01__browser-firstvisit-wait.mbox.
+- Pattern for every browser test: after a hash-only goto, wait for something the new page draws, never for 'h1' alone.
+
 ## Wake 16:38 UTC (hourly)
 - v0.1.136: 31 of 32, 1 known (QA-002, SE 20.2%: org-task0076's CSS not live yet). QA-008 verified fixed live (org-task0073). No transient 503s this hour (2 today).
 
