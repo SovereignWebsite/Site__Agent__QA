@@ -275,6 +275,28 @@ for (const [profile, opts] of Object.entries(PROFILES)) {
       if (secs > 15) throw new Error(`took ${secs} s, over the 15 s budget (${leads} open leads)`);
       return `${secs} s, ${leads} open leads on Today`;
     });
+    await check(profile, ctx, '18-real-work', 'Work board: the team vault\'s open tasks and decisions are listed, and Today counts the same', async (page) => {
+      // QA-010 (org-task0083): from c4f8e5b to v0.1.154 no menu page listed the team vault's tasks or decisions.
+      await appReady(page, '#/open');
+      await page.fill('#k-crm', TEST_KEY);
+      await page.click('form#open button[type=submit]');
+      await page.waitForFunction(() => location.hash === '#/today', null, { timeout: 90000 });
+      await page.locator('main', { hasText: /Also open:/ }).first().waitFor({ state: 'attached', timeout: 15000 }).catch(() => {});
+      const today = (await page.textContent('main')) || '';
+      const m = today.match(/Also open:\s*(\d+)\s*tasks? and (\d+)\s*decisions? waiting/);
+      if (!m) throw new Error('Today has no "Also open: N tasks and M decisions waiting" line');
+      await page.goto(`${BASE}/app/#/board`);
+      await page.locator('main h2', { hasText: /^Tasks/ }).first().waitFor({ state: 'attached', timeout: 15000 });
+      const heads = await page.$$eval('main h1, main h2', (hs) => hs.map((h) => h.textContent.replace(/\s+/g, ' ').trim()));
+      const h1 = heads[0] || '';
+      const tasks = Number(((heads.find((h) => /^Tasks/.test(h)) || '').match(/(\d+)/) || [])[1] || 0);
+      const decs = Number(((heads.find((h) => /^Decisions waiting/.test(h)) || '').match(/(\d+)/) || [])[1] || 0);
+      const menu = ((await page.textContent('nav a[href="#/board"]').catch(() => '')) || '').trim();
+      if (menu && h1 !== menu) throw new Error(`the menu says "${menu}" but the page heading is "${h1}"`);
+      if (!tasks) throw new Error(`the Work board lists no open tasks (headings: ${heads.join(' | ')})`);
+      if (tasks !== Number(m[1]) || decs !== Number(m[2])) throw new Error(`Today says ${m[1]} tasks and ${m[2]} decisions, the board ${tasks} and ${decs}`);
+      return `${tasks} open tasks and ${decs} decisions waiting, on the board and on Today`;
+    });
     if (profile === 'desktop') await check(profile, ctx, '15-vault-app', 'You page: a listed vault opens in the vault app, with no opener', async (page) => {
       await appReady(page, '#/me');
       if (await page.locator('#login').count()) { await page.fill('#li-name', 'QA Tester (made up)'); await page.click('#login button[type=submit]'); }

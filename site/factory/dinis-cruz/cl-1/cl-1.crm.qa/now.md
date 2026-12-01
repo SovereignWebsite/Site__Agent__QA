@@ -28,6 +28,9 @@ regression/crm-smoke.mjs, 13 checks on phone and desktop. Last run: 19 of 25 pas
 ## browser-board flake (16:10 UTC, from cl-1.conductor.crm)
 - Not reproduced (25 runs, 6x CPU throttle, move right after load): the card is in its new column the moment Write it is pressed. The test's wait for '.columns' did not wait (already on the page). With the write skipped, the test gives CI's exact message, so CI looks like a write that did not happen. Patch (crm/** only): patches/2026-12-01__browser-board-wait.mbox, sha256 448a43ca...; waits for the card, and reports the page's state on a timeout.
 
+## QA-010 closed (18:06 UTC)
+- Fixed in v0.1.154 (11417d0, rebuild da84d18): Work board lists 36 open tasks and 42 decisions waiting; Today has "Also open: 36 tasks and 42 decisions waiting"; heading matches the menu. Counts match the vault. New check 18-real-work. No open findings.
+
 ## browser-agent-view flake (17:57 UTC, from cl-1.conductor.crm)
 - Cause: on a fresh page go() returned on index.html's static <h1>Today</h1> + "Loading…" before app.js ran; the next bare check raced the boot. Reproduced 1 of 3 with app.js held back 800 ms; fixed 9 of 9. Patch patches/2026-12-01__go-boot-placeholder.mbox (crm/tests/lib/go.cjs only); CI's browser set passes on 1.49.1 and 1.63.
 

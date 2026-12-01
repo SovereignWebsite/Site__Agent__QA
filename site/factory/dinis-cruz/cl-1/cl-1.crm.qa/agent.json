@@ -33,15 +33,13 @@
     }
   ],
   "regression": {
-    "suite": "regression/crm-smoke.mjs, 17 checks (+ passkey-check.cjs)",
+    "suite": "regression/crm-smoke.mjs, 18 checks (+ passkey-check.cjs)",
     "last_run": "2026-12-01T17:39:25Z",
     "against": "crm.tool.sovereignweb.site v0.1.150 (Site__Tool__CRM f856a1d), with the team vault",
     "result": "32 of 32 passed, 0 known, 0 new failures; passkey rule ok; team vault opens in 9 to 12 s; Today shows 4 open leads (QA-010)"
   },
-  "open_findings": [
-    "findings/QA-010.md (org-task0083, high; admin-dev (3) fixing: tasks and decisions on the Work board; re-check live when it lands)"
-  ],
-  "updated": "2026-12-01T18:03:40Z",
+  "open_findings": [],
+  "updated": "2026-12-01T18:06:42Z",
   "current_task": {
     "id": "org-task0065",
     "from": "cl-1.conductor.crm via cl-1.crm.pm",
@@ -66,7 +64,8 @@
     "findings/QA-007.md (fixed v0.1.124, verified)",
     "findings/QA-009.md (fixed v0.1.132, verified)",
     "findings/QA-008.md (fixed f3d59d1, live v0.1.136, verified)",
-    "findings/QA-002.md (fixed v0.1.147, org-task0076; verified on v0.1.149: not sticky under 700 px tall, 0% of the SE and iPhone 13 after scrolling)"
+    "findings/QA-002.md (fixed v0.1.147, org-task0076; verified on v0.1.149: not sticky under 700 px tall, 0% of the SE and iPhone 13 after scrolling)",
+    "findings/QA-010.md (org-task0083; fixed v0.1.154, 11417d0; verified on the team vault, phone and desktop; check 18-real-work)"
   ],
   "patches": [
     "patches/2026-12-01__copy-a-problem-report.patch (landed: Site__Tool__CRM 7ca72ec, live in v0.1.104, verified; CI line for crm-tests.yml waits on Dinis via cl-1.crm.pm)",

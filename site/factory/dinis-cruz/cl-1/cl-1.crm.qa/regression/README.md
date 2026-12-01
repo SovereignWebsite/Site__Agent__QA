@@ -24,6 +24,7 @@ NODE_PATH=$(npm root -g) node crm-smoke.mjs [base-url] [out-dir]
 | 14-real-open | Open a vault (real) | the team vault m330f3fd opens to Today within 15 s, with its name shown |
 | 16-report | Copy a problem report | the footer button builds a report (invite values stripped, version shown), copies it exactly, fits the screen, and makes no request off the site |
 | 17-requests | Requests page | a logged-in browser is shown as signed in on /app/send/, with no errors (QA-009 counted as known noise) |
+| 18-real-work | Team vault | the Work board lists the open tasks and decisions; Today's "Also open" line gives the same counts; the board's heading matches the menu (QA-010) |
 | 15-vault-app | The vault app (real) | a vault listed on You opens in the vault app (desktop), in a tab with no opener |
 
 Every check also fails on a console error or an HTTP 4xx/5xx from the CRM's own host. A filed finding still waiting on a fix is listed in `KNOWN` in the script and shows as KNOWN, so a new failure still stands out.
