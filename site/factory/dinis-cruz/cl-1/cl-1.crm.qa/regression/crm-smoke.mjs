@@ -26,6 +26,7 @@ const results = [];
 // regression still stands out. Remove an entry once its fix is live and the check passes.
 // Known noise: a 404 on these URLs is a filed finding, reported on each check that hits it but not failed.
 const NOISE = [
+  { id: 'QA-009', url: /crm\.tool\.sovereignweb\.site\/app\/send\/answers\/sha256-[0-9a-f]{16}\.json/ },
 ];
 const KNOWN = [
   { id: 'QA-002', check: '12-phone-header', match: /header takes/ },
@@ -221,6 +222,16 @@ for (const [profile, opts] of Object.entries(PROFILES)) {
     return `version ${ver}`;
   });
 
+  await check(profile, ctx, '17-requests', 'Requests page: a logged-in browser sees the form, no errors', async (page) => {
+    await appReady(page, '#/me');
+    if (await page.locator('#login').count()) { await page.fill('#li-name', 'QA Tester (made up)'); await page.click('#login button[type=submit]'); await page.waitForSelector('img.qr', { timeout: 30000 }); }
+    await page.goto(BASE + '/app/send/', { waitUntil: 'networkidle' });
+    await page.waitForSelector('#who', { timeout: 15000 });
+    const who = ((await page.textContent('#who')) || '').trim();
+    if (!/Signed in as/.test(who)) throw new Error('not shown as signed in: ' + who.slice(0, 80));
+    return who.slice(0, 70);
+  });
+
   await check(profile, ctx, '11-vault-app', 'Vault app host answers', async (page) => {
     const r = await page.goto('https://dev.vault.sgraph.ai/en-gb/', { waitUntil: 'domcontentloaded' });
     if (!r || r.status() >= 400) throw new Error('status ' + (r && r.status()));
@@ -243,10 +254,14 @@ for (const [profile, opts] of Object.entries(PROFILES)) {
       await page.click('form#open button[type=submit]');
       await page.waitForFunction(() => location.hash === '#/today', null, { timeout: 90000 });
       const secs = Math.round((Date.now() - t0) / 1000);
-      const n = await page.locator('a[href^="#/company/"]').count();
-      if (!/Vault: CRM team/.test(await page.textContent('body'))) throw new Error('opened, but the vault name is not shown');
-      if (secs > 15) throw new Error(`took ${secs} s, over the 15 s budget (${n} links on Today)`);
-      return `${secs} s, ${n} links on Today`;
+      // Since v0.1.125 Today shows counts rather than a list of company links: read the open leads.
+      await page.waitForTimeout(500);
+      const body = await page.textContent('body');
+      if (!/Vault: CRM team/.test(body)) throw new Error('opened, but the vault name is not shown');
+      const leads = Number((body.match(/(\d+)\s*open leads/) || [])[1] || 0);
+      if (!leads) throw new Error('the vault opened but Today shows no open leads');
+      if (secs > 15) throw new Error(`took ${secs} s, over the 15 s budget (${leads} open leads)`);
+      return `${secs} s, ${leads} open leads on Today`;
     });
     if (profile === 'desktop') await check(profile, ctx, '15-vault-app', 'You page: a listed vault opens in the vault app, with no opener', async (page) => {
       await appReady(page, '#/me');

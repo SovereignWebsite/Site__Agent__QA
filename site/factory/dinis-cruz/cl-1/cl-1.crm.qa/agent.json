@@ -28,16 +28,17 @@
     }
   ],
   "regression": {
-    "suite": "regression/crm-smoke.mjs (+ regression/passkey-check.cjs)",
-    "last_run": "2026-12-01T15:46:51Z",
-    "against": "crm.tool.sovereignweb.site v0.1.124 (Site__Tool__CRM 60b43df), with the team vault",
-    "result": "28 of 30 passed, 1 known (QA-002), 1 transient 503 on a home-page image (second today); team vault opens in 8 s (204 links on Today)"
+    "suite": "regression/crm-smoke.mjs, 17 checks (+ passkey-check.cjs)",
+    "last_run": "2026-12-01T15:54:11Z",
+    "against": "crm.tool.sovereignweb.site v0.1.125 (Site__Tool__CRM 0296c1d), with the team vault",
+    "result": "32 of 32 passed; known noise QA-009 on the Requests page; team vault opens in 8 to 9 s"
   },
   "open_findings": [
-    "findings/QA-002.md",
-    "findings/QA-008.md (patch sent)"
+    "findings/QA-002.md (improved: 115 px; iPhone SE 20.2%)",
+    "findings/QA-008.md (org-task0073, patch landing)",
+    "findings/QA-009.md (new, low)"
   ],
-  "updated": "2026-12-01T15:46:51Z",
+  "updated": "2026-12-01T15:54:11Z",
   "current_task": {
     "id": "org-task0065",
     "from": "cl-1.conductor.crm via cl-1.crm.pm",
@@ -64,7 +65,8 @@
   "patches": [
     "patches/2026-12-01__copy-a-problem-report.patch (landed: Site__Tool__CRM 7ca72ec, live in v0.1.104, verified; CI line for crm-tests.yml waits on Dinis via cl-1.crm.pm)",
     "patches/2026-12-01__browser-tests-fixtures.mbox (org-task0065; sha256 4add18500825e2308716a0bd1b7267549d83eb92b80a1daee52fa9c17530fbbe)",
-    "patches/2026-12-01__report-refresh-race.mbox (QA-008; sha256 f06c74e007671b620d63ae74f6153346a725a6a3fbdafd92b8b27b80958beccc)"
+    "patches/2026-12-01__report-refresh-race.mbox (QA-008; sha256 f06c74e007671b620d63ae74f6153346a725a6a3fbdafd92b8b27b80958beccc)",
+    "patches/2026-12-01__browser-app-path.mbox (QA-007 guard; sha256 7c6c6e92fc9bcbac5b3eae7b8b381485e311ff0e3f04a5629a8a29aaf55af8db)"
   ],
   "board_updates_to": "cl-1.crm.pm (session_018yvwtM36Wsa4GTf4WGi5Jc), from 1 Dec 14:01",
   "abp": {
@@ -87,5 +89,13 @@
   "candidate_findings": [
     "findings/QA-006.md (key as long text on the You page; waits on org-dec00027)"
   ],
-  "wake": "hourly scheduled wake (trig_01WGmAY5n9CK8CA6BHDVmemk, routine \"cl-1.crm.qa hourly wake\"): messages, suite on live, board items, report failures"
+  "wake": "hourly scheduled wake (trig_01WGmAY5n9CK8CA6BHDVmemk, routine \"cl-1.crm.qa hourly wake\"): messages, suite on live, board items, report failures",
+  "watch": {
+    "transient_503s": 2,
+    "tell_conductor_at": 3,
+    "seen": [
+      "/assets/home-today.jpg ~14:25 (deploy)",
+      "/learn/videos/01-what-it-is/share.jpg ~15:44"
+    ]
+  }
 }

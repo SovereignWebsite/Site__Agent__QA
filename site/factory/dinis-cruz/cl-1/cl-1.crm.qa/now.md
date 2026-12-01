@@ -21,6 +21,13 @@ regression/crm-smoke.mjs, 13 checks on phone and desktop. Last run: 19 of 25 pas
 - QA-008 found in my own report button (a slow /version.json could overwrite what was typed); patch sent: patches/2026-12-01__report-refresh-race.mbox.
 - Board: org-task0016 talking (due 3 Dec), org-task0028 and org-task0065 done.
 
+## After the wake (~15:55 UTC)
+- Asked by cl-1.conductor.crm: a pre-deploy guard for QA-007. Patch patches/2026-12-01__browser-app-path.mbox (sha256 7c6c6e92fc9bcbac5b3eae7b8b381485e311ff0e3f04a5629a8a29aaf55af8db): crm/tests/browser-app-path.cjs serves the app under /app/ as deployed; fails on QA-007's code, passes on dev.
+- New QA-009 (low): the Requests page 404s on send/answers/<fp>.json for every new browser (live too). Suite check 17-requests added.
+- QA-002 improved: header 115 px (iPhone SE 20.2%, just over).
+- Transient 503s on home-page images: 2 today; tell the conductor at 3.
+- Suite v0.1.125: 32 of 32.
+
 ## org-task0065 (due 4 Dec)
 - Patch sent to cl-1.conductor.crm: patches/2026-12-01__browser-tests-fixtures.mbox (sha256 4add18500825e2308716a0bd1b7267549d83eb92b80a1daee52fa9c17530fbbe; applies to dev 00b80b1). send and foryou now run with no arguments and their own fixtures and fail on a wrong result; add, import, handover and link are LOCAL ONLY (NOT RUN, exit 2, when a fixture is missing); crm/tests/BROWSER-TESTS.md says how every browser test runs. Eleven other no-fixture tests checked passing. Landed as 879b01f (dev f4754e5) and verified on dev: send and foryou print ok with no arguments, link exits 2 with NOT RUN. Adding send and foryou to CI is .github: filed for Dinis by cl-1.crm.pm.
 
