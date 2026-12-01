@@ -34,12 +34,12 @@
   ],
   "regression": {
     "suite": "regression/crm-smoke.mjs, 18 checks (+ passkey-check.cjs)",
-    "last_run": "2026-12-01T20:43:25Z",
-    "against": "crm.tool.sovereignweb.site v0.1.180 (Site__Tool__CRM 8b69c29), with the team vault",
-    "result": "34 of 34 passed, 0 known, 0 new; passkey rule ok; team vault opens in 9 to 10 s; 34 open tasks and 41 decisions on board and Today"
+    "last_run": "2026-12-01T21:43:51Z",
+    "against": "crm.tool.sovereignweb.site v0.1.193 (Site__Tool__CRM e6427ff), with the team vault",
+    "result": "33 of 34 at first: 14-real-open took 17 s on the phone once (15 s budget); 4 re-runs 8 to 10 s on phone and desktop, so a one-off; passkey rule ok; 35 open tasks and 41 decisions on board and Today"
   },
   "open_findings": [],
-  "updated": "2026-12-01T20:43:33Z",
+  "updated": "2026-12-01T21:46:07Z",
   "current_task": {
     "id": "org-task0065",
     "from": "cl-1.conductor.crm via cl-1.crm.pm",
@@ -119,6 +119,9 @@
       "/assets/home-today.jpg ~14:25 (deploy)",
       "/learn/videos/01-what-it-is/share.jpg ~15:44",
       "/assets/sws-version.css ~19:40 (v0.1.168; told cl-1.conductor.crm)"
+    ],
+    "slow_vault_open": [
+      "2026-12-01T21:43Z phone 17 s once (re-runs 8 to 10 s); vault 437 files, 3.4 MB"
     ]
   }
 }

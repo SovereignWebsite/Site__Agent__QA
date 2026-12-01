@@ -28,6 +28,9 @@ regression/crm-smoke.mjs, 13 checks on phone and desktop. Last run: 19 of 25 pas
 ## browser-board flake (16:10 UTC, from cl-1.conductor.crm)
 - Not reproduced (25 runs, 6x CPU throttle, move right after load): the card is in its new column the moment Write it is pressed. The test's wait for '.columns' did not wait (already on the page). With the write skipped, the test gives CI's exact message, so CI looks like a write that did not happen. Patch (crm/** only): patches/2026-12-01__browser-board-wait.mbox, sha256 448a43ca...; waits for the card, and reports the page's state on a timeout.
 
+## Wake 21:38 UTC (hourly)
+- v0.1.193 (e6427ff): 33 of 34 at first. 14-real-open took 17 s on the phone once (budget 15 s); four re-runs took 8 to 10 s on phone and desktop: a one-off, watched (watch.slow_vault_open). Passkey rule ok; 18-real-work 35 tasks and 41 decisions. No product failures; no status sent.
+
 ## Wake 20:38 UTC (hourly)
 - v0.1.180 (8b69c29): 34 of 34 pass, 0 known, 0 new; passkey rule ok; team vault opens in 9 to 10 s; 18-real-work 34 tasks and 41 decisions. Nothing changed: no status sent.
 
