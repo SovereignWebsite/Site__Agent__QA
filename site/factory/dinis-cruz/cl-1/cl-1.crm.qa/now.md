@@ -28,6 +28,11 @@ regression/crm-smoke.mjs, 13 checks on phone and desktop. Last run: 19 of 25 pas
 ## browser-board flake (16:10 UTC, from cl-1.conductor.crm)
 - Not reproduced (25 runs, 6x CPU throttle, move right after load): the card is in its new column the moment Write it is pressed. The test's wait for '.columns' did not wait (already on the page). With the write skipped, the test gives CI's exact message, so CI looks like a write that did not happen. Patch (crm/** only): patches/2026-12-01__browser-board-wait.mbox, sha256 448a43ca...; waits for the card, and reports the page's state on a timeout.
 
+## CI red since 97a0cca (17:00 UTC, urgent, from cl-1.conductor.crm)
+- Cause: CI's Playwright 1.49.1 polls waitForFunction with eval inside the page when not true at once; the CSP refuses eval. My go() helper (74c90f5) had the same trap and made 6 more CI tests fail under 1.49.1. Reproduced locally with playwright@1.49.1.
+- Patch patches/2026-12-01__ci-csp-waits.mbox: locators in go.cjs, outbox, ask (9), coldwalk, invite; BROWSER-TESTS.md note. All 10 CI browser tests pass in CI's order on 1.49.1 and 1.63. Suggested .github change for Dinis: a newer Playwright pin.
+- Lesson: test against CI's exact tool versions, not just mine.
+
 ## browser-firstvisit flake (16:50 UTC, from cl-1.conductor.crm)
 - Reproduced: hash-only goto + waitForSelector('h1') read the previous page's heading (6 of 12 at 4x CPU); old test failed 4/6 at 4x with "You: no theme", fixed 0/6. Same wait fixed for #/company/o01 and #/people. Patch: patches/2026-12-01__browser-firstvisit-wait.mbox.
 - Sweep sent (asked by cl-1.conductor.crm): crm/tests/lib/go.cjs, 32 goto-then-h1 waits in 16 tests moved to it, lesson in BROWSER-TESTS.md; 13 tests run and pass, 3 local-only syntax checked. patches/2026-12-01__browser-tests-go-helper.mbox, after the firstvisit patch.

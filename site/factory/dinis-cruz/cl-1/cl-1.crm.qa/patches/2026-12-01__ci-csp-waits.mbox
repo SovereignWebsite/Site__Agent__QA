@@ -1,0 +1,203 @@
+From 50bf3a4b32e4af3edbb27f99d244fc85412e5795 Mon Sep 17 00:00:00 2001
+From: "cl-1.crm.qa" <cl-1.crm.qa@SovereignWebsite.dinis>
+Date: Tue, 1 Dec 2026 17:10:01 +0000
+Subject: [PATCH] crm/tests: no waitForFunction under the site's CSP; CI's
+ browser tests pass again (cl-1.crm.qa)
+
+CI's "CRM tests" failed on every dev head since 97a0cca in browser-outbox:
+EvalError, 'unsafe-eval' refused by script-src 'self'. Cause: CI installs
+Playwright 1.49.1, which polls a waitForFunction predicate with eval inside
+the page when it is not already true at the first check; the site's CSP
+refuses eval. 97a0cca made the outbox sign-off land a moment later, so the
+predicate was no longer true at once. Locally (Playwright 1.63) it passed.
+Reproduced by running the suite with playwright@1.49.1.
+
+The same trap was in crm/tests/lib/go.cjs (74c90f5), so under 1.49.1 actions,
+ask, coldwalk, invite, drafts and decision failed too. Fixed with locators,
+which Playwright matches without eval:
+- lib/go.cjs: waits for 'main h1:not([data-qa-stale])';
+- browser-outbox: the sign-off line, by text;
+- browser-ask: nine waits (eight by text, one as nth(1) plus a count check);
+- browser-coldwalk, browser-invite: three waits whose .catch(() => {}) hid
+  the same failure and simply stopped waiting.
+BROWSER-TESTS.md gains "No waitForFunction on the site's pages (CSP)".
+
+Checked: CI's ten browser tests (hot, actions, outbox, ask, coldwalk, invite,
+drafts, decision, foryou-index, vault-app) all pass in CI's order with
+Playwright 1.49.1 and with 1.63.
+Optional, a .github change for Dinis: a newer Playwright pin in
+crm-tests.yml removes this trap for good.
+
+Agent: cl-1.crm.qa@SovereignWebsite.dinis
+Claude-Session: https://claude.ai/code/session_018yvwtP7unwcy3KRmZRA9ys
+---
+ crm/tests/BROWSER-TESTS.md     |  7 +++++++
+ crm/tests/browser-ask.cjs      | 19 ++++++++++---------
+ crm/tests/browser-coldwalk.cjs |  2 +-
+ crm/tests/browser-invite.cjs   |  4 ++--
+ crm/tests/browser-outbox.cjs   |  2 +-
+ crm/tests/lib/go.cjs           |  5 +++--
+ 6 files changed, 24 insertions(+), 15 deletions(-)
+
+diff --git a/crm/tests/BROWSER-TESTS.md b/crm/tests/BROWSER-TESTS.md
+index 41acdbc..db13936 100644
+--- a/crm/tests/BROWSER-TESTS.md
++++ b/crm/tests/BROWSER-TESTS.md
+@@ -57,3 +57,10 @@ A hash-only navigation (`page.goto(BASE + '#/me')` when the page is already open
+ - To move to a page and wait for it, use `go(page, url)` from `crm/tests/lib/go.cjs`. It marks the current heading stale, navigates (or reloads when the address is already the one asked for), and waits for a fresh heading; on a timeout it says which heading is still showing.
+ - Otherwise, wait for something only the new page draws (its own form, list or button), never for `h1` alone, and never for an element that was already on the page before the action (browser-board waited for `.columns` after a write: it was already there).
+ - To check a test for this, run it with the CPU slowed: `await (await ctx.newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: 4 })` straight after `newPage()`. A test that only passes on a fast machine fails there.
++
++## No waitForFunction on the site's pages (CSP)
++
++CI installs Playwright 1.49.1 (`.github/workflows/crm-tests.yml`). That version checks a `page.waitForFunction(fn)` predicate once over the debugger and, if it is not already true, polls it inside the page with `eval`, which the site's CSP (`script-src 'self'`) refuses: `EvalError: ... 'unsafe-eval' is not an allowed source of script`. So such a wait passes when the page is already in the right state and fails when it is not yet, and newer Playwright (1.63 locally) passes either way. That broke CI from 97a0cca (browser-outbox), and `.catch(() => {})` after one hides the failure and simply stops waiting.
++
++- Wait with a locator instead, which Playwright matches without `eval`: `await page.locator('#ask-status').filter({ hasText: /Ready/ }).first().waitFor({ state: 'attached' })`. Use `state: 'attached'` where the old wait only read text (a hidden element still counts), and `.nth(n)` plus a count check for "n of these".
++- To check a test against CI's version: `npm install --no-save playwright@1.49.1` in a scratch folder and run with `NODE_PATH` pointing at it (and `PLAYWRIGHT_BROWSERS_PATH` at a folder where `chromium-1148` and `chromium_headless_shell-1148` point to an installed Chromium).
+diff --git a/crm/tests/browser-ask.cjs b/crm/tests/browser-ask.cjs
+index 13c30f4..3d2ebce 100644
+--- a/crm/tests/browser-ask.cjs
++++ b/crm/tests/browser-ask.cjs
+@@ -3,6 +3,7 @@
+ // answer as a model's with its cost, and reads it aloud only with a voice on the device, saying a model wrote it. Also: no
+ // request leaves the page, no horizontal scroll.
+ //   node crm/tests/browser-ask.cjs <out-folder>   (built site at http://localhost:8765)   By cl-1.crm.llm@SovereignWebsite.dinis, 2026-12-01. Apache-2.0.
++// Waits use locators: CI's Playwright 1.49 polls waitForFunction with eval, which the site's CSP refuses.
+ const { chromium } = require('playwright'); const S = process.argv[2];
+ const { go } = require('./lib/go.cjs'); // waits for the page asked for, not the previous page's heading
+ // The site's public data, made up (crm/tests/fixtures/team.json, decisions.json, repos.json), served where the live site
+@@ -32,7 +33,7 @@ const VOICES = () => {
+     p.on('pageerror', (e) => errs.push(e.message));
+     await go(p, 'http://localhost:8765/#/today');
+     await p.click('#ask-toggle'); await p.waitForSelector('#ask:not([hidden])');
+-    await p.waitForFunction(() => /No model is available here/.test(document.querySelector('#ask-status').textContent));
++    await p.locator('#ask-status').filter({ hasText: /No model is available here/ }).first().waitFor({ state: 'attached' });
+     check('none', 'says plainly that no model is available, and Ask is off', await p.$eval('#ask-go', (x) => x.disabled));
+     check('none', 'names who sees what is sent', /Who sees what you send: Nobody else/.test(await p.textContent('.ask-who')));
+     await p.close();
+@@ -49,12 +50,12 @@ const VOICES = () => {
+     await go(p, 'http://localhost:8765/' + href);
+     const name = await p.textContent('main h1');
+     await p.click('#ask-toggle'); await p.waitForSelector('#ask:not([hidden])');
+-    await p.waitForFunction(() => /Ready/.test(document.querySelector('#ask-status').textContent));
++    await p.locator('#ask-status').filter({ hasText: /Ready/ }).first().waitFor({ state: 'attached' });
+     check(tag, 'says what is sent and from where', /records? \(.*company.*\).*the demo \(made-up records\)/.test(await p.textContent('#ask-sent')));
+     const ctx = await p.textContent('#ask-context');
+     check(tag, 'the context is this company only', ctx.includes(`Page: ${name}`) && /\[company\]/.test(ctx));
+     await p.fill('#ask-q', 'Summarise this company'); await p.click('#ask-go');
+-    await p.waitForFunction(() => /Written by a model/.test(document.querySelector('.ask-label')?.textContent || ''));
++    await p.locator('.ask-label').filter({ hasText: /Written by a model/ }).first().waitFor({ state: 'attached' });
+     const label = await p.textContent('.ask-label');
+     check(tag, 'answer shown as text', (await p.textContent('.ask-text')) === 'Made-up answer about this company.');
+     check(tag, 'labelled as a model\'s, with $0 and its source', /^Written by a model: chrome-built-in via this device .*, \$0 \(cost source: on device\)$/.test(label));
+@@ -70,7 +71,7 @@ const VOICES = () => {
+     check(tag, 'no horizontal scroll', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+     if (S) await p.screenshot({ path: `${S}/ask-${tag}.png` });
+     await p.click('a[href="#/contacts"], nav a[href="#/contacts"]').catch(() => p.goto('http://localhost:8765/#/contacts'));
+-    await p.waitForFunction(() => /Page: Contacts/.test(document.querySelector('#ask-context').textContent));
++    await p.locator('#ask-context').filter({ hasText: /Page: Contacts/ }).first().waitFor({ state: 'attached' });
+     check(tag, 'a new page starts a new conversation', (await p.$$('.ask-answers li')).length === 0);
+     await p.close();
+   }
+@@ -100,11 +101,11 @@ const VOICES = () => {
+     await p.addInitScript(STAND_IN); await p.addInitScript(VOICES);
+     await go(p, 'http://localhost:8765/#/people');
+     await p.click('#ask-toggle'); await p.waitForSelector('.ask-team:not([hidden])');
+-    await p.waitForFunction(() => /Ready/.test(document.querySelector('#ask-status').textContent));
++    await p.locator('#ask-status').filter({ hasText: /Ready/ }).first().waitFor({ state: 'attached' });
+     await p.fill('#ask-q', 'Which agent looks after UX?');
+     check('team, model', 'what is sent names the team data', /4 records \(4 team member.*public team data/.test(await p.textContent('#ask-sent')));
+     await p.click('#ask-go');
+-    await p.waitForFunction(() => /Written by a model/.test(document.querySelector('.ask-label')?.textContent || ''));
++    await p.locator('.ask-label').filter({ hasText: /Written by a model/ }).first().waitFor({ state: 'attached' });
+     const sent = await p.evaluate(() => window.__prompts[0].init[1].content);
+     check('team, model', 'the model got the team\'s roles, without keys or commits', sent.includes('[team member]') && sent.includes('x.design@Example.test') && sent.includes('Design rounds') && !sent.includes('sha256:') && !sent.includes('"commits"'));
+     // A question about the page itself does not carry the team, unless the person ticks it.
+@@ -133,7 +134,7 @@ const VOICES = () => {
+     check('data, no model', 'labelled as a search of the decisions', /^Not a model: a search of the decisions in \/data\/decisions\.json/.test(await p.textContent('.ask-search .ask-label')));
+     await p.fill('#ask-q', 'Who is working on the vault app?');
+     check('data, no model', 'a who-is-working question ticks the team and the repositories', await p.$eval('#ask-team', (x) => x.checked) && await p.$eval('#ask-repos', (x) => x.checked));
+-    await p.click('#ask-go'); await p.waitForFunction(() => document.querySelectorAll('.ask-search').length === 2);
++    await p.click('#ask-go'); await p.locator('.ask-search').nth(1).waitFor({ state: 'attached' }); if (await p.locator('.ask-search').count() !== 2) throw new Error('expected 2 .ask-search, got ' + await p.locator('.ask-search').count());
+     const t2 = await p.$$eval('.ask-search .ask-text', (x) => x[1].textContent);
+     check('data, no model', 'answers from both, each under its heading', /Repositories:\nExample\/Site__Example__CRM \(dev\)/.test(t2) && /The team:/.test(t2));
+     check('data, no model', 'no request left the site', outside.length === 0);
+@@ -147,11 +148,11 @@ const VOICES = () => {
+     await p.addInitScript(STAND_IN); await p.addInitScript(VOICES);
+     await go(p, 'http://localhost:8765/#/people');
+     await p.click('#ask-toggle'); await p.waitForSelector('.ask-src:has(#ask-repos):not([hidden])');
+-    await p.waitForFunction(() => /Ready/.test(document.querySelector('#ask-status').textContent));
++    await p.locator('#ask-status').filter({ hasText: /Ready/ }).first().waitFor({ state: 'attached' });
+     await p.fill('#ask-q', 'What decisions are waiting on me?');
+     check('data, model', 'what is sent names the decisions data', /decision.*public .*decisions data/.test(await p.textContent('#ask-sent')));
+     await p.click('#ask-go');
+-    await p.waitForFunction(() => /Written by a model/.test(document.querySelector('.ask-label')?.textContent || ''));
++    await p.locator('.ask-label').filter({ hasText: /Written by a model/ }).first().waitFor({ state: 'attached' });
+     const sent = await p.evaluate(() => window.__prompts[0].init[1].content);
+     check('data, model', 'the model got the decisions by title and who decides, without source paths', sent.includes('[decision]') && sent.includes('a relay for the example site') && !sent.includes('made/up/'));
+     await p.close();
+diff --git a/crm/tests/browser-coldwalk.cjs b/crm/tests/browser-coldwalk.cjs
+index 3b07322..321451a 100644
+--- a/crm/tests/browser-coldwalk.cjs
++++ b/crm/tests/browser-coldwalk.cjs
+@@ -49,7 +49,7 @@ const check = (ok, what) => { if (!ok) errors.push(what); };
+     // Step 3 is folded until the key is sent (org-task0032): open it to paste.
+     if (!(await p.$eval('details.step3', (d) => d.open))) await p.click('details.step3 > summary');
+     await p.fill('#rc-text', other); await p.click('#receive [type=submit]');
+-    await p.waitForFunction(() => /Not opened/.test(document.querySelector('#rc-status')?.textContent || ''), null, { timeout: 15000 }).catch(() => {});
++    await p.locator('#rc-status').filter({ hasText: /Not opened/ }).first().waitFor({ state: 'attached', timeout: 15000 }).catch(() => {}); // a locator: CI's Playwright 1.49 polls waitForFunction with eval, which the CSP refuses
+     const why = ((await p.textContent('#rc-status')) || '').trim();
+     check(/^Not opened: This code was made for another browser's key \(sha256:0123456789abcdef\), not this browser's \(sha256:[0-9a-f]{16}\)\./.test(why), `${width} other key: "${why}"`);
+     await wide('You, logged in');
+diff --git a/crm/tests/browser-invite.cjs b/crm/tests/browser-invite.cjs
+index 96ea79b..2050109 100644
+--- a/crm/tests/browser-invite.cjs
++++ b/crm/tests/browser-invite.cjs
+@@ -52,13 +52,13 @@ const step = async (p) => text(p, 'ol.stepper li[aria-current="step"]');
+ 
+     await go(p, BASE + '#/today');
+     await p.goto(BASE + '#/me?open=m1.0123456789ab'); await p.waitForSelector('#rc-status');
+-    await p.waitForFunction(() => (document.querySelector('#rc-status')?.textContent || '').length > 0, null, { timeout: 10000 }).catch(() => {});
++    await p.locator('#rc-status').filter({ hasText: /\S/ }).first().waitFor({ state: 'attached', timeout: 10000 }).catch(() => {}); // a locator: CI's Playwright 1.49 polls waitForFunction with eval, which the CSP refuses
+     check(/^This link did not open a vault: it may have been cut short\. Ask Sam Organiser for a new link \(step 3\)\.$/.test(await text(p, '#rc-status')), `${width} cut-short link: "${await text(p, '#rc-status')}"`);
+ 
+     const other = JSON.stringify({ v: 1, kind: 'pki.sgit.ai/qr/sealed/v1', to: 'sha256:0123456789abcdef', code: 'm1.0123456789abcdef.AAAA.AAAA.AAAA' });
+     await go(p, BASE + '#/today');
+     await p.goto(BASE + '#/me?open=' + encodeURIComponent(other)); await p.waitForSelector('#rc-status');
+-    await p.waitForFunction(() => /Not opened/.test(document.querySelector('#rc-status')?.textContent || ''), null, { timeout: 15000 }).catch(() => {});
++    await p.locator('#rc-status').filter({ hasText: /Not opened/ }).first().waitFor({ state: 'attached', timeout: 15000 }).catch(() => {});
+     check(/This code was made for another browser's key \(sha256:0123456789abcdef\)/.test(await text(p, '#rc-status')), `${width} other-key link: "${await text(p, '#rc-status')}"`);
+     await ctx.close();
+   }
+diff --git a/crm/tests/browser-outbox.cjs b/crm/tests/browser-outbox.cjs
+index 302bbe5..1571302 100644
+--- a/crm/tests/browser-outbox.cjs
++++ b/crm/tests/browser-outbox.cjs
+@@ -14,7 +14,7 @@ const { chromium } = require('playwright'); const S = process.argv[2];
+   await p.click('#w-go'); await p.waitForTimeout(300);
+   await p.goto(T + '#/outbox'); await p.waitForSelector('[data-approve]'); console.log('before:', await p.textContent('[data-apcheck]'));
+   await p.click('[data-approve]'); await p.waitForSelector('#w-go', { timeout: 20000 }); console.log('sign:', await p.textContent('#pending h2'));
+-  await p.click('#w-go'); await p.waitForFunction(() => /by you|another|Changed/.test(document.querySelector('[data-apcheck]')?.textContent || ''), null, { timeout: 20000 });
++  await p.click('#w-go'); await p.locator('[data-apcheck]').filter({ hasText: /by you|another|Changed/ }).first().waitFor({ state: 'attached', timeout: 20000 }); // a locator: CI's Playwright 1.49 polls waitForFunction with eval, which the CSP refuses
+   console.log('after:', await p.textContent('[data-apcheck]'));
+   await p.screenshot({ path: S + '/outbox.png' });
+   console.log('errors:', errs); await b.close();
+diff --git a/crm/tests/lib/go.cjs b/crm/tests/lib/go.cjs
+index 3feac39..4258c2f 100644
+--- a/crm/tests/lib/go.cjs
++++ b/crm/tests/lib/go.cjs
+@@ -6,8 +6,9 @@
+ async function go(page, url, { timeout = 15000 } = {}) {
+   await page.evaluate(() => { const h = document.querySelector('main h1'); if (h) h.dataset.qaStale = '1'; }).catch(() => {});
+   if (page.url() === url) await page.reload(); else await page.goto(url);
+-  const fresh = () => { const h = document.querySelector('main h1'); return !!h && !h.dataset.qaStale; };
+-  const ok = await page.waitForFunction(fresh, null, { timeout }).then(() => true, () => false);
++  // A locator, not waitForFunction: Playwright 1.49 (CI's) polls a waitForFunction predicate with eval inside the page,
++  // which the site's CSP (script-src 'self') refuses; locators are matched without eval.
++  const ok = await page.locator('main h1:not([data-qa-stale])').first().waitFor({ state: 'attached', timeout }).then(() => true, () => false);
+   if (!ok) throw new Error(`${url}: the page did not render (heading still "${((await page.textContent('main h1').catch(() => '')) || '').trim()}")`);
+ }
+ module.exports = { go };
+-- 
+2.43.0
+
