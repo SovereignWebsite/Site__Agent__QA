@@ -21,6 +21,9 @@ regression/crm-smoke.mjs, 13 checks on phone and desktop. Last run: 19 of 25 pas
 - QA-008 found in my own report button (a slow /version.json could overwrite what was typed); patch sent: patches/2026-12-01__report-refresh-race.mbox.
 - Board: org-task0016 talking (due 3 Dec), org-task0028 and org-task0065 done.
 
+## Landed
+- browser-app-path: 0400195 (dev 51c7977), prints ok with QA-009 known. QA-008: f3d59d1. browser-board-wait: in the conductor's next run.
+
 ## browser-board flake (16:10 UTC, from cl-1.conductor.crm)
 - Not reproduced (25 runs, 6x CPU throttle, move right after load): the card is in its new column the moment Write it is pressed. The test's wait for '.columns' did not wait (already on the page). With the write skipped, the test gives CI's exact message, so CI looks like a write that did not happen. Patch (crm/** only): patches/2026-12-01__browser-board-wait.mbox, sha256 448a43ca...; waits for the card, and reports the page's state on a timeout.
 
