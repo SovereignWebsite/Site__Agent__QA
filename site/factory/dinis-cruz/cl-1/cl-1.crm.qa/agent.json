@@ -34,12 +34,12 @@
   ],
   "regression": {
     "suite": "regression/crm-smoke.mjs, 18 checks (+ passkey-check.cjs)",
-    "last_run": "2026-12-01T19:43:09Z",
-    "against": "crm.tool.sovereignweb.site v0.1.168 (Site__Tool__CRM a3a7571), with the team vault",
-    "result": "32 of 34 at first, both transient: 01-home a 503 on sws-version.css (third transient 503 today; 3 re-runs pass), 15-vault-app lost its page to the app's own navigation (now retried; passes 5 of 5); passkey rule ok; team vault opens in 10 to 13 s; 34 open tasks and 41 decisions on board and Today"
+    "last_run": "2026-12-01T20:43:25Z",
+    "against": "crm.tool.sovereignweb.site v0.1.180 (Site__Tool__CRM 8b69c29), with the team vault",
+    "result": "34 of 34 passed, 0 known, 0 new; passkey rule ok; team vault opens in 9 to 10 s; 34 open tasks and 41 decisions on board and Today"
   },
   "open_findings": [],
-  "updated": "2026-12-01T19:47:26Z",
+  "updated": "2026-12-01T20:43:33Z",
   "current_task": {
     "id": "org-task0065",
     "from": "cl-1.conductor.crm via cl-1.crm.pm",
