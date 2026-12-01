@@ -34,9 +34,9 @@
     "result": "32 of 32 passed; known noise QA-009 on the Requests page; team vault opens in 8 to 9 s"
   },
   "open_findings": [
-    "findings/QA-002.md (SE 20.2%; fix org-task0076 with admin-dev (2); target under 12% on the SE)"
+    "findings/QA-002.md (org-task0023, design; SE 20.2%; fix said to ride admin-dev (2)'s org-task0076 patch; target under 12% on the SE)"
   ],
-  "updated": "2026-12-01T16:22:05Z",
+  "updated": "2026-12-01T16:23:26Z",
   "current_task": {
     "id": "org-task0065",
     "from": "cl-1.conductor.crm via cl-1.crm.pm",
