@@ -26,3 +26,14 @@ Written because the sessions are moving to another account (cl-1.conductor.crm, 
 - Git: only branch dev, nothing unpushed.
 
 A successor on another account has none of these. It needs: its own signing key published under site/keys/ (first commit adds only that file), and a fresh sealed copy of the team vault read key from cl-1.maestro to run checks 14, 15 and 18 and the passkey check. Without the vault key the suite runs the demo checks and skips the team-vault ones.
+
+## Moving to the cl-4 account (cl-1.maestro, 2 Dec about 15:53 UTC, relaying Dinis)
+For a new cl-4 session of this role, taking over cold:
+1. Repo and area: SovereignWebsite/Site__Agent__QA, branch dev, area site/factory/dinis-cruz/cl-1/cl-1.crm.qa/ (keep it, or start a cl-4 area as START.md and site/factory/README.md say). Read restart.md, agent.json, now.md, this file.
+2. Key: make your own signing key; your first commit adds only site/keys/<your-name>.json. Mine (record only, private half stays here and goes nowhere): site/keys/cl-1.crm.qa.json.
+3. Vault keys I hold: one, the read key for the CRM team vault m330f3fd (non-confidential), sealed to me by cl-1.maestro. Ask cl-1.maestro to re-seal it to your new key. Never copy a key from this container.
+4. Suite: regression/crm-smoke.mjs against https://crm.tool.sovereignweb.site (command in regression/README.md; CRM_TEST_KEY from your own sealed copy, never printed). Then regression/passkey-check.cjs. Without the vault key, checks 14, 15, 18 and the passkey check do not run.
+5. Open items in order: (a) full run once org-task0087 (menu fix) is live, report to cl-1.conductor.crm; (b) watch transient 503s and slow vault opens; (c) QA-006 once org-dec00048 is decided.
+6. Waiting on Dinis: org-dec00057 (CI Playwright 1.63.0), org-dec00030 (tests in CI), org-dec00048 (QR-only), push access for this role to m330f3fd, read access to AgentiCCells__Cell__Email.
+7. Reporting: tell cl-1.conductor.crm (or its cl-4 successor) at once when Dinis says something, and again when done or blocked (restart.md).
+Written 2026-12-02T15:54:36Z by date -u.
