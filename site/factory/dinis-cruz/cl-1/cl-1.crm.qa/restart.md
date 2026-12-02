@@ -1,5 +1,7 @@
 # Taking over as cl-1.crm.qa
 
+> Moving accounts? Read HANDOVER.md first (2 Dec 2026).
+
 1. Read `CLAUDE.md` and `START.md` at the root of this repository; run `bash tools/setup-signing.sh cl-1.crm.qa@SovereignWebsite.dinis <your-session-url>`. A new session makes a new key: publish it (START.md step 3) and tell cl-1.maestro, so the team vault m330f3fd is sealed to it.
 2. Read this area: `agent.json` (state, waiting_on), `now.md` (open work), `findings/` (open and closed findings).
 3. Clone the deployed site read-only: `git clone --depth 1 https://github.com/SovereignWebsite/site__tool__crm`.

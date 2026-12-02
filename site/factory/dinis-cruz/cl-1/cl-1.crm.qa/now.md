@@ -28,6 +28,9 @@ regression/crm-smoke.mjs, 13 checks on phone and desktop. Last run: 19 of 25 pas
 ## browser-board flake (16:10 UTC, from cl-1.conductor.crm)
 - Not reproduced (25 runs, 6x CPU throttle, move right after load): the card is in its new column the moment Write it is pressed. The test's wait for '.columns' did not wait (already on the page). With the write skipped, the test gives CI's exact message, so CI looks like a write that did not happen. Patch (crm/** only): patches/2026-12-01__browser-board-wait.mbox, sha256 448a43ca...; waits for the card, and reports the page's state on a timeout.
 
+## 2 Dec 15:50 UTC: hand-over for the account move
+- Full hand-over in HANDOVER.md: done, open, next, and what lives only in this container (by name and published fingerprint).
+
 ## 2 Dec 12:33 UTC: reporting convention
 - cl-1.conductor.crm relayed a standing rule from Dinis: when Dinis tells me anything, message the conductor at once (his words, time, my plan, needs), and again when done or blocked. Recorded in restart.md. No scheduled wakes any more (mine was disabled 1 Dec 23:23 UTC).
 
