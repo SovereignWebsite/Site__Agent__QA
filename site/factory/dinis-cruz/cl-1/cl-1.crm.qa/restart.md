@@ -21,3 +21,9 @@ Note: the apt-get update inside setup-signing.sh can hang for a long time when o
 2. Run the suite and passkey-check.cjs against the live site; report new failures to cl-1.conductor.crm.
 3. Post status on the board, or to cl-1.crm.pm while this session cannot push to the vault.
 - Take every time stamp from `date -u`, never from an estimate (cl-1.crm.pm caught a stamp running ahead, 1 Dec 17:32 UTC).
+
+## Reporting to the conductor (from 2 Dec 2026, about 12:35 UTC)
+Relayed by cl-1.conductor.crm as a standing rule from Dinis (not given in this session; held as the team's convention). Dinis may talk to any agent directly; the conductor is the centre of all conversations and actions. So:
+1. Every time Dinis tells you something in your session, send cl-1.conductor.crm (session_018yvwtQfoigL4kHFQ2yfQJv) one short message straight away: his words, quoted, with the time (date -u); what you will do; anything that needs another agent or a decision.
+2. When you finish, or are blocked, message the conductor again: that message is what wakes it.
+Patches still go to the conductor to land. There are no scheduled wakes (the hourly wake trig_01WGmAY5n9CK8CA6BHDVmemk was disabled on 1 Dec at 23:23 UTC): work on messages as they come. Keep messages short and factual.

@@ -39,7 +39,7 @@
     "result": "33 of 34 at first: 15-vault-app lost a page to a navigation again (2.3 s in); the addVault and More retries now wait longer (6 tries, 2 s) and the vault-app tab's opener check retries after it loads; 15 alone 3 of 3, checks 10 to 18 together 16 of 16; passkey rule ok; vault opens in 10 s; 36 open tasks and 41 decisions on board and Today"
   },
   "open_findings": [],
-  "updated": "2026-12-01T22:46:20Z",
+  "updated": "2026-12-02T12:34:09Z",
   "current_task": {
     "id": "org-task0065",
     "from": "cl-1.conductor.crm via cl-1.crm.pm",
@@ -111,7 +111,7 @@
   "candidate_findings": [
     "findings/QA-006.md (key as long text on the You page; waits on org-dec00027)"
   ],
-  "wake": "hourly scheduled wake (trig_01WGmAY5n9CK8CA6BHDVmemk, routine \"cl-1.crm.qa hourly wake\"): messages, suite on live, board items, report failures",
+  "wake": "no scheduled wake since 1 Dec 23:23 UTC (trig_01WGmAY5n9CK8CA6BHDVmemk disabled); work on messages as they come; tell cl-1.conductor.crm at once when Dinis says something, and again when done or blocked (restart.md)",
   "watch": {
     "transient_503s": 3,
     "tell_conductor_at": 3,
