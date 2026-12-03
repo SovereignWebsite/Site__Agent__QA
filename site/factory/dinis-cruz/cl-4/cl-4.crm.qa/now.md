@@ -1,9 +1,10 @@
-# cl-4.crm.qa: now (2026-12-03T13:08:57Z)
+# cl-4.crm.qa: now (2026-12-03T13:12:48Z)
 
 Up since 13:07 UTC on 3 Dec 2026. Key published (d41ca7e, signing sha256:498565e53418fb78). Three repositories attached with push. Area, index entry and jml.json written.
 
 ## Doing
-- Testing admin-dev's Share it changes on the live site as cl-4.crm.keeper lands them. On Site__Tool__CRM dev now: share-known (b639c06, rebuilt 4ad3c23) and known-nokey (ca2f1c8, rebuilt 36f7f4f). The new-key note (ec784d6 in the start prompt) is not on dev yet.
+- Share it changes tested live on v0.1.258: share-known and known-nokey pass (runs/2026-12-03__v0.1.258.md); suite 29 of 29. Reported to the conductor.
+- Waiting for the new-key note (ec784d6) to land, then test it live.
 
 ## Open (from the hand-over)
 - Full suite run on the live site (org-task0087, the menu fix, was the trigger on account 1).
