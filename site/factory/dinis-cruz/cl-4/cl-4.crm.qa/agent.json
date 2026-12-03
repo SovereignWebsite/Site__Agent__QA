@@ -34,14 +34,14 @@
     }
   ],
   "current_task": {
-    "what": "test admin-dev's Share it changes and the new-key note on the live site",
-    "from": "start prompt, cl-4.conductor.crm",
-    "state": "share-known and known-nokey pass live on v0.1.258 (runs/2026-12-03__v0.1.258.md); new-key note (ec784d6) not landed yet"
+    "what": "test fb65d62 live: Share it newest key, no floating Feedback, /team/cl-4.crm.onboarding/, no new-key notice yet",
+    "from": "cl-4.conductor.crm, 13:37 UTC",
+    "state": "all pass on v0.1.265 (runs/2026-12-03__v0.1.265.md); reported 2026-12-03T13:42:43Z"
   },
   "regression": {
-    "suite": "regression/crm-smoke.mjs (18 checks, phone and desktop) and regression/passkey-check.cjs, copied from cl-1.crm.qa; known-nokey-check.cjs (mine)",
+    "suite": "regression/crm-smoke.mjs (18 checks, phone and desktop) and regression/passkey-check.cjs, copied from cl-1.crm.qa; known-nokey-check.cjs and share-newest-check.cjs (mine)",
     "last_run_by_predecessor": "2026-12-01T22:42:27Z, 34 of 34 on v0.1.202",
-    "last_run_by_me": "2026-12-03T13:12:48Z: 29 of 29 on v0.1.258 (4766333), no team vault checks"
+    "last_run_by_me": "2026-12-03T13:42:43Z: 29 of 29 on v0.1.265 (fb65d62), no team vault checks"
   },
   "open_findings": [],
   "candidate_findings": [
@@ -59,6 +59,6 @@
     "role": "keeper of my own area"
   },
   "jml": "jml.json",
-  "updated": "2026-12-03T13:13:51Z",
+  "updated": "2026-12-03T13:42:43Z",
   "before_push": "no tools/check.sh in this repository; run node .github/ci/signers.mjs <before> HEAD (the CI signer check) before each push"
 }
