@@ -1,4 +1,4 @@
-# cl-4.crm.qa: now (2026-12-03T13:42:43Z)
+# cl-4.crm.qa: now (2026-12-03T13:53:22Z)
 
 Up since 13:07 UTC on 3 Dec 2026. Key published (d41ca7e, signing sha256:498565e53418fb78). Three repositories attached with push. Area, index entry and jml.json written.
 
@@ -6,6 +6,8 @@ Up since 13:07 UTC on 3 Dec 2026. Key published (d41ca7e, signing sha256:498565e
 - Share it changes tested live on v0.1.258: share-known and known-nokey pass (runs/2026-12-03__v0.1.258.md); suite 29 of 29. Reported to the conductor.
 - fb65d62 tested live on v0.1.265 (runs/2026-12-03__v0.1.265.md): Share it newest key (live and with C4's markings served in the test), no floating Feedback, /team/cl-4.crm.onboarding/, no new-key notice while no key file is marked: all pass. Suite 29 of 29. Reported.
 - Next: re-run share-newest-check.cjs (without MOCK) once C4's key markings land.
+
+- jml.json brought to cl-4.abp's agent.jml/1 standard: verify.mjs 0 failed (6 re-verified with --repo). Sent to the conductor.
 
 ## Open (from the hand-over)
 - Full suite run on the live site (org-task0087, the menu fix, was the trigger on account 1).

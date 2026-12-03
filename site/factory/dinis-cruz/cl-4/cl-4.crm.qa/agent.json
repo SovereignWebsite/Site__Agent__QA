@@ -58,7 +58,7 @@
     "sha256_prefix": "15cab1012cc059b1",
     "role": "keeper of my own area"
   },
-  "jml": "jml.json",
-  "updated": "2026-12-03T13:42:43Z",
+  "jml": "jml.json (agent.jml/1 standard of cl-4.abp, 1893464; verify.mjs: 19 checks, 0 failed, 6 re-verified with --repo)",
+  "updated": "2026-12-03T13:53:22Z",
   "before_push": "no tools/check.sh in this repository; run node .github/ci/signers.mjs <before> HEAD (the CI signer check) before each push"
 }

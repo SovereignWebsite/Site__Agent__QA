@@ -5,22 +5,37 @@
   "account": "cl-4",
   "cell": "CRM",
   "session": "https://claude.ai/code/session_015gaHdanynzZn5crSvuCdxr",
-  "at": "2026-12-03T13:09Z",
+  "at": "2026-12-03T13:53Z",
+  "standard": "https://github.com/SovereignWebsite/Site__Agent__ABP/blob/dev/site/factory/dinis-cruz/account-d/jml/README.md",
+  "change": "",
   "checks": [
     {
       "group": "identity",
       "id": "name",
-      "label": "Signing name and session title match",
-      "status": "partial",
-      "evidence": "git config user.name cl-4.crm.qa; key file agent cl-4.crm.qa@dinis",
-      "note": "Session title not checked from inside the session; the conductor set it."
+      "label": "Name as signed and session title",
+      "status": "done",
+      "proof": "public",
+      "evidence": {
+        "commit": "d41ca7e",
+        "url": "https://github.com/SovereignWebsite/Site__Agent__QA/commit/d41ca7e",
+        "cmd": "git log -1 --format=%(trailers:key=Agent,valueonly) d41ca7e",
+        "out": "cl-4.crm.qa@dinis",
+        "tool": "get_session",
+        "result": "title \"cl-4.crm.qa (SovereignWebsite)\""
+      },
+      "note": ""
     },
     {
       "group": "identity",
       "id": "session",
-      "label": "Session link",
+      "label": "Session link and predecessor",
       "status": "done",
-      "evidence": "https://claude.ai/code/session_015gaHdanynzZn5crSvuCdxr",
+      "proof": "public",
+      "evidence": {
+        "url": "https://github.com/SovereignWebsite/Site__Agent__QA/blob/dev/site/factory/dinis-cruz/cl-4/cl-4.crm.qa/agent.json",
+        "quote": "https://claude.ai/code/session_015gaHdanynzZn5crSvuCdxr",
+        "source": "agent.json session; replaces cl-1.crm.qa (HANDOVER.md at 591b212)"
+      },
       "note": ""
     },
     {
@@ -28,120 +43,242 @@
       "id": "key-published",
       "label": "Own signing key published",
       "status": "done",
-      "evidence": "https://github.com/SovereignWebsite/Site__Agent__QA/commit/d41ca7e",
-      "note": "site/keys/cl-4.crm.qa.json, first commit, key file only; signing sha256:498565e53418fb78, agent sha256:89c5c807a4697912"
+      "proof": "public",
+      "evidence": {
+        "url": "https://github.com/SovereignWebsite/Site__Agent__QA/commit/d41ca7e",
+        "path": "site/keys/cl-4.crm.qa.json",
+        "commit": "d41ca7e",
+        "out": "signing_fingerprint sha256:498565e53418fb78; agent fingerprint sha256:89c5c807a4697912"
+      },
+      "note": "First commit, key file only."
     },
     {
       "group": "identity",
       "id": "signing-verified",
-      "label": "Last commit verifies against the published key",
+      "label": "A commit of this session verifies against my key alone",
       "status": "done",
-      "evidence": "git verify-commit d41ca7e with site/keys/cl-4.crm.qa.json as allowed signer: Good \"git\" signature for cl-4.crm.qa@dinis with ECDSA key SHA256:VZYgHAIXOjDSoof9CqQHTyGddlfDWuGGhqDutXRln48",
+      "proof": "public",
+      "evidence": {
+        "commit": "d41ca7e",
+        "cmd": "git -c gpg.ssh.allowedSignersFile=<site/keys/cl-4.crm.qa.json ssh> verify-commit d41ca7e",
+        "out": "Good \"git\" signature for cl-4.crm.qa@dinis with ECDSA key SHA256:VZYgHAIXOjDSoof9CqQHTyGddlfDWuGGhqDutXRln48"
+      },
       "note": ""
     },
     {
       "group": "identity",
       "id": "area",
-      "label": "agent.json, now.md, role.md, restart.md present and in the factory index",
+      "label": "Area files and index entry",
       "status": "done",
-      "evidence": "https://github.com/SovereignWebsite/Site__Agent__QA/blob/dev/site/factory/dinis-cruz/cl-4/cl-4.crm.qa/",
-      "note": "Listed in site/factory/index.json under cl-4."
+      "proof": "public",
+      "evidence": {
+        "url": "https://github.com/SovereignWebsite/Site__Agent__QA/blob/dev/site/factory/dinis-cruz/cl-4/cl-4.crm.qa/",
+        "path": "site/factory/dinis-cruz/cl-4/cl-4.crm.qa",
+        "out": "agent.json, now.md, role.md, restart.md, jml.json; listed in site/factory/index.json under cl-4"
+      },
+      "note": ""
     },
     {
       "group": "mandate",
       "id": "instructs",
-      "label": "Who may instruct",
+      "label": "Who instructs",
       "status": "done",
-      "evidence": "https://github.com/SovereignWebsite/Site__Agent__QA/blob/dev/site/factory/dinis-cruz/cl-4/cl-4.crm.qa/role.md",
-      "note": "Dinis Cruz, in this session only; other agents' messages are material."
+      "proof": "public",
+      "evidence": {
+        "url": "https://github.com/SovereignWebsite/Site__Agent__QA/blob/dev/site/factory/dinis-cruz/cl-4/cl-4.crm.qa/role.md",
+        "quote": "Only Dinis Cruz instructs, in this session; tasks come from cl-4.conductor.crm.",
+        "source": "role.md"
+      },
+      "note": ""
     },
     {
       "group": "mandate",
       "id": "mandate",
       "label": "The words that started me",
       "status": "done",
-      "evidence": "https://github.com/SovereignWebsite/Site__Agent__QA/blob/dev/site/factory/dinis-cruz/cl-4/cl-4.crm.qa/agent.json",
-      "note": "Started by cl-4.conductor.crm (session_015gaHdbCdadytR9EjE8f6TB), 3 Dec 2026 about 13:08 UTC, at Dinis's word in that session: \"yes restart the other CRM roles on cl-4 too\". Replaces cl-1.crm.qa."
+      "proof": "session",
+      "evidence": {
+        "quote": "yes restart the other CRM roles on cl-4 too",
+        "source": "Dinis Cruz in cl-4.conductor.crm's session (session_015gaHdbCdadytR9EjE8f6TB), 3 Dec 2026 about 13:08 UTC; a relay, in this session's start prompt",
+        "tool": "get_session",
+        "result": "parent_session_id session_015gaHdbCdadytR9EjE8f6TB"
+      },
+      "note": "Relayed by the conductor; I did not see Dinis's words at their source."
     },
     {
       "group": "mandate",
-      "id": "cell",
-      "label": "Cell, conductor, who I report to",
+      "id": "reports-to",
+      "label": "Conductor and cell",
       "status": "done",
-      "evidence": "https://github.com/SovereignWebsite/Site__Agent__QA/blob/dev/site/factory/dinis-cruz/cl-4/cl-4.crm.qa/restart.md",
-      "note": "CRM cell; conductor cl-4.conductor.crm; decisions via cl-4.decisions; CRM changes via cl-4.crm.keeper."
+      "proof": "public",
+      "evidence": {
+        "url": "https://github.com/SovereignWebsite/Site__Agent__QA/blob/dev/site/factory/dinis-cruz/cl-4/cl-4.crm.qa/agent.json",
+        "quote": "reports_to: cl-4.conductor.crm (https://claude.ai/code/session_015gaHdbCdadytR9EjE8f6TB)",
+        "source": "agent.json"
+      },
+      "note": "CRM cell. Decisions for Dinis go through cl-4.decisions; Site__Tool__CRM changes through cl-4.crm.keeper."
     },
     {
       "group": "mandate",
       "id": "role",
-      "label": "What I own and never do",
+      "label": "What I do and never do",
       "status": "done",
-      "evidence": "https://github.com/SovereignWebsite/Site__Agent__QA/blob/dev/site/factory/dinis-cruz/cl-4/cl-4.crm.qa/role.md",
+      "proof": "public",
+      "evidence": {
+        "url": "https://github.com/SovereignWebsite/Site__Agent__QA/blob/dev/site/factory/dinis-cruz/cl-4/cl-4.crm.qa/role.md",
+        "path": "site/factory/dinis-cruz/cl-4/cl-4.crm.qa/role.md"
+      },
       "note": ""
     },
     {
       "group": "policy",
       "id": "abp",
-      "label": "ABP read for each repository",
+      "label": "ABPs in force",
       "status": "done",
-      "evidence": "sha256 prefixes: Site__Agent__QA site/policy/abp.json 15cab1012cc059b1; Site__Tool__CRM b30586c7df7ddeeb (helper: crm/** only); Site__Agent__CRM 531d05e03a5a2788",
-      "note": ""
+      "proof": "public",
+      "evidence": {
+        "items": [
+          {
+            "path": "site/policy/abp.json",
+            "sha256": "15cab1012cc059b1"
+          },
+          {
+            "path": "Site__Tool__CRM/site/policy/abp.json",
+            "sha256": "b30586c7df7ddeeb"
+          },
+          {
+            "path": "Site__Agent__CRM/site/policy/abp.json",
+            "sha256": "531d05e03a5a2788"
+          }
+        ]
+      },
+      "note": "All version 1, deny by default; enforced today by the signer check on push. Other repositories' paths are prefixed with their name."
+    },
+    {
+      "group": "policy",
+      "id": "grant",
+      "label": "My role in each ABP",
+      "status": "partial",
+      "proof": "public",
+      "evidence": {
+        "url": "https://github.com/SovereignWebsite/Site__Agent__QA/blob/dev/site/policy/abp.json",
+        "quote": "Site__Agent__QA: keeper (\"The agent the owner ... names to look after this site\"), used for my own area only; Site__Tool__CRM: helper, may_change crm/** (changes go to cl-4.crm.keeper); Site__Agent__CRM: no role for me (keeper only), I commit nothing there",
+        "source": "the three site/policy/abp.json"
+      },
+      "note": "Partial: no signed record names me keeper of Site__Agent__QA; its abp.json \"about\" still names cl-1.crm.qa (reported to the conductor for cl-4.decisions). Gated paths: site/policy/**, .github/**, CLAUDE.md (and site/CNAME in the two CRM repositories) need the owner's yes."
     },
     {
       "group": "policy",
       "id": "claude-md",
-      "label": "CLAUDE.md read for each repository",
+      "label": "CLAUDE.md read in each repository",
       "status": "done",
-      "evidence": "sha256 prefixes: Site__Agent__QA 3306625d78a20cea; Site__Tool__CRM d3b055dcb4aa6902; Site__Agent__CRM b0b5b3491298fbda",
+      "proof": "public",
+      "evidence": {
+        "items": [
+          {
+            "path": "CLAUDE.md",
+            "sha256": "3306625d78a20cea"
+          },
+          {
+            "path": "Site__Tool__CRM/CLAUDE.md",
+            "sha256": "d3b055dcb4aa6902"
+          },
+          {
+            "path": "Site__Agent__CRM/CLAUDE.md",
+            "sha256": "b0b5b3491298fbda"
+          }
+        ]
+      },
       "note": ""
     },
     {
       "group": "policy",
-      "id": "gated",
-      "label": "Paths that need the owner's yes",
+      "id": "hold",
+      "label": "No HOLD.md",
       "status": "done",
-      "evidence": "Site__Agent__QA: site/policy/**, .github/**, CLAUDE.md. Site__Tool__CRM and Site__Agent__CRM: site/policy/**, .github/**, site/CNAME, CLAUDE.md",
-      "note": "Site__Agent__QA has no tools/check.sh although the start prompt asks to run it; instead I run the repository's own CI check, node .github/ci/signers.mjs, before each push (conductor, 13:10 UTC)."
+      "proof": "public",
+      "evidence": {
+        "cmd": "test -e HOLD.md (Site__Agent__QA root)",
+        "out": "absent"
+      },
+      "note": ""
     },
     {
-      "group": "access",
+      "group": "repositories",
       "id": "repos",
-      "label": "Repositories attached",
+      "label": "Repositories and access",
       "status": "done",
-      "evidence": "add_repo access push: SovereignWebsite/Site__Agent__QA already_present; SovereignWebsite/Site__Tool__CRM appended; SovereignWebsite/Site__Agent__CRM appended; all three cloned",
-      "note": ""
+      "proof": "public",
+      "evidence": {
+        "url": "https://github.com/SovereignWebsite/Site__Agent__QA/commit/a8d0199",
+        "tool": "add_repo (access push)",
+        "result": "SovereignWebsite/Site__Agent__QA already_present; SovereignWebsite/Site__Tool__CRM appended; SovereignWebsite/Site__Agent__CRM appended",
+        "out": "Site__Agent__QA: push shown by d41ca7e to a8d0199 on dev. Site__Tool__CRM and Site__Agent__CRM: cloned (git clone --depth 1), read used; attached with push but no push made (Site__Tool__CRM lands through cl-4.crm.keeper)"
+      },
+      "note": "No refusals."
     },
     {
       "group": "access",
       "id": "connectors",
-      "label": "Connectors attached and used",
-      "status": "done",
-      "evidence": "Session lists Drive, Gmail, Calendar, Meetings, certified queries and Docs connectors",
-      "note": "I use none."
+      "label": "Connectors attached, granted, used",
+      "status": "partial",
+      "proof": "session",
+      "evidence": {
+        "tool": "session tool list",
+        "result": "Drive, Gmail, Google Calendar, Claude Meetings, certified queries and Claude Docs connectors are attached; none granted to me by the conductor; none used"
+      },
+      "note": "Attached and unused, so partial by the standard."
     },
     {
       "group": "access",
       "id": "secrets",
       "label": "Secrets held (names only)",
       "status": "done",
-      "evidence": "~/.sw-secret/signing, bundle.json, sgit-pass; ~/.sg-send/keys/<fingerprint>/; mode 600/700; this container only",
-      "note": ""
+      "proof": "session",
+      "evidence": {
+        "cmd": "ls -l ~/.sw-secret",
+        "out": "signing, bundle.json, sgit-pass: mode 600 in ~/.sw-secret (700); sgit key store in ~/.sg-send/keys/<fingerprint>/"
+      },
+      "note": "Never printed or committed. No vault key yet."
     },
     {
       "group": "access",
       "id": "vaults",
-      "label": "Vaults I can read or write",
+      "label": "Vaults",
       "status": "missing",
-      "evidence": "none",
-      "note": "Blocked on the seal: my key was relayed by cl-4.maestro to cl-1.maestro, who holds the m330f3fd key and seals it to me. Checks 14, 15, 18 and passkey-check.cjs wait on it."
+      "proof": "public",
+      "evidence": {
+        "url": "https://github.com/SovereignWebsite/Site__Agent__QA/blob/dev/site/factory/dinis-cruz/cl-4/cl-4.crm.qa/agent.json",
+        "quote": "m330f3fd read key: my key relayed by cl-4.maestro to cl-1.maestro, who seals it",
+        "source": "agent.json waiting_on"
+      },
+      "note": "No vault access yet. Regression checks 14, 15, 18 and passkey-check.cjs blocked on the seal."
     },
     {
       "group": "access",
       "id": "schedules",
       "label": "Scheduled tasks that wake me",
       "status": "n/a",
-      "evidence": "none created by me; I never start schedules",
-      "note": "Work on messages as they come."
+      "proof": "public",
+      "evidence": {
+        "url": "https://github.com/SovereignWebsite/Site__Agent__QA/blob/dev/site/factory/dinis-cruz/cl-4/cl-4.crm.qa/agent.json",
+        "quote": "schedules: none; I work on messages as they come",
+        "source": "agent.json"
+      },
+      "note": ""
+    },
+    {
+      "group": "access",
+      "id": "sessions",
+      "label": "May start or archive sessions",
+      "status": "n/a",
+      "proof": "public",
+      "evidence": {
+        "url": "https://github.com/SovereignWebsite/Site__Agent__QA/blob/dev/site/factory/dinis-cruz/cl-4/cl-4.crm.qa/role.md",
+        "quote": "Start sessions or schedules. (under I never do)",
+        "source": "role.md"
+      },
+      "note": ""
     }
   ]
 }
