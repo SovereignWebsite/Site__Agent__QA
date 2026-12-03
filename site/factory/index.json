@@ -14,6 +14,16 @@
               "agent_json": "dinis-cruz/cl-1/cl-1.crm.qa/agent.json"
             }
           ]
+        },
+        {
+          "account": "cl-4",
+          "agents": [
+            {
+              "name": "cl-4.crm.qa@dinis",
+              "role": "CRM QA and triage",
+              "agent_json": "dinis-cruz/cl-4/cl-4.crm.qa/agent.json"
+            }
+          ]
         }
       ]
     }

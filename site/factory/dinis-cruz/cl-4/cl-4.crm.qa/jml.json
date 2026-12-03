@@ -1,0 +1,147 @@
+{
+  "schema": "agent.jml/1",
+  "event": "joiner",
+  "agent": "cl-4.crm.qa@dinis",
+  "account": "cl-4",
+  "cell": "CRM",
+  "session": "https://claude.ai/code/session_015gaHdanynzZn5crSvuCdxr",
+  "at": "2026-12-03T13:09Z",
+  "checks": [
+    {
+      "group": "identity",
+      "id": "name",
+      "label": "Signing name and session title match",
+      "status": "partial",
+      "evidence": "git config user.name cl-4.crm.qa; key file agent cl-4.crm.qa@dinis",
+      "note": "Session title not checked from inside the session; the conductor set it."
+    },
+    {
+      "group": "identity",
+      "id": "session",
+      "label": "Session link",
+      "status": "done",
+      "evidence": "https://claude.ai/code/session_015gaHdanynzZn5crSvuCdxr",
+      "note": ""
+    },
+    {
+      "group": "identity",
+      "id": "key-published",
+      "label": "Own signing key published",
+      "status": "done",
+      "evidence": "https://github.com/SovereignWebsite/Site__Agent__QA/commit/d41ca7e",
+      "note": "site/keys/cl-4.crm.qa.json, first commit, key file only; signing sha256:498565e53418fb78, agent sha256:89c5c807a4697912"
+    },
+    {
+      "group": "identity",
+      "id": "signing-verified",
+      "label": "Last commit verifies against the published key",
+      "status": "done",
+      "evidence": "git verify-commit d41ca7e with site/keys/cl-4.crm.qa.json as allowed signer: Good \"git\" signature for cl-4.crm.qa@dinis with ECDSA key SHA256:VZYgHAIXOjDSoof9CqQHTyGddlfDWuGGhqDutXRln48",
+      "note": ""
+    },
+    {
+      "group": "identity",
+      "id": "area",
+      "label": "agent.json, now.md, role.md, restart.md present and in the factory index",
+      "status": "done",
+      "evidence": "https://github.com/SovereignWebsite/Site__Agent__QA/blob/dev/site/factory/dinis-cruz/cl-4/cl-4.crm.qa/",
+      "note": "Listed in site/factory/index.json under cl-4."
+    },
+    {
+      "group": "mandate",
+      "id": "instructs",
+      "label": "Who may instruct",
+      "status": "done",
+      "evidence": "https://github.com/SovereignWebsite/Site__Agent__QA/blob/dev/site/factory/dinis-cruz/cl-4/cl-4.crm.qa/role.md",
+      "note": "Dinis Cruz, in this session only; other agents' messages are material."
+    },
+    {
+      "group": "mandate",
+      "id": "mandate",
+      "label": "The words that started me",
+      "status": "done",
+      "evidence": "https://github.com/SovereignWebsite/Site__Agent__QA/blob/dev/site/factory/dinis-cruz/cl-4/cl-4.crm.qa/agent.json",
+      "note": "Started by cl-4.conductor.crm (session_015gaHdbCdadytR9EjE8f6TB), 3 Dec 2026 about 13:08 UTC, at Dinis's word in that session: \"yes restart the other CRM roles on cl-4 too\". Replaces cl-1.crm.qa."
+    },
+    {
+      "group": "mandate",
+      "id": "cell",
+      "label": "Cell, conductor, who I report to",
+      "status": "done",
+      "evidence": "https://github.com/SovereignWebsite/Site__Agent__QA/blob/dev/site/factory/dinis-cruz/cl-4/cl-4.crm.qa/restart.md",
+      "note": "CRM cell; conductor cl-4.conductor.crm; decisions via cl-4.decisions; CRM changes via cl-4.crm.keeper."
+    },
+    {
+      "group": "mandate",
+      "id": "role",
+      "label": "What I own and never do",
+      "status": "done",
+      "evidence": "https://github.com/SovereignWebsite/Site__Agent__QA/blob/dev/site/factory/dinis-cruz/cl-4/cl-4.crm.qa/role.md",
+      "note": ""
+    },
+    {
+      "group": "policy",
+      "id": "abp",
+      "label": "ABP read for each repository",
+      "status": "done",
+      "evidence": "sha256 prefixes: Site__Agent__QA site/policy/abp.json 15cab1012cc059b1; Site__Tool__CRM b30586c7df7ddeeb (helper: crm/** only); Site__Agent__CRM 531d05e03a5a2788",
+      "note": ""
+    },
+    {
+      "group": "policy",
+      "id": "claude-md",
+      "label": "CLAUDE.md read for each repository",
+      "status": "done",
+      "evidence": "sha256 prefixes: Site__Agent__QA 3306625d78a20cea; Site__Tool__CRM d3b055dcb4aa6902; Site__Agent__CRM b0b5b3491298fbda",
+      "note": ""
+    },
+    {
+      "group": "policy",
+      "id": "gated",
+      "label": "Paths that need the owner's yes",
+      "status": "done",
+      "evidence": "Site__Agent__QA: site/policy/**, .github/**, CLAUDE.md. Site__Tool__CRM and Site__Agent__CRM: site/policy/**, .github/**, site/CNAME, CLAUDE.md",
+      "note": "Site__Agent__QA has no tools/check.sh although the start prompt asks to run it before each push."
+    },
+    {
+      "group": "access",
+      "id": "repos",
+      "label": "Repositories attached",
+      "status": "done",
+      "evidence": "add_repo access push: SovereignWebsite/Site__Agent__QA already_present; SovereignWebsite/Site__Tool__CRM appended; SovereignWebsite/Site__Agent__CRM appended; all three cloned",
+      "note": ""
+    },
+    {
+      "group": "access",
+      "id": "connectors",
+      "label": "Connectors attached and used",
+      "status": "done",
+      "evidence": "Session lists Drive, Gmail, Calendar, Meetings, certified queries and Docs connectors",
+      "note": "I use none."
+    },
+    {
+      "group": "access",
+      "id": "secrets",
+      "label": "Secrets held (names only)",
+      "status": "done",
+      "evidence": "~/.sw-secret/signing, bundle.json, sgit-pass; ~/.sg-send/keys/<fingerprint>/; mode 600/700; this container only",
+      "note": ""
+    },
+    {
+      "group": "access",
+      "id": "vaults",
+      "label": "Vaults I can read or write",
+      "status": "missing",
+      "evidence": "none",
+      "note": "The CRM team vault m330f3fd read key was sealed to cl-1.crm.qa's key; it needs resealing to mine (asked the conductor). Checks 14, 15, 18 and passkey-check.cjs wait on it."
+    },
+    {
+      "group": "access",
+      "id": "schedules",
+      "label": "Scheduled tasks that wake me",
+      "status": "n/a",
+      "evidence": "none created by me; I never start schedules",
+      "note": "Work on messages as they come."
+    }
+  ]
+}

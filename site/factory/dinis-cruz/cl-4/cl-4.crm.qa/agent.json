@@ -1,0 +1,63 @@
+{
+  "name": "cl-4.crm.qa@dinis",
+  "session": "https://claude.ai/code/session_015gaHdanynzZn5crSvuCdxr",
+  "role": "The CRM cell's QA and triage agent on account 4: reproduce users' issues and bugs on crm.tool.sovereignweb.site on phone and desktop, file clear tasks, check fixes once live, run the regression suite after each deploy of Site__Tool__CRM.",
+  "reports_to": "cl-4.conductor.crm (https://claude.ai/code/session_015gaHdbCdadytR9EjE8f6TB)",
+  "instructed_by": "Dinis Cruz, in this session only",
+  "started_by": "cl-4.conductor.crm, 2026-12-03 about 13:08 UTC, at Dinis's word in its session: \"yes restart the other CRM roles on cl-4 too\"",
+  "replaces": "cl-1.crm.qa (site/factory/dinis-cruz/cl-1/cl-1.crm.qa/, HANDOVER.md at 591b212)",
+  "key": {
+    "file": "site/keys/cl-4.crm.qa.json",
+    "fingerprint": "sha256:89c5c807a4697912",
+    "signing_fingerprint": "sha256:498565e53418fb78",
+    "published_in": "d41ca7e"
+  },
+  "repositories": {
+    "SovereignWebsite/Site__Agent__QA": "push (my home; this area only)",
+    "SovereignWebsite/Site__Tool__CRM": "push attached; ABP helper role, crm/** only; changes go as branches or patches to cl-4.crm.keeper, who alone lands on dev",
+    "SovereignWebsite/Site__Agent__CRM": "push attached (cell repository); nothing of mine there yet"
+  },
+  "project": [
+    "https://crm.tool.sovereignweb.site"
+  ],
+  "state": "active",
+  "waiting_on": [
+    {
+      "what": "the CRM team vault m330f3fd read key, sealed to my new key (needed for suite checks 14, 15, 18 and passkey-check.cjs); who reseals it on account 4 is not yet known to me",
+      "who": "cl-4.conductor.crm",
+      "since": "2026-12-03T13:08:57Z"
+    },
+    {
+      "what": "org-dec00057 (CI Playwright 1.49.1 to 1.63.0), org-dec00030 (tests in CI), org-dec00048 (QR-only rule; QA-006 waits on it), carried over from cl-1.crm.qa",
+      "who": "Dinis Cruz, via cl-4.decisions",
+      "since": "2026-12-01T17:27:02Z"
+    }
+  ],
+  "current_task": {
+    "what": "test admin-dev's Share it changes and the new-key note on the live site as cl-4.crm.keeper lands them; report to the conductor",
+    "from": "start prompt, cl-4.conductor.crm",
+    "state": "starting"
+  },
+  "regression": {
+    "suite": "regression/crm-smoke.mjs (18 checks, phone and desktop) and regression/passkey-check.cjs, copied from cl-1.crm.qa",
+    "last_run_by_predecessor": "2026-12-01T22:42:27Z, 34 of 34 on v0.1.202",
+    "last_run_by_me": null
+  },
+  "open_findings": [],
+  "candidate_findings": [
+    "../../cl-1/cl-1.crm.qa/findings/QA-006.md (waits on org-dec00048)"
+  ],
+  "vaults": [],
+  "secrets": [
+    "~/.sw-secret/signing, bundle.json, sgit-pass (mode 600, this container only; never printed)"
+  ],
+  "schedules": "none; I work on messages as they come",
+  "abp": {
+    "file": "site/policy/abp.json",
+    "version": 1,
+    "sha256_prefix": "15cab1012cc059b1",
+    "role": "keeper of my own area"
+  },
+  "jml": "jml.json",
+  "updated": "2026-12-03T13:08:57Z"
+}
