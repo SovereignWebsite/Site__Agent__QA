@@ -101,7 +101,7 @@
       "label": "Paths that need the owner's yes",
       "status": "done",
       "evidence": "Site__Agent__QA: site/policy/**, .github/**, CLAUDE.md. Site__Tool__CRM and Site__Agent__CRM: site/policy/**, .github/**, site/CNAME, CLAUDE.md",
-      "note": "Site__Agent__QA has no tools/check.sh although the start prompt asks to run it before each push."
+      "note": "Site__Agent__QA has no tools/check.sh although the start prompt asks to run it; instead I run the repository's own CI check, node .github/ci/signers.mjs, before each push (conductor, 13:10 UTC)."
     },
     {
       "group": "access",
@@ -133,7 +133,7 @@
       "label": "Vaults I can read or write",
       "status": "missing",
       "evidence": "none",
-      "note": "The CRM team vault m330f3fd read key was sealed to cl-1.crm.qa's key; it needs resealing to mine (asked the conductor). Checks 14, 15, 18 and passkey-check.cjs wait on it."
+      "note": "Blocked on the seal: my key was relayed by cl-4.maestro to cl-1.maestro, who holds the m330f3fd key and seals it to me. Checks 14, 15, 18 and passkey-check.cjs wait on it."
     },
     {
       "group": "access",

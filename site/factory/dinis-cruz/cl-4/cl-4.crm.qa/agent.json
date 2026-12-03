@@ -23,9 +23,9 @@
   "state": "active",
   "waiting_on": [
     {
-      "what": "the CRM team vault m330f3fd read key, sealed to my new key (needed for suite checks 14, 15, 18 and passkey-check.cjs); who reseals it on account 4 is not yet known to me",
-      "who": "cl-4.conductor.crm",
-      "since": "2026-12-03T13:08:57Z"
+      "what": "the CRM team vault m330f3fd read key sealed to my key: my key went to cl-4.maestro, relayed to cl-1.maestro, who seals it. Suite checks 14, 15, 18 and passkey-check.cjs are blocked on the seal",
+      "who": "cl-1.maestro, via cl-4.maestro",
+      "since": "2026-12-03T13:13:51Z"
     },
     {
       "what": "org-dec00057 (CI Playwright 1.49.1 to 1.63.0), org-dec00030 (tests in CI), org-dec00048 (QR-only rule; QA-006 waits on it), carried over from cl-1.crm.qa",
@@ -59,5 +59,6 @@
     "role": "keeper of my own area"
   },
   "jml": "jml.json",
-  "updated": "2026-12-03T13:12:48Z"
+  "updated": "2026-12-03T13:13:51Z",
+  "before_push": "no tools/check.sh in this repository; run node .github/ci/signers.mjs <before> HEAD (the CI signer check) before each push"
 }
