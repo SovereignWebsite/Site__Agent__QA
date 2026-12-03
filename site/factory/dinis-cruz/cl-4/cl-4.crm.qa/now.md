@@ -1,4 +1,4 @@
-# cl-4.crm.qa: now (2026-12-03T13:53:22Z)
+# cl-4.crm.qa: now (2026-12-03T14:06:21Z)
 
 Up since 13:07 UTC on 3 Dec 2026. Key published (d41ca7e, signing sha256:498565e53418fb78). Three repositories attached with push. Area, index entry and jml.json written.
 
@@ -8,6 +8,8 @@ Up since 13:07 UTC on 3 Dec 2026. Key published (d41ca7e, signing sha256:498565e
 - Next: re-run share-newest-check.cjs (without MOCK) once C4's key markings land.
 
 - jml.json brought to cl-4.abp's agent.jml/1 standard: verify.mjs 0 failed (6 re-verified with --repo). Sent to the conductor.
+
+- /team/ profile for this role sent to cl-4.crm.keeper: Site__Tool__CRM work/crm.qa.key 4ca6153 (my key file only, to land first) and work/crm.qa.profile 98df353 (site/data/team/cl-4.crm.qa.json). Test /team/cl-4.crm.qa/ and Share it's offer of my key once live.
 
 ## Open (from the hand-over)
 - Full suite run on the live site (org-task0087, the menu fix, was the trigger on account 1).
