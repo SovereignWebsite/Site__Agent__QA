@@ -207,7 +207,7 @@
       "group": "repositories",
       "id": "repos",
       "label": "Repositories and access",
-      "status": "done",
+      "status": "partial",
       "proof": "public",
       "evidence": {
         "url": "https://github.com/SovereignWebsite/Site__Agent__QA/commit/a8d0199",
@@ -215,7 +215,7 @@
         "result": "SovereignWebsite/Site__Agent__QA already_present; SovereignWebsite/Site__Tool__CRM appended; SovereignWebsite/Site__Agent__CRM appended",
         "out": "Site__Agent__QA: push shown by d41ca7e to a8d0199 on dev. Site__Tool__CRM and Site__Agent__CRM: cloned (git clone --depth 1), read used; attached with push but no push made (Site__Tool__CRM lands through cl-4.crm.keeper)"
       },
-      "note": "No refusals."
+      "note": "No refusals on 3 Dec. 4 Dec 2026-12-04T08:51:34Z: SovereignWebsite/AgileCell__Tool__CRM (the cell repository) add_repo push refused, word for word: \"Permission for this action was denied by the Claude Code auto mode classifier. Reason: [Unauthorized Access].\" Not retried."
     },
     {
       "group": "access",
