@@ -19,3 +19,13 @@ Applied with git am from Site__Agent__LLM dev patches/ (site/factory/dinis-cruz/
 
 - Q8 (medium, llm-dev): patch S grows crm/model/crm.mjs by 62 lines (3,202 to 3,264), over the NFR baseline 3,227 (R14 ratchet; R26 is the same file). Ask: split priority and path out of crm.mjs, or the conductor raises the baseline as for R26.
 - Q9 (low, test harness, already on dev d6e0660): crm/tests/browser-outbox.cjs saves its screenshot to process.argv[2] + '/outbox.png'; run with no argument, as the usual set does, it writes ./undefined/outbox.png in the clone. Ask: skip the screenshot when no folder is given.
+
+## Then A to W (the conductor's change, 22:23 UTC): passes, Q8 gone
+
+Finished 2026-12-08T22:35:58Z. U (f923abc), V (ee431ec) and W (4c91bb9) from Site__Agent__LLM d9cefe6 applied cleanly on A to T over d6e0660 (8 files, +129 -68).
+
+- Build: both exit 0. Unit: **412 of 412**.
+- Browser, all pass: two-writers (390, 1440), share-e2e (390, and 1440 by local copy), browser-freshen-fails (mine, 3 of 3 runs; W's reason words still match "Not saved: the vault could not be checked for newer changes (...)"), decision-vault, invite, join, selfserve, decision, outbox, drafts, send, create, share-maker, share-receive, crud, notify, followup, routes.
+- NFR ratchet: **nothing worse**. Patch V moves the path into crm/model/path.mjs (86 lines): crm.mjs 3,210 lines, largest_js_lines 3,211 (baseline 3,227), so **Q8 is resolved by V**. innerHTML writes 16 (baseline 37).
+- Q9 stands (dev's outbox test, not this stack).
+- Not checked here: the cpSync rebase between outreach's and llm-dev's stacks in build-site.mjs (the conductor's landing note).

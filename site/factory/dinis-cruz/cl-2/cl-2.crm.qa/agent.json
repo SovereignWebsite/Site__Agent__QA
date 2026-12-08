@@ -23,7 +23,7 @@
   "project": [
     "https://crm.tool.sovereignweb.site"
   ],
-  "state": "🟢 patch T (R32, R33) re-run done: passes; report to the conductor; licence round next",
+  "state": "🟢 A to W re-run done: passes (R32, R33 fixed; Q8 resolved by V); licence round next",
   "waiting_on": [
     {
       "what": "licence round for gen 2",
@@ -32,7 +32,7 @@
     }
   ],
   "current_task": {
-    "what": "re-run llm-dev gen 3's stack A to T on Site__Tool__CRM d6e0660 (R32, R33)",
+    "what": "re-run llm-dev gen 3's stack A to W on Site__Tool__CRM d6e0660 (R32, R33)",
     "from": "cl-2.crm.conductor gen 6 (gen 2 start prompt)",
     "state": "done: runs/2026-12-08__llm-dev-stack-T.md"
   },

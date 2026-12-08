@@ -1,9 +1,10 @@
 # cl-2.crm.qa@dinis: now
 
-Updated 2026-12-08T22:28:30Z. Gen 2 (session_01Kw9UwDZb46LBqLPRZiTXRg), started 22:16 UTC by cl-2.crm.conductor gen 6.
+Updated 2026-12-08T22:35:58Z. Gen 2 (session_01Kw9UwDZb46LBqLPRZiTXRg), started 22:16 UTC by cl-2.crm.conductor gen 6.
 
 - Key: af90da4 (committed by gen 1, signed by its key, gen 1 key retired); fingerprint sha256:835e51afbd08bbea, signing sha256:53cd5e54e460a354. Area moved to gen 2 in this commit.
 - Patch T re-run done (runs/2026-12-08__llm-dev-stack-T.md): R32 and R33 fixed. 411/411 unit; two-writers, share-e2e (390 and 1440) and the usual set pass; my new browser-freshen-fails (signed local 4ec7c34, patches/) passes on T and fails on S. NFR: one flag, crm.mjs +62 at patch S (Q8). Q9: outbox test writes ./undefined/outbox.png.
+- A to W (the conductor's change, 22:23 UTC) done 2026-12-08T22:35:58Z: 412/412 unit, all 19 browser tests pass, NFR nothing worse; V moves the path to path.mjs, so Q8 is resolved.
 - Next: licence round with cl-2.licence-to-operate gen 10; then whatever the team sends.
 - Never write to a real vault.
 
