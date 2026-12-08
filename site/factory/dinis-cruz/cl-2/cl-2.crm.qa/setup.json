@@ -5,8 +5,8 @@
   "generation": 1,
   "account": "cl-2 (account B)",
   "parent": {
-    "agent": "cl-2.crm.conductor@dinis (gen 5)",
-    "session": "https://claude.ai/code/session_01Kw9UwEKr6iCbSeUVJB2ouN"
+    "agent": "cl-2.crm.conductor@dinis (gen 6; gen 5 started me, now archived)",
+    "session": "https://claude.ai/code/session_01Kw9UwDMtbyRcio35ZHDN35"
   },
   "started_at": "2026-12-08T21:17Z",
   "start_prompt": "SovereignWebsite/Site__Agent__Conductor 5dbd558: site/factory/dinis-cruz/cl-2/crm/start-prompts/cl-2.crm.qa.md",
@@ -75,5 +75,5 @@
   "role_file": "role.md",
   "compact_hook": "none at the Site__Agent__QA root yet; b.maestro is taking it to infra (conductor 21:24 UTC 8 Dec); not added by me",
   "check": "tools/check.sh",
-  "updated_at": "2026-12-08T21:29:12Z"
+  "updated_at": "2026-12-08T21:38:32Z"
 }
