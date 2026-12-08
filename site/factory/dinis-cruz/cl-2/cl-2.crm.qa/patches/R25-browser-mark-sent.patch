@@ -1,0 +1,154 @@
+From c3fa0f9dd1232480bb34ebb3ece1627ffe38b883 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 8 Dec 2026 21:41:01 +0000
+Subject: [PATCH] crm/tests: browser-mark-sent, Mark as sent and They replied
+ pressed on a made-up vault (R25)
+
+On the stand-in vault service, at 390 and 1440: an outbox draft signed off; Mark as sent with a
+send time 20 days back, ticked as yours, signed in the vault (via marked, marker key = sign-off
+key); the follow-up then due on Follow-ups; They replied logged as one email in at that company
+and person and cleared from Follow-ups; a sent record changed after signing shown not ticked.
+On outreach's stack as of ab74538 step 3 fails: followUps reads mail threads and logged actions
+only, not sent/ records, so a marked email never becomes due (cl-2.crm.qa Q5). Made-up data; nothing sent.
+
+Agent: cl-2.crm.qa@dinis
+Claude-Session: https://claude.ai/code/session_01Kw9UwEHetC5zMW286hVMUg
+---
+ crm/tests/BROWSER-TESTS.md      |   1 +
+ crm/tests/browser-mark-sent.cjs | 112 ++++++++++++++++++++++++++++++++
+ 2 files changed, 113 insertions(+)
+ create mode 100644 crm/tests/browser-mark-sent.cjs
+
+diff --git a/crm/tests/BROWSER-TESTS.md b/crm/tests/BROWSER-TESTS.md
+index 3e26c07..d7395cb 100644
+--- a/crm/tests/BROWSER-TESTS.md
++++ b/crm/tests/BROWSER-TESTS.md
+@@ -36,6 +36,7 @@ Each of these passed with only the built site, on 1 Dec 2026 (Site__Tool__CRM 99
+ | refs | `node crm/tests/browser-refs.cjs` (slice 3, signed record 2026-12-04__crm-feature-requests-final item 3: in a made-up vault on the stand-in vault service; a javascript: link refused and named; an https link with & in it shown first, written, then an escaped text link, its host first in bold, with rel="noopener noreferrer nofollow", no referrer and a line for agents, on the task, initiative and lead pages; IP, localhost and .local hosts refused in the unit tests; refs in the vault, history "links"; no request to the linked host; at 390 and 1440; added by cl-8.crm.vault-share) |
+ | crud | `node crm/tests/browser-crud.cjs` (slice 2, tasks and initiatives, signed record 2026-12-04__crm-feature-requests-final item 2: a made-up vault on the stand-in vault service; add a task to an initiative, edit it, delete it as a tombstone (off the lists, its page offers Restore, the file stays marked deleted), restore it, edit and delete the initiative (under Deleted on Initiatives); each write through Show what will be written; history in the vault names who and when; at 390 and 1440; added by cl-8.crm.vault-share) |
+ | decision-vault | `node crm/tests/browser-decision-vault.cjs` (a decision answered and written to a made-up vault on the stand-in vault service, read back after a reload; a write refused by the service (503) and with an unknown token (401) each say "Not written", leave the vault unchanged and show nothing as decided; at 390 and 1440; the base for R3 and R4's checks; added by cl-2.crm.qa) |
++| mark-sent | `node crm/tests/browser-mark-sent.cjs` (outreach A and B, R25: on a made-up vault on the stand-in vault service, an outbox draft signed off, Mark as sent with a time 20 days back, ticked as yours and signed in the vault; due on Follow-ups; They replied logged as one email in and cleared from Follow-ups; a sent record changed after signing not ticked; at 390 and 1440; added by cl-2.crm.qa. On the stack as of ab74538, step 3 fails: Q5, Follow-ups does not read sent/ records) |
+ | notify | `node crm/tests/browser-notify.cjs` (notifications slice 1, signed record 2026-12-04__crm-feature-requests-final: two browsers and the stand-in vault service; a made-up vault naming Sam in a comment, a task given, a blocker and a call request, shared to Sam; Today counts the new ones and links to For you; For you lists them with New marks, fixed labels, links and no record text; seen after a visit; no host but the site and the vault service; at 390 and 1440; added by cl-8.crm.vault-share) |
+ | share-e2e | `node crm/tests/browser-share-e2e.cjs` (the whole share flow with two browsers and a stand-in vault service, lib/fake-vault-service.cjs, in memory: a vault made on #/create, shared to a key added by picture, the share picture opened on You, read on Contacts; a member's write refused with no access token and written with their own, then read by the maker; at 390; added by cl-8.crm.vault-share) |
+ | share-receive | `node crm/tests/browser-share-receive.cjs` (org-task0088 (c): a vault shared browser to browser, opened on You: the question names the sender's key and asks to compare it, dismissed opens nothing, accepted adds it shared by the sender, again keeps your own; at 390 and 1440; added by cl-1.crm.admin-dev) |
+diff --git a/crm/tests/browser-mark-sent.cjs b/crm/tests/browser-mark-sent.cjs
+new file mode 100644
+index 0000000..38b7a7c
+--- /dev/null
++++ b/crm/tests/browser-mark-sent.cjs
+@@ -0,0 +1,112 @@
++// "Mark as sent" and "They replied" pressed on the page, in a made-up vault on the stand-in vault service
++// (lib/fake-vault-service.cjs): cl-2.crm.outreach's patches A (Mark as sent, with cl-2.crm.security's O1 to O4 and O2-b)
++// and B (They replied); request R25, from cl-2.crm.qa's run of that stack.
++// Pat makes a vault with one made-up company, person, basis for email and outbox draft, opens it, and on #/outbox:
++//   1. signs the draft off with this browser's key and writes it; "Mark as sent" appears beside the sign-off.
++//   2. presses Mark as sent, gives a send time 20 days back; the confirm says nothing is sent from here; Write it; the row
++//      is Sent with "Marked as sent by Pat Maker (you)" ticked; the vault holds sent/<draft>.json, via marked, signed,
++//      marked_by_key equal to the sign-off key, sent_at as given. Mark as sent is gone.
++//   3. the follow-up is due: Follow-ups lists the subject, with They replied.
++//   4. presses They replied on the Outbox row; Write it; the row says Replied; the vault holds one email action, direction
++//      in, at that company and person, "Replied to: <subject>"; Follow-ups no longer lists it.
++//   5. a sent record changed in the vault after it was signed (sent_at moved) is shown "Marked as sent, but ..." and not
++//      ticked.
++// All data is made up; nothing is sent; no network beyond the local site. At 390 and 1440.
++//   node crm/tests/browser-mark-sent.cjs   (built site at http://localhost:8765, or CRM_BASE)
++// By cl-2.crm.qa@dinis, 8 Dec 2026. Apache-2.0.
++const { chromium } = require('playwright');
++const { go, settle } = require('./lib/go.cjs');
++const { fakeVaultService } = require('./lib/fake-vault-service.cjs');
++const BASE = process.env.CRM_BASE || 'http://localhost:8765/';
++const errors = [];
++const check = (ok, what) => { if (!ok) errors.push(what); };
++const TOKEN = 'made-up-token-of-pat';
++const SUBJECT = 'The made-up workshop';
++function fakeWebAuthn() {
++  try { localStorage.setItem('crm.passkey', 'AAAA'); } catch {}
++  Object.defineProperty(navigator, 'credentials', { configurable: true, value: { get: async () => ({}), create: async () => ({ rawId: new Uint8Array([1]) }) } });
++}
++const text = async (p, sel) => ((await p.textContent(sel).catch(() => '')) || '').replace(/\s+/g, ' ').trim();
++const daysAgo = (n) => new Date(Date.now() - n * 86400000).toISOString().slice(0, 16);
++
++(async () => {
++  const b = await chromium.launch();
++  for (const width of [390, 1440]) {
++    const service = fakeVaultService({ tokens: [TOKEN] });
++    const ctx = await b.newContext({ viewport: { width, height: 900 } });
++    await ctx.addInitScript(fakeWebAuthn); await service.attach(ctx);
++    const P = await ctx.newPage(); P.setDefaultTimeout(20000);
++    P.on('pageerror', (e) => errors.push(`${width}: page error ${e.message}`));
++    const sentAt = daysAgo(20);
++    P.on('dialog', (d) => (d.type() === 'prompt' ? d.accept(sentAt) : d.accept()));
++    await P.goto(BASE + '#/me'); await P.waitForSelector('#li-name'); await P.fill('#li-name', 'Pat Maker'); await P.click('#login [type=submit]'); await P.waitForSelector('img.qr', { timeout: 30000 });
++    const { vid, did } = await P.evaluate(async ({ token, subject }) => {
++      const V = await import('./vault.js'), M = await import('./crm.mjs'), ME = await import('./me.js'), K = await import('./pki.js');
++      const fp = (await K.existingIdentity()).bundle.signing_fingerprint, at = new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 19) + 'Z';
++      const { key } = await V.createCrmVault(token, M.newVaultFiles({ owner: 'Pat Maker', at, name: 'Outreach test (made up)', owner_fp: fp, access: 'people' }), { name: 'Outreach test (made up)' });
++      await ME.addVault(key, 'Outreach test (made up)', 'crm', { created: true });
++      await K.keep(await K.existingIdentity(), 'token:sg-send', token);
++      const vault = await V.openVault(key); const files = await V.readAll(vault); let v = M.readVault(files); const out = [];
++      const put = (fs) => { for (const f of [].concat(fs)) files[f.path] = f.text; v = M.readVault(files); out.push(...[].concat(fs)); };
++      put(M.companyFiles(v, { id: 'o-madeup01', name: 'Made Up Events Ltd', owner: 'Pat Maker', at }));
++      put(M.personFile(v, { id: 'p-madeup01', name: 'Robin Madeup', email: 'robin@example.com', org: 'o-madeup01', by: 'Pat Maker', at }));
++      put(M.basisFile(v, { person: 'p-madeup01', text: 'Asked us to write (made up)', by: 'Pat Maker', at }));
++      const did = 'd-madeup01';
++      put(M.outboxDraftFile(v, { id: did, org: 'o-madeup01', person: 'p-madeup01', subject, text: 'Hi Robin,\n\nA short made-up note.\n', created_at: at, created_by: 'Pat Maker' }));
++      await V.writeFiles(vault, token, out.map(({ path, text }) => ({ path, text })));
++      return { vid: key.split(':').pop(), did };
++    }, { token: TOKEN, subject: SUBJECT });
++    await go(P, BASE + '#/me'); await settle(P, `[data-openv="${vid}"]`);
++    await P.click(`[data-openv="${vid}"]`); await P.locator('main h1', { hasText: 'Welcome' }).waitFor({ timeout: 30000 }); await settle(P, 'main h1');
++    const write = async () => { await P.locator('#pending #w-go').waitFor(); await P.click('#w-go'); await P.locator('#pending').waitFor({ state: 'detached', timeout: 30000 }); await settle(P, 'main h1'); };
++    const readFiles = () => P.evaluate(async ({ vid }) => { const V = await import('./vault.js'), ME = await import('./me.js'); return V.readAll(await V.openVault(await ME.vaultKey(vid))); }, { vid });
++
++    // 1. Sign it off; Mark as sent appears.
++    await go(P, BASE + '#/outbox'); await settle(P, `[data-approve="${did}"]`);
++    check(!(await P.$(`[data-marksent="${did}"]`)), `${width} 1. Mark as sent shown before sign-off`);
++    await P.click(`[data-approve="${did}"]`); await write();
++    await go(P, BASE + '#/outbox'); await settle(P, `[data-marksent="${did}"]`);
++
++    // 2. Mark as sent, 20 days back.
++    await P.click(`[data-marksent="${did}"]`); await P.locator('#pending #w-go').waitFor();
++    check(/Nothing is sent from here/.test(await text(P, '#pending')), `${width} 2. the confirm does not say nothing is sent: ${await text(P, '#pending')}`.slice(0, 300));
++    await write();
++    await go(P, BASE + '#/outbox'); await settle(P, `[data-sentcheck="${did}"]`);
++    await P.locator(`[data-sentcheck="${did}"]`, { hasText: /Marked as sent by|Marked as sent, but/ }).waitFor();
++    const tick = await text(P, `[data-sentcheck="${did}"]`);
++    check(/^Marked as sent by Pat Maker \(you\) ✓$/.test(tick) && (await P.getAttribute(`[data-sentcheck="${did}"]`, 'class')) === 'badge key-ok', `${width} 2. badge: "${tick}"`);
++    check(!(await P.$(`[data-marksent="${did}"]`)) && !(await P.$(`[data-approve="${did}"]`)), `${width} 2. Mark as sent or Sign off still offered on a sent row`);
++    let files = await readFiles(); const sent = files[`sent/${did}.json`] ? JSON.parse(files[`sent/${did}.json`]) : null;
++    check(sent?.via === 'marked' && sent.sent_from === 'gmail' && typeof sent.sig === 'string' && sent.sig && sent.marked_by === 'Pat Maker' && sent.marked_by_key === sent.approved_by_key && sent.sent_at === sentAt + ':00Z', `${width} 2. in the vault: ${JSON.stringify(sent)}`.slice(0, 400));
++
++    // 3. The follow-up is due.
++    await go(P, BASE + '#/follow-ups'); await settle(P, 'main h1');
++    check((await text(P, 'main table')).includes(SUBJECT) && !!(await P.$('main [data-replied-org="o-madeup01"]')), `${width} 3. Follow-ups: ${await text(P, 'main table')}`.slice(0, 300));
++
++    // 4. They replied, from the Outbox row.
++    await go(P, BASE + '#/outbox'); await settle(P, '[data-replied-org="o-madeup01"]');
++    await P.click('[data-replied-org="o-madeup01"]'); await write();
++    await go(P, BASE + '#/outbox'); await settle(P, `[data-replied-mark="${did}"]`);
++    check(/^Replied /.test(await text(P, `[data-replied-mark="${did}"]`)) && !(await P.$('[data-replied-org="o-madeup01"]')), `${width} 4. Outbox row: ${await text(P, 'main table')}`.slice(0, 300));
++    files = await readFiles();
++    const replies = Object.entries(files).filter(([k]) => /^crm\/actions\//.test(k)).map(([, t]) => JSON.parse(t)).filter((a) => a.direction === 'in');
++    check(replies.length === 1 && replies[0].kind === 'email' && replies[0].org === 'o-madeup01' && replies[0].person === 'p-madeup01' && replies[0].summary === `Replied to: ${SUBJECT}`, `${width} 4. in the vault: ${JSON.stringify(replies)}`.slice(0, 400));
++    await go(P, BASE + '#/follow-ups'); await settle(P, 'main h1');
++    check(!(await text(P, 'main')).includes(SUBJECT), `${width} 4. still on Follow-ups after the reply`);
++
++    // 5. A sent record changed after it was signed is not ticked.
++    await P.evaluate(async ({ vid, did, token }) => {
++      const V = await import('./vault.js'), ME = await import('./me.js'); const vault = await V.openVault(await ME.vaultKey(vid)); const f = await V.readAll(vault);
++      const r = JSON.parse(f[`sent/${did}.json`]); r.sent_at = '2026-01-01T00:00:00Z';
++      await V.writeFiles(vault, token, [{ path: `sent/${did}.json`, text: JSON.stringify(r, null, 2) + '\n' }]);
++    }, { vid, did, token: TOKEN });
++    await P.reload(); await settle(P, 'main h1'); await go(P, BASE + '#/outbox'); await settle(P, `[data-sentcheck="${did}"]`);
++    await P.locator(`[data-sentcheck="${did}"]`, { hasText: /Marked as sent by|Marked as sent, but/ }).waitFor();
++    const bad = await text(P, `[data-sentcheck="${did}"]`);
++    check(/^Marked as sent, but /.test(bad) && (await P.getAttribute(`[data-sentcheck="${did}"]`, 'class')) === 'badge key-bad', `${width} 5. a changed record: "${bad}"`);
++    await ctx.close();
++  }
++  await b.close();
++  if (errors.length) { console.log('FAIL\n' + errors.join('\n')); process.exit(1); }
++  console.log('PASS: browser-mark-sent (signed off, marked as sent with a time 20 days back and ticked as yours, signed in the vault; due on Follow-ups; They replied logged as one email in and cleared from Follow-ups; a record changed after signing not ticked; at 390 and 1440)');
++})().catch((e) => { console.error(e); process.exit(2); });
+-- 
+2.43.0
+
