@@ -1,0 +1,185 @@
+From 4a087613fe510119b1e28155080cbb8edfa7d074 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 8 Dec 2026 22:05:57 +0000
+Subject: [PATCH 1/2] crm/tests: browser-decision-vault takes patch B's
+ wording, "Not saved" as well as "Not written"
+
+Agent: cl-2.crm.qa@dinis
+Claude-Session: https://claude.ai/code/session_01Kw9UwEHetC5zMW286hVMUg
+---
+ crm/tests/browser-decision-vault.cjs | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/crm/tests/browser-decision-vault.cjs b/crm/tests/browser-decision-vault.cjs
+index 6c4afa5..f3abd30 100644
+--- a/crm/tests/browser-decision-vault.cjs
++++ b/crm/tests/browser-decision-vault.cjs
+@@ -78,9 +78,9 @@ const isWrite = (req) => req.method() === 'PUT' || req.method() === 'DELETE' ||
+     const down = (r) => (isWrite(r.request()) ? r.fulfill({ status: 503, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: '{"detail":"made-up outage"}' }) : r.fallback());
+     await ctx.route(/^https:\/\/dev\.send\.sgraph\.ai\//, down);
+     await answer('o-madeup02', 'no', 'made-up note: not this quarter');
+-    await P.click('#w-go'); await P.locator('#w-status', { hasText: /Not written/ }).waitFor({ timeout: 30000 });
++    await P.click('#w-go'); await P.locator('#w-status', { hasText: /Not (written|saved)/ }).waitFor({ timeout: 30000 });
+     const st2 = await text(P, '#w-status');
+-    check(/^Not written: \S/.test(st2) && (await P.getAttribute('#w-status', 'class')) === 'warn', `${width} 2. status: "${st2}"`);
++    check(/^Not (written|saved): \S/.test(st2) && (await P.getAttribute('#w-status', 'class')) === 'warn', `${width} 2. status: "${st2}"`);
+     check(!!(await P.$('#pending')) && !(await P.$eval('#w-go', (bt) => bt.disabled)), `${width} 2. the confirm closed, or Write it stays disabled`);
+     rec = await vaultRec('crm/decisions/o-madeup02.json');
+     check(rec && !rec.answer, `${width} 2. the vault holds an answer after a refused write: ${JSON.stringify(rec?.answer)}`);
+@@ -94,9 +94,9 @@ const isWrite = (req) => req.method() === 'PUT' || req.method() === 'DELETE' ||
+     await P.reload(); await settle(P, 'main h1');
+     const refusedBefore = service.log.filter((l) => !l.ok).length;
+     await answer('o-madeup02', 'no', 'made-up note: second try');
+-    await P.click('#w-go'); await P.locator('#w-status', { hasText: /Not written/ }).waitFor({ timeout: 30000 });
++    await P.click('#w-go'); await P.locator('#w-status', { hasText: /Not (written|saved)/ }).waitFor({ timeout: 30000 });
+     const st3 = await text(P, '#w-status');
+-    check(/^Not written/.test(st3) && (await P.getAttribute('#w-status', 'class')) === 'warn', `${width} 3. status: "${st3}"`);
++    check(/^Not (written|saved)/.test(st3) && (await P.getAttribute('#w-status', 'class')) === 'warn', `${width} 3. status: "${st3}"`);
+     check(service.log.filter((l) => !l.ok).length > refusedBefore, `${width} 3. the stand-in logged no refused write`);
+     rec = await vaultRec('crm/decisions/o-madeup02.json');
+     check(rec && !rec.answer, `${width} 3. the vault holds an answer after a refused write: ${JSON.stringify(rec?.answer)}`);
+-- 
+2.43.0
+
+
+From 066e9b5b1cd1ce687c2a725e63f8afaa8ce59d23 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 8 Dec 2026 22:05:57 +0000
+Subject: [PATCH 2/2] crm/tests: browser-two-writers, no silent overwrite with
+ a second writer (R17 S4, patch M)
+
+A second writer (its own handle on the same made-up vault on the stand-in vault service)
+changes the task the page has open; the page's write must stop with the stale note, keep the
+newer version and show it; made again it is written; a change to another file does not stop
+the write and is kept. At 390 and 1440. On llm-dev's stack as of 00c8dca step 1 fails
+(cl-2.crm.qa Q6): vault.js freshen's pull writes a ref with no access token (401), and app.js
+catches any freshen error as "nothing changed", so the write goes ahead over the newer version.
+
+Agent: cl-2.crm.qa@dinis
+Claude-Session: https://claude.ai/code/session_01Kw9UwEHetC5zMW286hVMUg
+---
+ crm/tests/BROWSER-TESTS.md        |  1 +
+ crm/tests/browser-two-writers.cjs | 99 +++++++++++++++++++++++++++++++
+ 2 files changed, 100 insertions(+)
+ create mode 100644 crm/tests/browser-two-writers.cjs
+
+diff --git a/crm/tests/BROWSER-TESTS.md b/crm/tests/BROWSER-TESTS.md
+index 3e26c07..fa45dae 100644
+--- a/crm/tests/BROWSER-TESTS.md
++++ b/crm/tests/BROWSER-TESTS.md
+@@ -36,6 +36,7 @@ Each of these passed with only the built site, on 1 Dec 2026 (Site__Tool__CRM 99
+ | refs | `node crm/tests/browser-refs.cjs` (slice 3, signed record 2026-12-04__crm-feature-requests-final item 3: in a made-up vault on the stand-in vault service; a javascript: link refused and named; an https link with & in it shown first, written, then an escaped text link, its host first in bold, with rel="noopener noreferrer nofollow", no referrer and a line for agents, on the task, initiative and lead pages; IP, localhost and .local hosts refused in the unit tests; refs in the vault, history "links"; no request to the linked host; at 390 and 1440; added by cl-8.crm.vault-share) |
+ | crud | `node crm/tests/browser-crud.cjs` (slice 2, tasks and initiatives, signed record 2026-12-04__crm-feature-requests-final item 2: a made-up vault on the stand-in vault service; add a task to an initiative, edit it, delete it as a tombstone (off the lists, its page offers Restore, the file stays marked deleted), restore it, edit and delete the initiative (under Deleted on Initiatives); each write through Show what will be written; history in the vault names who and when; at 390 and 1440; added by cl-8.crm.vault-share) |
+ | decision-vault | `node crm/tests/browser-decision-vault.cjs` (a decision answered and written to a made-up vault on the stand-in vault service, read back after a reload; a write refused by the service (503) and with an unknown token (401) each say "Not written", leave the vault unchanged and show nothing as decided; at 390 and 1440; the base for R3 and R4's checks; added by cl-2.crm.qa) |
++| two-writers | `node crm/tests/browser-two-writers.cjs` (R17 S4, llm-dev patch M: a second writer, a separate handle on the same made-up vault on the stand-in vault service, changes the task the page is editing: the write stops and says so once, nothing lost, the newer version shown; made again it is written; a change to another file does not stop the write and is kept; at 390 and 1440; added by cl-2.crm.qa. On M as of 00c8dca step 1 fails: Q6, freshen throws and the page writes over the newer version) |
+ | notify | `node crm/tests/browser-notify.cjs` (notifications slice 1, signed record 2026-12-04__crm-feature-requests-final: two browsers and the stand-in vault service; a made-up vault naming Sam in a comment, a task given, a blocker and a call request, shared to Sam; Today counts the new ones and links to For you; For you lists them with New marks, fixed labels, links and no record text; seen after a visit; no host but the site and the vault service; at 390 and 1440; added by cl-8.crm.vault-share) |
+ | share-e2e | `node crm/tests/browser-share-e2e.cjs` (the whole share flow with two browsers and a stand-in vault service, lib/fake-vault-service.cjs, in memory: a vault made on #/create, shared to a key added by picture, the share picture opened on You, read on Contacts; a member's write refused with no access token and written with their own, then read by the maker; at 390; added by cl-8.crm.vault-share) |
+ | share-receive | `node crm/tests/browser-share-receive.cjs` (org-task0088 (c): a vault shared browser to browser, opened on You: the question names the sender's key and asks to compare it, dismissed opens nothing, accepted adds it shared by the sender, again keeps your own; at 390 and 1440; added by cl-1.crm.admin-dev) |
+diff --git a/crm/tests/browser-two-writers.cjs b/crm/tests/browser-two-writers.cjs
+new file mode 100644
+index 0000000..883c443
+--- /dev/null
++++ b/crm/tests/browser-two-writers.cjs
+@@ -0,0 +1,99 @@
++// No silent overwrite with a second writer (R17 S4; cl-2.crm.llm-dev's patch M), in a made-up vault on the stand-in vault
++// service (lib/fake-vault-service.cjs). The page opens the vault; then a second writer (a separate handle on the same vault,
++// standing in for the note-taking agent) publishes a change, and the page writes:
++//   1. the second writer changed the SAME task the page is editing: the page's write stops with "Not saved: ... was
++//      changed by <who> ... Nothing of yours was written", shown once (role=alert); the vault keeps the second writer's
++//      version; the page now shows it; nothing of the page's change is in the vault.
++//   2. the page makes its change again: it is written, and the second writer's other fields stay.
++//   3. the second writer changed a DIFFERENT file: the page's write goes through, and the second writer's change is
++//      still in the vault (no silent loss either way).
++// All data is made up. At 390 and 1440. No network beyond the local site.
++//   node crm/tests/browser-two-writers.cjs   (built site at http://localhost:8765, or CRM_BASE)
++// By cl-2.crm.qa@dinis, 8 Dec 2026. Apache-2.0.
++const { chromium } = require('playwright');
++const { go, settle } = require('./lib/go.cjs');
++const { fakeVaultService } = require('./lib/fake-vault-service.cjs');
++const BASE = process.env.CRM_BASE || 'http://localhost:8765/';
++const errors = [];
++const check = (ok, what) => { if (!ok) errors.push(what); };
++const TOKEN = 'made-up-token-of-pat';
++function fakeWebAuthn() {
++  try { localStorage.setItem('crm.passkey', 'AAAA'); } catch {}
++  Object.defineProperty(navigator, 'credentials', { configurable: true, value: { get: async () => ({}), create: async () => ({ rawId: new Uint8Array([1]) }) } });
++}
++const text = async (p, sel) => ((await p.textContent(sel).catch(() => '')) || '').replace(/\s+/g, ' ').trim();
++
++(async () => {
++  const b = await chromium.launch();
++  for (const width of [390, 1440]) {
++    const service = fakeVaultService({ tokens: [TOKEN] });
++    const ctx = await b.newContext({ viewport: { width, height: 900 } });
++    await ctx.addInitScript(fakeWebAuthn); await service.attach(ctx);
++    const P = await ctx.newPage(); P.setDefaultTimeout(20000);
++    P.on('pageerror', (e) => errors.push(`${width}: page error ${e.message}`));
++    P.on('dialog', (d) => d.accept());
++    await P.goto(BASE + '#/me'); await P.waitForSelector('#li-name'); await P.fill('#li-name', 'Pat Maker'); await P.click('#login [type=submit]'); await P.waitForSelector('img.qr', { timeout: 30000 });
++    const vid = await P.evaluate(async ({ token }) => {
++      const V = await import('./vault.js'), M = await import('./crm.mjs'), ME = await import('./me.js'), K = await import('./pki.js');
++      const fp = (await K.existingIdentity()).bundle.signing_fingerprint, at = '2026-12-08T06:00:00Z';
++      const { key } = await V.createCrmVault(token, M.newVaultFiles({ owner: 'Pat Maker', at, name: 'Two writers (made up)', owner_fp: fp, access: 'people' }), { name: 'Two writers (made up)' });
++      await ME.addVault(key, 'Two writers (made up)', 'crm', { created: true });
++      await K.keep(await K.existingIdentity(), 'token:sg-send', token);
++      const vault = await V.openVault(key); const files = await V.readAll(vault); let v = M.readVault(files); const out = [];
++      const put = (fs) => { for (const f of [].concat(fs)) files[f.path] = f.text; v = M.readVault(files); out.push(...[].concat(fs)); };
++      put(M.companyFiles(v, { id: 'o-madeup01', name: 'Made Up Ltd', owner: 'Pat Maker', at }));
++      put(M.taskFile(v, { id: 'task0001', title: 'Call the made-up lead', owner: 'Pat Maker', at }));
++      await V.writeFiles(vault, token, out.map(({ path, text }) => ({ path, text })));
++      return key.split(':').pop();
++    }, { token: TOKEN });
++    await go(P, BASE + '#/me'); await settle(P, `[data-openv="${vid}"]`);
++    await P.click(`[data-openv="${vid}"]`); await P.locator('main h1', { hasText: 'Welcome' }).waitFor({ timeout: 30000 }); await settle(P, 'main h1');
++    const files = () => P.evaluate(async ({ vid }) => { const V = await import('./vault.js'), ME = await import('./me.js'); return V.readAll(await V.openVault(await ME.vaultKey(vid))); }, { vid });
++    // The second writer: its own handle on the vault, publishing as the note-taking agent would.
++    const agentWrites = (path, change) => P.evaluate(async ({ vid, token, path, change }) => {
++      const V = await import('./vault.js'), ME = await import('./me.js'); const vault = await V.openVault(await ME.vaultKey(vid)); const f = await V.readAll(vault);
++      const r = f[path] ? JSON.parse(f[path]) : {}; Object.assign(r, change);
++      await V.writeFiles(vault, token, [{ path, text: JSON.stringify(r, null, 2) + '\n' }]);
++    }, { vid, token: TOKEN, path, change });
++    const tpath = (await P.evaluate(async () => (await import('./crm.mjs')).taskPath({}, 'task0001')));
++    const editTitle = async (title) => {
++      await go(P, BASE + '#/task/task0001'); await settle(P, '#t-edit');
++      await P.$eval('#t-edit-box', (d) => { d.open = true; });
++      await P.fill('#te-title', title); await P.click('#t-edit [type=submit]'); await P.locator('#pending #w-go').waitFor();
++    };
++
++    // 1. Same file changed by the second writer while the page has it open.
++    await go(P, BASE + '#/task/task0001'); await settle(P, '#t-edit');
++    await agentWrites(tpath, { title: 'Call the made-up lead (agent note)', next_step: 'agent: they asked for Tuesday', updated_by: 'note-taker (made up)', updated_at: '2026-12-08T21:00:00Z' });
++    await P.$eval('#t-edit-box', (d) => { d.open = true; });
++    await P.fill('#te-title', 'Call the made-up lead, Pat'); await P.click('#t-edit [type=submit]'); await P.locator('#pending #w-go').waitFor();
++    await P.click('#w-go');
++    await P.locator('#stale-note').waitFor({ timeout: 30000 }).catch(() => {});
++    const note = await text(P, '#stale-note');
++    check(/^Not saved: .* was changed by .* since you opened the vault\. Nothing of yours was written/.test(note) && (await P.getAttribute('#stale-note', 'role')) === 'alert', `${width} 1. stale note: "${note}" status: "${await text(P, '#w-status')}"`.slice(0, 400));
++    let rec = JSON.parse((await files())[tpath] || 'null');
++    check(rec?.title === 'Call the made-up lead (agent note)' && rec.next_step === 'agent: they asked for Tuesday', `${width} 1. the vault lost the second writer's change: ${JSON.stringify(rec)}`.slice(0, 300));
++    check(!(JSON.stringify(rec) || '').includes('Call the made-up lead, Pat'), `${width} 1. the page's change was written over the newer version`);
++    await go(P, BASE + '#/task/task0001'); await settle(P, 'main h1');
++    check((await text(P, 'main h1')) === 'Call the made-up lead (agent note)', `${width} 1. the page does not show the newer version: ${await text(P, 'main h1')}`);
++
++    // 2. Made again, it is written; the second writer's next step stays.
++    await editTitle('Call the made-up lead, Pat'); await P.click('#w-go'); await P.locator('#pending').waitFor({ state: 'detached', timeout: 30000 }).catch(() => {});
++    rec = JSON.parse((await files())[tpath] || 'null');
++    check(rec?.title === 'Call the made-up lead, Pat' && rec.next_step === 'agent: they asked for Tuesday', `${width} 2. after making it again: ${JSON.stringify(rec)} status: "${await text(P, '#w-status')}"`.slice(0, 400));
++
++    // 3. A different file changed by the second writer: the page's write goes through, and both changes are kept.
++    await go(P, BASE + '#/task/task0001'); await settle(P, '#t-edit');
++    await agentWrites('crm/orgs/o-madeup01.json', { note_by_agent: 'met at the made-up stand' });
++    await P.$eval('#t-edit-box', (d) => { d.open = true; });
++    await P.fill('#te-title', 'Call the made-up lead, Pat, Monday'); await P.click('#t-edit [type=submit]'); await P.locator('#pending #w-go').waitFor();
++    await P.click('#w-go'); await P.locator('#pending').waitFor({ state: 'detached', timeout: 30000 }).catch(() => {});
++    const f3 = await files(); rec = JSON.parse(f3[tpath] || 'null'); const org = JSON.parse(f3['crm/orgs/o-madeup01.json'] || 'null');
++    check(rec?.title === 'Call the made-up lead, Pat, Monday' && !(await P.$('#stale-note')), `${width} 3. the page's write did not go through: ${JSON.stringify(rec)} status: "${await text(P, '#w-status')}"`.slice(0, 400));
++    check(org?.note_by_agent === 'met at the made-up stand', `${width} 3. the second writer's change to another file was lost: ${JSON.stringify(org)}`.slice(0, 300));
++    await ctx.close();
++  }
++  await b.close();
++  if (errors.length) { console.log('FAIL\n' + errors.join('\n')); process.exit(1); }
++  console.log('PASS: browser-two-writers (a second writer changed the same task: the write stops, says so once, nothing lost, the newer version shown; made again it is written; a change to another file does not stop the write and is kept; at 390 and 1440)');
++})().catch((e) => { console.error(e.message.split('\n')[0]); if (errors.length) console.log('FAIL before the error\n' + errors.join('\n')); process.exit(2); });
+-- 
+2.43.0
+
