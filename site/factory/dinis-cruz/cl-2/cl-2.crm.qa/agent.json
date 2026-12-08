@@ -23,7 +23,7 @@
   "project": [
     "https://crm.tool.sovereignweb.site"
   ],
-  "state": "active (🟢): set up; licence round open",
+  "state": "holding (🟢 ⏸️): hand-over in restart.md; Q6 (R32) re-run goes to gen 2, started by cl-2.crm.conductor gen 6",
   "waiting_on": [
     {
       "what": "licence: ABP R1 (Dinis's lane words in my own session) and the Site__Agent__QA root compact hook (b.maestro to infra)",
@@ -34,12 +34,12 @@
   "current_task": {
     "what": "G2 patch; run of outreach's stack",
     "from": "cl-2.crm.conductor gen 5",
-    "state": "G2 signed local commit 46aeaa2 (patches/); outreach stack run: unit 355/355, browser 15/15, NFR ratchet 1 worse (crm.mjs +46 lines)"
+    "state": "done for gen 1; outreach R27 fixed and re-run (169ce0e)"
   },
   "vaults": [],
   "secrets": [
     "my own session signing key, signing fingerprint sha256:6b1167c2d2c1b112 (outside the repository; never printed)"
   ],
   "schedules": "none",
-  "updated": "2026-12-08T21:38:32Z"
+  "updated": "2026-12-08T22:11:02Z"
 }
