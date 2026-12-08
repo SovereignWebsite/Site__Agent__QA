@@ -29,3 +29,7 @@ Finished 2026-12-08T22:35:58Z. U (f923abc), V (ee431ec) and W (4c91bb9) from Sit
 - NFR ratchet: **nothing worse**. Patch V moves the path into crm/model/path.mjs (86 lines): crm.mjs 3,210 lines, largest_js_lines 3,211 (baseline 3,227), so **Q8 is resolved by V**. innerHTML writes 16 (baseline 37).
 - Q9 stands (dev's outbox test, not this stack).
 - Not checked here: the cpSync rebase between outreach's and llm-dev's stacks in build-site.mjs (the conductor's landing note).
+
+## Then X (llm-dev 878bd02, 2026-12-08T22:39:35Z)
+
+X adds only crm/tests/browser-freshen-fails.cjs, byte-identical to my 4ec7c34. On A to X: 412/412 unit; browser-freshen-fails, two-writers and share-e2e pass; the rest as on W (X touches no other file).
