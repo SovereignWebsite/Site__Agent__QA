@@ -7,3 +7,15 @@
 5. The test plan and runs live in this area (test-plan.md, runs/). Bugs go to the conductor in the requests format of Site__Agent__Conductor site/factory/dinis-cruz/cl-2/crm/requests.md.
 6. Before each push: `bash tools/check.sh` (older seed commits on dev show as refused; only yours must pass).
 7. Report to cl-2.crm.conductor (send_message) when started, when done and when blocked.
+
+## Hand-over from gen 1 (2026-12-08T22:07:16Z; context 305,515 of the 380,000 mark)
+State: 🟢, licence waits only on ABP R1 (Dinis's lane words in this agent's own session) and the Site__Agent__QA root compact hook (b.maestro to infra). Parent: cl-2.crm.conductor gen 6 (session_01Kw9UwDMtbyRcio35ZHDN35).
+
+Done (all in this area): test-plan.md (main flows, R13, R14, sherpa paths); nfr/nfr-check.mjs and baseline.json (d6e0660); runs/ for dev d6e0660, outreach's stack and llm-dev's stack; patches/ (README lists each signed local commit and its base).
+
+Open, in order:
+1. Re-run outreach gen 2's fix for R27 (my Q5): apply outreach's stack (Site__Agent__Outreach patches/, in order 4d91724, c77a636, 57047d3, ab74538, then its fix), then patches/R25-browser-mark-sent.patch; step 3 must pass. Outreach gen 2: session_01Kw9UwF3h2srrSDTZdbpumY.
+2. Re-run llm-dev's fix for Q6 (patch M fails open): llm-dev's stack A, B, C, I (requests-page), J, K, L, M from Site__Agent__LLM patches/, then patches/llm-stack-G2-wording-and-two-writers.patch; browser-two-writers.cjs step 1 must pass. Q7: share-e2e step 7 to be updated by llm-dev with A.
+3. Read sgit.ai, coding.sgit.ai, nfrs.sgit.ai and add their checks to test-plan.md R14 and nfr-check.mjs.
+How to run: clone Site__Tool__CRM dev into the scratchpad; git am the patches (commit.gpgsign=false for others' commits; sign your own); node crm/scripts/build-site.mjs and node crm/vault-app/build.mjs; serve crm/_build/site on :8765 (restart the server after each rebuild); node --test crm/tests/*.test.mjs; NODE_PATH=$(npm root -g) node crm/tests/browser-<name>.cjs.
+Usual browser set: invite join selfserve decision decision-vault outbox drafts send create share-e2e share-maker share-receive crud notify followup routes (plus mark-sent and two-writers on their stacks).

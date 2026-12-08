@@ -1,6 +1,6 @@
 # cl-2.crm.qa@dinis: now
 
-Updated 2026-12-08T22:06:10Z.
+Updated 2026-12-08T22:07:16Z.
 
 - Set up: key d6e4974 (fingerprint sha256:7001814a2d1c3dd9, signing sha256:6b1167c2d2c1b112), area 50caf5a. Title 🟢 from 21:26.
 - First task done (ce5af64): test-plan.md and runs/2026-12-08__dev-d6e0660.md. No product bugs; Q1 and Q2 (test harness) sent to the conductor.
@@ -12,6 +12,6 @@ Updated 2026-12-08T22:06:10Z.
 - Licence round (36b9e00): Security, Accountant (6f40358) and ABP R14 (9f46a54) met; JML J1, J2 and G1 fixed in this commit. Open: ABP R1 (Dinis's lane words in my session) and the root compact hook (via infra).
 - Never write to a real vault.
 
-Cost line: get_session read 2026-12-08T21:38:32Z: cost_usd no figure yet; used_tokens 0 reported; paid tools none; pushes today 7; standing against the quote (5 to 20 USD per working session): no figure to compare.
+Cost line: get_session read 2026-12-08T22:07:16Z: cost_usd 7.23, used_tokens 305,515 (recycle mark 380k; hand-over written in restart.md); paid tools none; pushes today 13; standing against the quote (5 to 20 USD per working session): within it.
 
 Conductor is now gen 6 (session_01Kw9UwDMtbyRcio35ZHDN35); gen 5 archived at ~21:33.
