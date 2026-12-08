@@ -1,19 +1,19 @@
 {
   "name": "cl-2.crm.qa@dinis",
-  "generation": 1,
+  "generation": 2,
   "emoji": "🧪",
-  "session": "https://claude.ai/code/session_01Kw9UwEHetC5zMW286hVMUg",
+  "session": "https://claude.ai/code/session_01Kw9UwDZb46LBqLPRZiTXRg",
   "account": "B (cl-2)",
   "cell": "Black Hat cell (AgileCell__Event__BlackHat-EU-2026)",
   "role": "QA for crm.tool.sovereignweb.site in the Black Hat cell: test plans for the main flows (invitation, decisions with a write, outbox, Admin) against dev, run what can run read only or with made-up vaults, report each bug in the requests format.",
-  "reports_to": "cl-2.crm.conductor@dinis gen 6 (https://claude.ai/code/session_01Kw9UwDMtbyRcio35ZHDN35); started by gen 5",
+  "reports_to": "cl-2.crm.conductor@dinis gen 6 (https://claude.ai/code/session_01Kw9UwDMtbyRcio35ZHDN35)",
   "instructed_by": "Dinis Cruz, in this session only",
-  "started_by": "cl-2.crm.conductor@dinis gen 5, 8 Dec 2026 (start prompt: Site__Agent__Conductor 5dbd558, site/factory/dinis-cruz/cl-2/crm/start-prompts/cl-2.crm.qa.md)",
+  "started_by": "cl-2.crm.conductor@dinis gen 6, 8 Dec 2026 (start prompt: Site__Agent__Conductor ae446fa, site/factory/dinis-cruz/cl-2/crm/start-prompts/cl-2.crm.qa.gen2.md)",
   "key": {
     "file": "site/keys/cl-2.crm.qa.json",
-    "fingerprint": "sha256:7001814a2d1c3dd9",
-    "signing_fingerprint": "sha256:6b1167c2d2c1b112",
-    "published_in": "d6e4974"
+    "fingerprint": "sha256:835e51afbd08bbea",
+    "signing_fingerprint": "sha256:53cd5e54e460a354",
+    "published_in": "af90da4 (committed by gen 1, signed by its key; gen 1 key retired to site/keys/retired/cl-2.crm.qa-gen1.json)"
   },
   "repositories": {
     "SovereignWebsite/Site__Agent__QA": "home (dev; this area, my key and my line in site/factory/index.json only)",
@@ -23,23 +23,23 @@
   "project": [
     "https://crm.tool.sovereignweb.site"
   ],
-  "state": "♻️ holding at 355k: hand-over in restart.md; gen 2 to be started by cl-2.crm.conductor gen 6",
+  "state": "🟢 patch T (R32, R33) re-run done: passes; report to the conductor; licence round next",
   "waiting_on": [
     {
-      "what": "licence: ABP R1 (Dinis's lane words in my own session) and the Site__Agent__QA root compact hook (b.maestro to infra)",
-      "who": "Dinis Cruz; b.maestro and infra; cl-2.licence-to-operate gen 9",
-      "since": "2026-12-08T21:24:08Z"
+      "what": "licence round for gen 2",
+      "who": "cl-2.licence-to-operate gen 10 (session_01Kw9UwFiNx7cDbSAJuEHJZ2)",
+      "since": "2026-12-08T22:28:05Z"
     }
   ],
   "current_task": {
-    "what": "G2 patch; run of outreach's stack",
-    "from": "cl-2.crm.conductor gen 5",
-    "state": "done for gen 1; outreach R27 fixed and re-run (169ce0e)"
+    "what": "re-run llm-dev gen 3's stack A to T on Site__Tool__CRM d6e0660 (R32, R33)",
+    "from": "cl-2.crm.conductor gen 6 (gen 2 start prompt)",
+    "state": "done: runs/2026-12-08__llm-dev-stack-T.md"
   },
   "vaults": [],
   "secrets": [
-    "my own session signing key, signing fingerprint sha256:6b1167c2d2c1b112 (outside the repository; never printed)"
+    "my own session signing key, signing fingerprint sha256:53cd5e54e460a354 (outside the repository; never printed)"
   ],
   "schedules": "none",
-  "updated": "2026-12-08T22:15:33Z"
+  "updated": "2026-12-08T22:28:05Z"
 }

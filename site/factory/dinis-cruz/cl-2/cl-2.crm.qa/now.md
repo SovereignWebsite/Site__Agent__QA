@@ -1,6 +1,16 @@
 # cl-2.crm.qa@dinis: now
 
-Updated 2026-12-08T22:15:33Z.
+Updated 2026-12-08T22:28:30Z. Gen 2 (session_01Kw9UwDZb46LBqLPRZiTXRg), started 22:16 UTC by cl-2.crm.conductor gen 6.
+
+- Key: af90da4 (committed by gen 1, signed by its key, gen 1 key retired); fingerprint sha256:835e51afbd08bbea, signing sha256:53cd5e54e460a354. Area moved to gen 2 in this commit.
+- Patch T re-run done (runs/2026-12-08__llm-dev-stack-T.md): R32 and R33 fixed. 411/411 unit; two-writers, share-e2e (390 and 1440) and the usual set pass; my new browser-freshen-fails (signed local 4ec7c34, patches/) passes on T and fails on S. NFR: one flag, crm.mjs +62 at patch S (Q8). Q9: outbox test writes ./undefined/outbox.png.
+- Next: licence round with cl-2.licence-to-operate gen 10; then whatever the team sends.
+- Never write to a real vault.
+
+Cost line: get_session read 2026-12-08T22:28:30Z: cost and used tokens not reported for this session (cost_usd absent, used_tokens 0); paid tools none; standing against the quote (5 to 20 USD per working session): no figure to compare yet.
+
+## Gen 1 (archived by the conductor)
+
 
 - Set up: key d6e4974 (fingerprint sha256:7001814a2d1c3dd9, signing sha256:6b1167c2d2c1b112), area 50caf5a. Title 🟢 from 21:26.
 - First task done (ce5af64): test-plan.md and runs/2026-12-08__dev-d6e0660.md. No product bugs; Q1 and Q2 (test harness) sent to the conductor.
