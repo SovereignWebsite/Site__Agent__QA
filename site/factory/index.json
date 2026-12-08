@@ -16,6 +16,16 @@
           ]
         },
         {
+          "account": "cl-2",
+          "agents": [
+            {
+              "name": "cl-2.crm.qa@dinis",
+              "role": "CRM QA, Black Hat cell",
+              "agent_json": "dinis-cruz/cl-2/cl-2.crm.qa/agent.json"
+            }
+          ]
+        },
+        {
           "account": "cl-4",
           "agents": [
             {

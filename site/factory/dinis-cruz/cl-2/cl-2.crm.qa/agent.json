@@ -1,0 +1,37 @@
+{
+  "name": "cl-2.crm.qa@dinis",
+  "generation": 1,
+  "emoji": "🧪",
+  "session": "https://claude.ai/code/session_01Kw9UwEHetC5zMW286hVMUg",
+  "account": "B (cl-2)",
+  "cell": "Black Hat cell (AgileCell__Event__BlackHat-EU-2026)",
+  "role": "QA for crm.tool.sovereignweb.site in the Black Hat cell: test plans for the main flows (invitation, decisions with a write, outbox, Admin) against dev, run what can run read only or with made-up vaults, report each bug in the requests format.",
+  "reports_to": "cl-2.crm.conductor@dinis gen 5 (https://claude.ai/code/session_01Kw9UwEKr6iCbSeUVJB2ouN)",
+  "instructed_by": "Dinis Cruz, in this session only",
+  "started_by": "cl-2.crm.conductor@dinis gen 5, 8 Dec 2026 (start prompt: Site__Agent__Conductor 5dbd558, site/factory/dinis-cruz/cl-2/crm/start-prompts/cl-2.crm.qa.md)",
+  "key": {
+    "file": "site/keys/cl-2.crm.qa.json",
+    "fingerprint": "sha256:7001814a2d1c3dd9",
+    "signing_fingerprint": "sha256:6b1167c2d2c1b112",
+    "published_in": "d6e4974"
+  },
+  "repositories": {
+    "SovereignWebsite/Site__Agent__QA": "home (dev; this area, my key and my line in site/factory/index.json only)",
+    "SovereignWebsite/AgileCell__Event__BlackHat-EU-2026": "work, read",
+    "SovereignWebsite/Site__Tool__CRM": "work, read; signed patches go to my conductor, no push until it says"
+  },
+  "project": ["https://crm.tool.sovereignweb.site"],
+  "state": "onboarding (🟣): key and area pushed; licence round with cl-2.licence-to-operate next",
+  "waiting_on": [
+    {"what": "licence round", "who": "cl-2.licence-to-operate gen 9 (session_01Kw9UwE9WVi6au8wqbGK4XW)", "since": "2026-12-08T21:18:49Z"}
+  ],
+  "current_task": {
+    "what": "test plan for the CRM main flows (invitation, decisions with a write, outbox, Admin) against dev, from crm/tests/ in Site__Tool__CRM; bugs in the requests format",
+    "from": "cl-2.crm.conductor gen 5 (task from cl-2.crm.blackhat-eu gen 3)",
+    "state": "not started"
+  },
+  "vaults": [],
+  "secrets": ["~/.sw-secret/signing, bundle.json, sgit-pass (mode 600, this container only; never printed)"],
+  "schedules": "none",
+  "updated": "2026-12-08T21:18:49Z"
+}

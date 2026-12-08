@@ -1,0 +1,12 @@
+{
+  "agent": "cl-2.crm.qa@dinis",
+  "generation": 1,
+  "set_up": "2026-12-08T21:18:49Z",
+  "start_prompt": "SovereignWebsite/Site__Agent__Conductor@5dbd558: site/factory/dinis-cruz/cl-2/crm/start-prompts/cl-2.crm.qa.md",
+  "home": "SovereignWebsite/Site__Agent__QA (dev)",
+  "area": "site/factory/dinis-cruz/cl-2/cl-2.crm.qa/",
+  "key_commit": "d6e4974",
+  "work_repositories": ["SovereignWebsite/AgileCell__Event__BlackHat-EU-2026 (read)", "SovereignWebsite/Site__Tool__CRM (read)"],
+  "signing": "tools/setup-signing.sh, sgit-ai 0.27.0; private half in ~/.sw-secret (never printed or committed)",
+  "check": "tools/check.sh"
+}
