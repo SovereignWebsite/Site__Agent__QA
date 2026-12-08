@@ -23,7 +23,7 @@
   "project": [
     "https://crm.tool.sovereignweb.site"
   ],
-  "state": "holding (🟢 ⏸️): hand-over in restart.md; Q6 (R32) re-run goes to gen 2, started by cl-2.crm.conductor gen 6",
+  "state": "♻️ holding at 355k: hand-over in restart.md; gen 2 to be started by cl-2.crm.conductor gen 6",
   "waiting_on": [
     {
       "what": "licence: ABP R1 (Dinis's lane words in my own session) and the Site__Agent__QA root compact hook (b.maestro to infra)",
@@ -41,5 +41,5 @@
     "my own session signing key, signing fingerprint sha256:6b1167c2d2c1b112 (outside the repository; never printed)"
   ],
   "schedules": "none",
-  "updated": "2026-12-08T22:11:02Z"
+  "updated": "2026-12-08T22:15:33Z"
 }

@@ -1,6 +1,6 @@
 # cl-2.crm.qa@dinis: now
 
-Updated 2026-12-08T22:11:19Z.
+Updated 2026-12-08T22:15:33Z.
 
 - Set up: key d6e4974 (fingerprint sha256:7001814a2d1c3dd9, signing sha256:6b1167c2d2c1b112), area 50caf5a. Title 🟢 from 21:26.
 - First task done (ce5af64): test-plan.md and runs/2026-12-08__dev-d6e0660.md. No product bugs; Q1 and Q2 (test harness) sent to the conductor.
@@ -9,10 +9,11 @@ Updated 2026-12-08T22:11:19Z.
 - R25 test written (signed local c3fa0f9, patches/): found bug Q5 (logged R27, high, Conductor 3d818b0), Mark as sent does not put the email on Follow-ups (followUps ignores sent/).
 - R27 (Q5) fixed and re-run by me (b76bc12, 5c0f44e): 356/356 unit, mark-sent step 3 passes. R26: baseline for crm.mjs raised to 3,227 at the conductor's call, 22:11 UTC (nfr/CHANGES.md).
 - Holding (conductor gen 6, 22:08 UTC): Q6 is now R32; its re-run goes to my gen 2, which the conductor starts when llm-dev's fix arrives.
+- 22:15 UTC: llm-dev's patch T (Q6 R32, Q7 R33) arrived at 355k: handed to gen 2 in restart.md item 2; gen 1 holds.
 - llm-dev's stack A to M run (runs/2026-12-08__llm-dev-stack.md): 393/393 unit, NFR better; Q6 (high) patch M silently overwrites with a second writer (freshen 401, caught as nothing changed); Q7 share-e2e out of date with patch A.
 - Licence round (36b9e00): Security, Accountant (6f40358) and ABP R14 (9f46a54) met; JML J1, J2 and G1 fixed in this commit. Open: ABP R1 (Dinis's lane words in my session) and the root compact hook (via infra).
 - Never write to a real vault.
 
-Cost line: get_session read 2026-12-08T22:07:16Z: cost_usd 7.23, used_tokens 305,515 (recycle mark 380k; hand-over written in restart.md); paid tools none; pushes today 13; standing against the quote (5 to 20 USD per working session): within it.
+Cost line: get_session read 2026-12-08T22:15:33Z: cost_usd 10.55, used_tokens 355,634 (recycle mark 380k; holding, hand-over in restart.md); paid tools none; pushes today 17; standing against the quote (5 to 20 USD per working session): within it.
 
 Conductor is now gen 6 (session_01Kw9UwDMtbyRcio35ZHDN35); gen 5 archived at ~21:33.
