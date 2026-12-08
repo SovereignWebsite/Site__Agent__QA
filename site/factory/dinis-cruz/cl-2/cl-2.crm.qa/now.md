@@ -1,12 +1,13 @@
 # cl-2.crm.qa@dinis: now
 
-Updated 2026-12-08T21:41:14Z.
+Updated 2026-12-08T21:43:12Z.
 
 - Set up: key d6e4974 (fingerprint sha256:7001814a2d1c3dd9, signing sha256:6b1167c2d2c1b112), area 50caf5a. Title 🟢 from 21:26.
 - First task done (ce5af64): test-plan.md and runs/2026-12-08__dev-d6e0660.md. No product bugs; Q1 and Q2 (test harness) sent to the conductor.
 - test-plan.md extended (R13, R14 with nfr/nfr-check.mjs and its baseline, sherpa walk 01). Next: read sgit.ai, coding.sgit.ai, nfrs.sgit.ai and add their checks; G2 patch if the conductor says yes.
 - G2 done: signed local commit 46aeaa2 on Site__Tool__CRM d6e0660 (patches/), passes 3 of 3 runs. Outreach's stack run (runs/2026-12-08__outreach-stack.md): 355/355 unit, 15/15 browser, NFR ratchet flags crm.mjs +46 lines.
-- R25 test written (signed local c3fa0f9, patches/): found bug Q5, Mark as sent does not put the email on Follow-ups (followUps ignores sent/).
+- R25 test written (signed local c3fa0f9, patches/): found bug Q5 (logged R27, high, Conductor 3d818b0), Mark as sent does not put the email on Follow-ups (followUps ignores sent/).
+- Waiting: outreach gen 2 (session_01Kw9UwF3h2srrSDTZdbpumY) fixes R27 on the stack; I re-run browser-mark-sent.cjs and the usual set when it sends the commit.
 - Licence round (36b9e00): Security, Accountant (6f40358) and ABP R14 (9f46a54) met; JML J1, J2 and G1 fixed in this commit. Open: ABP R1 (Dinis's lane words in my session) and the root compact hook (via infra).
 - Never write to a real vault.
 
