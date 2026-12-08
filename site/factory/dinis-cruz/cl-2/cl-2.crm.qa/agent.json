@@ -23,12 +23,12 @@
   "project": [
     "https://crm.tool.sovereignweb.site"
   ],
-  "state": "onboarding (🟣): key and area pushed; licence round with cl-2.licence-to-operate next",
+  "state": "active (🟢): set up; licence round open",
   "waiting_on": [
     {
-      "what": "licence round",
-      "who": "cl-2.licence-to-operate gen 9 (session_01Kw9UwE9WVi6au8wqbGK4XW)",
-      "since": "2026-12-08T21:18:49Z"
+      "what": "licence: ABP R1 (Dinis's lane words in my own session) and the Site__Agent__QA root compact hook (b.maestro to infra)",
+      "who": "Dinis Cruz; b.maestro and infra; cl-2.licence-to-operate gen 9",
+      "since": "2026-12-08T21:24:08Z"
     }
   ],
   "current_task": {
@@ -41,5 +41,5 @@
     "~/.sw-secret/signing, bundle.json, sgit-pass (mode 600, this container only; never printed)"
   ],
   "schedules": "none",
-  "updated": "2026-12-08T21:24:46Z"
+  "updated": "2026-12-08T21:26:05Z"
 }

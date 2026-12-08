@@ -6,7 +6,35 @@
   "home": "SovereignWebsite/Site__Agent__QA (dev)",
   "area": "site/factory/dinis-cruz/cl-2/cl-2.crm.qa/",
   "key_commit": "d6e4974",
-  "work_repositories": ["SovereignWebsite/AgileCell__Event__BlackHat-EU-2026 (read)", "SovereignWebsite/Site__Tool__CRM (read)"],
+  "work_repositories": [
+    "SovereignWebsite/AgileCell__Event__BlackHat-EU-2026 (read)",
+    "SovereignWebsite/Site__Tool__CRM (read)"
+  ],
   "signing": "tools/setup-signing.sh, sgit-ai 0.27.0; private half in ~/.sw-secret (never printed or committed)",
-  "check": "tools/check.sh"
+  "check": "tools/check.sh",
+  "session": "https://claude.ai/code/session_01Kw9UwEHetC5zMW286hVMUg",
+  "started_at": "2026-12-08T21:17:05Z",
+  "parent": {
+    "agent": "cl-2.crm.conductor@dinis gen 5",
+    "session": "https://claude.ai/code/session_01Kw9UwEKr6iCbSeUVJB2ouN"
+  },
+  "credentials_used": [
+    "~/.sw-secret/signing, bundle.json, sgit-pass (my own session key; mode 600, this container only; never printed)"
+  ],
+  "budget": {
+    "owner": "Dinis Cruz",
+    "model": "read from get_session, not named here",
+    "wake": "on demand (messages); no schedules",
+    "paid_tools": "none",
+    "quote": "cl-2.crm.conductor's 5 to 20 USD per working session",
+    "quote_rule": "quote before any paid run or new session (what, how much, who pays); Dinis's yes first",
+    "cost_line": "now.md"
+  },
+  "recycle": {
+    "at_tokens": 380000,
+    "hand_over": "restart.md",
+    "successor_by": "cl-2.crm.conductor",
+    "not_while": "Dinis is actively working with me: then compaction and reload from this area"
+  },
+  "updated": "2026-12-08T21:25:56Z"
 }
