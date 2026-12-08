@@ -6,7 +6,7 @@
   "account": "B (cl-2)",
   "cell": "Black Hat cell (AgileCell__Event__BlackHat-EU-2026)",
   "role": "QA for crm.tool.sovereignweb.site in the Black Hat cell: test plans for the main flows (invitation, decisions with a write, outbox, Admin) against dev, run what can run read only or with made-up vaults, report each bug in the requests format.",
-  "reports_to": "cl-2.crm.conductor@dinis gen 6 (https://claude.ai/code/session_01Kw9UwDMtbyRcio35ZHDN35)",
+  "reports_to": "cl-2.crm.conductor@dinis gen 7 (https://claude.ai/code/session_01Kw9UwFYzeLGiifmbmoK7kV); gen 6 started me, now archived",
   "instructed_by": "Dinis Cruz, in this session only",
   "started_by": "cl-2.crm.conductor@dinis gen 6, 8 Dec 2026 (start prompt: Site__Agent__Conductor ae446fa, site/factory/dinis-cruz/cl-2/crm/start-prompts/cl-2.crm.qa.gen2.md)",
   "key": {
@@ -23,7 +23,7 @@
   "project": [
     "https://crm.tool.sovereignweb.site"
   ],
-  "state": "🟢 A to W re-run done: passes (R32, R33 fixed; Q8 resolved by V); licence round next",
+  "state": "🟡 🙋 runs done (A to X, designer P0b/P0c); licence waits on Dinis (ABP R1) and the root compact hook",
   "waiting_on": [
     {
       "what": "licence round for gen 2",
@@ -32,14 +32,14 @@
     }
   ],
   "current_task": {
-    "what": "re-run llm-dev gen 3's stack A to W on Site__Tool__CRM d6e0660 (R32, R33)",
-    "from": "cl-2.crm.conductor gen 6 (gen 2 start prompt)",
-    "state": "done: runs/2026-12-08__llm-dev-stack-T.md"
+    "what": "walk designer gen 2's bdc695b and 82126aa at 390 and 1440",
+    "from": "cl-2.crm.conductor gen 7",
+    "state": "done: runs/2026-12-08__designer-P0b-P0c.md, both pass"
   },
   "vaults": [],
   "secrets": [
     "my own session signing key, signing fingerprint sha256:53cd5e54e460a354 (outside the repository; never printed)"
   ],
   "schedules": "none",
-  "updated": "2026-12-08T22:28:05Z"
+  "updated": "2026-12-08T22:52:00Z"
 }
