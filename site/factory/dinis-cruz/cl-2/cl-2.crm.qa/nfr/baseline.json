@@ -1,0 +1,13 @@
+{
+  "innerHTML_writes": 37,
+  "largest_js_lines": 3203,
+  "js_files_over_1000_lines": 2,
+  "html_with_inline_script": 0,
+  "html_with_inline_style": 0,
+  "html_without_csp": 0,
+  "csp_unsafe": 0,
+  "schema_files_without_version": 0,
+  "web_components": 0,
+  "schema_files": 34,
+  "versioned_site_folders": 0
+}

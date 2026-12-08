@@ -32,14 +32,14 @@
     }
   ],
   "current_task": {
-    "what": "test plan for the CRM main flows (invitation, decisions with a write, outbox, Admin) against dev, from crm/tests/ in Site__Tool__CRM; bugs in the requests format",
-    "from": "cl-2.crm.conductor gen 5 (task from cl-2.crm.blackhat-eu gen 3)",
-    "state": "test plan written (test-plan.md); first run 2026-12-08 (runs/2026-12-08__dev-d6e0660.md): no product bugs, 2 test-harness findings, 6 coverage gaps"
+    "what": "test plan for the CRM main flows, plus R13 (experiments), R14 (code quality as NFR tests), sherpa walk 01 paths",
+    "from": "cl-2.crm.conductor gen 5",
+    "state": "plan extended; nfr/nfr-check.mjs baseline at dev d6e0660 (nothing worse)"
   },
   "vaults": [],
   "secrets": [
     "~/.sw-secret/signing, bundle.json, sgit-pass (mode 600, this container only; never printed)"
   ],
   "schedules": "none",
-  "updated": "2026-12-08T21:26:05Z"
+  "updated": "2026-12-08T21:27:46Z"
 }
