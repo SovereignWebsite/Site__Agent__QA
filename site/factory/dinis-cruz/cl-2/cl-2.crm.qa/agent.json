@@ -20,18 +20,26 @@
     "SovereignWebsite/AgileCell__Event__BlackHat-EU-2026": "work, read",
     "SovereignWebsite/Site__Tool__CRM": "work, read; signed patches go to my conductor, no push until it says"
   },
-  "project": ["https://crm.tool.sovereignweb.site"],
+  "project": [
+    "https://crm.tool.sovereignweb.site"
+  ],
   "state": "onboarding (🟣): key and area pushed; licence round with cl-2.licence-to-operate next",
   "waiting_on": [
-    {"what": "licence round", "who": "cl-2.licence-to-operate gen 9 (session_01Kw9UwE9WVi6au8wqbGK4XW)", "since": "2026-12-08T21:18:49Z"}
+    {
+      "what": "licence round",
+      "who": "cl-2.licence-to-operate gen 9 (session_01Kw9UwE9WVi6au8wqbGK4XW)",
+      "since": "2026-12-08T21:18:49Z"
+    }
   ],
   "current_task": {
     "what": "test plan for the CRM main flows (invitation, decisions with a write, outbox, Admin) against dev, from crm/tests/ in Site__Tool__CRM; bugs in the requests format",
     "from": "cl-2.crm.conductor gen 5 (task from cl-2.crm.blackhat-eu gen 3)",
-    "state": "not started"
+    "state": "test plan written (test-plan.md); first run 2026-12-08 (runs/2026-12-08__dev-d6e0660.md): no product bugs, 2 test-harness findings, 6 coverage gaps"
   },
   "vaults": [],
-  "secrets": ["~/.sw-secret/signing, bundle.json, sgit-pass (mode 600, this container only; never printed)"],
+  "secrets": [
+    "~/.sw-secret/signing, bundle.json, sgit-pass (mode 600, this container only; never printed)"
+  ],
   "schedules": "none",
-  "updated": "2026-12-08T21:18:49Z"
+  "updated": "2026-12-08T21:24:46Z"
 }
