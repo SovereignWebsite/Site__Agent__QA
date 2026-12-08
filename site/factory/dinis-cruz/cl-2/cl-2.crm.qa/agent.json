@@ -38,8 +38,8 @@
   },
   "vaults": [],
   "secrets": [
-    "~/.sw-secret/signing, bundle.json, sgit-pass (mode 600, this container only; never printed)"
+    "my own session signing key, signing fingerprint sha256:6b1167c2d2c1b112 (outside the repository; never printed)"
   ],
   "schedules": "none",
-  "updated": "2026-12-08T21:27:46Z"
+  "updated": "2026-12-08T21:29:12Z"
 }
