@@ -1,0 +1,150 @@
+From 46aeaa2328d577dc425cefc40f00d55ef1d59871 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 8 Dec 2026 21:33:38 +0000
+Subject: [PATCH] crm/tests: browser-decision-vault, a decision written to a
+ made-up vault and read back; refused writes said plainly
+
+A decision answered on the company page and written through the stand-in vault service
+(lib/fake-vault-service.cjs), read back from the vault and after a reload; a write refused
+by the service (503) and with an unknown token (401) each show "Not written", keep the
+confirm open, leave the vault unchanged and show nothing as decided. At 390 and 1440.
+Made-up data only; no network beyond the local site. cl-2.crm.qa test plan G2; the base
+for R3 (whether a write went through) and R4 (Other answer).
+
+Agent: cl-2.crm.qa@dinis
+Claude-Session: https://claude.ai/code/session_01Kw9UwEHetC5zMW286hVMUg
+---
+ crm/tests/BROWSER-TESTS.md           |   1 +
+ crm/tests/browser-decision-vault.cjs | 108 +++++++++++++++++++++++++++
+ 2 files changed, 109 insertions(+)
+ create mode 100644 crm/tests/browser-decision-vault.cjs
+
+diff --git a/crm/tests/BROWSER-TESTS.md b/crm/tests/BROWSER-TESTS.md
+index 33227f1..3e26c07 100644
+--- a/crm/tests/BROWSER-TESTS.md
++++ b/crm/tests/BROWSER-TESTS.md
+@@ -35,6 +35,7 @@ Each of these passed with only the built site, on 1 Dec 2026 (Site__Tool__CRM 99
+ | crud-comments | `node crm/tests/browser-crud-comments.cjs` (slice 2b, signed record 2026-12-04__crm-feature-requests-final item 2: on an initiative page in a made-up vault on the stand-in vault service; Edit and Delete only on the reader's own comments; a blocker edited and tagged, a call request's time moved, the blocker deleted as a tombstone (no longer open, under Deleted comments with Restore) and restored; history in the vault; an old comment with the same name but no person id read-only with a line saying why, until the vault's owner says whose it is (follow-up for cl-8.security); at 390 and 1440; added by cl-8.crm.vault-share) |
+ | refs | `node crm/tests/browser-refs.cjs` (slice 3, signed record 2026-12-04__crm-feature-requests-final item 3: in a made-up vault on the stand-in vault service; a javascript: link refused and named; an https link with & in it shown first, written, then an escaped text link, its host first in bold, with rel="noopener noreferrer nofollow", no referrer and a line for agents, on the task, initiative and lead pages; IP, localhost and .local hosts refused in the unit tests; refs in the vault, history "links"; no request to the linked host; at 390 and 1440; added by cl-8.crm.vault-share) |
+ | crud | `node crm/tests/browser-crud.cjs` (slice 2, tasks and initiatives, signed record 2026-12-04__crm-feature-requests-final item 2: a made-up vault on the stand-in vault service; add a task to an initiative, edit it, delete it as a tombstone (off the lists, its page offers Restore, the file stays marked deleted), restore it, edit and delete the initiative (under Deleted on Initiatives); each write through Show what will be written; history in the vault names who and when; at 390 and 1440; added by cl-8.crm.vault-share) |
++| decision-vault | `node crm/tests/browser-decision-vault.cjs` (a decision answered and written to a made-up vault on the stand-in vault service, read back after a reload; a write refused by the service (503) and with an unknown token (401) each say "Not written", leave the vault unchanged and show nothing as decided; at 390 and 1440; the base for R3 and R4's checks; added by cl-2.crm.qa) |
+ | notify | `node crm/tests/browser-notify.cjs` (notifications slice 1, signed record 2026-12-04__crm-feature-requests-final: two browsers and the stand-in vault service; a made-up vault naming Sam in a comment, a task given, a blocker and a call request, shared to Sam; Today counts the new ones and links to For you; For you lists them with New marks, fixed labels, links and no record text; seen after a visit; no host but the site and the vault service; at 390 and 1440; added by cl-8.crm.vault-share) |
+ | share-e2e | `node crm/tests/browser-share-e2e.cjs` (the whole share flow with two browsers and a stand-in vault service, lib/fake-vault-service.cjs, in memory: a vault made on #/create, shared to a key added by picture, the share picture opened on You, read on Contacts; a member's write refused with no access token and written with their own, then read by the maker; at 390; added by cl-8.crm.vault-share) |
+ | share-receive | `node crm/tests/browser-share-receive.cjs` (org-task0088 (c): a vault shared browser to browser, opened on You: the question names the sender's key and asks to compare it, dismissed opens nothing, accepted adds it shared by the sender, again keeps your own; at 390 and 1440; added by cl-1.crm.admin-dev) |
+diff --git a/crm/tests/browser-decision-vault.cjs b/crm/tests/browser-decision-vault.cjs
+new file mode 100644
+index 0000000..6c4afa5
+--- /dev/null
++++ b/crm/tests/browser-decision-vault.cjs
+@@ -0,0 +1,108 @@
++// A decision answered and written to a real vault on the stand-in vault service (lib/fake-vault-service.cjs), then read
++// back; and a write that does not go through says so plainly and leaves the vault as it was (cl-2.crm.qa test plan G2;
++// the check R3, "show clearly whether a write went through", and R4, an "Other" answer, will build on).
++// Pat makes a made-up vault with two companies, each with a lead and a decision, opens it, and:
++//   1. answers the first decision with a note; the confirm names the answer; Write it; the page shows Decided (the
++//      options stay, so the answer can be changed, with the chosen one marked and no note box); the
++//      decision file in the vault holds { option, note, by: Pat Maker, at }; the stand-in logged one accepted write.
++//   2. with the vault service refusing writes (a stand-in 503), answers the second: the status says "Not written" and
++//      why, the confirm stays open with Write it usable again, nothing is shown as decided, and the vault is unchanged.
++//   3. with a token the service does not know (401), the same: "Not written", the vault unchanged, the refusal logged.
++// All data is made up. At 390 and 1440. No network beyond the local site; nothing reaches dev.send.sgraph.ai.
++//   node crm/tests/browser-decision-vault.cjs   (built site at http://localhost:8765, or CRM_BASE)
++// By cl-2.crm.qa@dinis, 8 Dec 2026. Apache-2.0.
++const { chromium } = require('playwright');
++const { go, settle } = require('./lib/go.cjs');
++const { fakeVaultService } = require('./lib/fake-vault-service.cjs');
++const BASE = process.env.CRM_BASE || 'http://localhost:8765/';
++const errors = [];
++const check = (ok, what) => { if (!ok) errors.push(what); };
++const TOKEN = 'made-up-token-of-pat';
++function fakeWebAuthn() {
++  try { localStorage.setItem('crm.passkey', 'AAAA'); } catch {}
++  Object.defineProperty(navigator, 'credentials', { configurable: true, value: { get: async () => ({}), create: async () => ({ rawId: new Uint8Array([1]) }) } });
++}
++const text = async (p, sel) => ((await p.textContent(sel).catch(() => '')) || '').replace(/\s+/g, ' ').trim();
++const decision = (org, q, at) => ({ schema: 'crm.decision/1', org, question: q, options: [{ id: 'yes', label: 'Yes, go ahead' }, { id: 'no', label: 'Not now' }], recommendation: 'yes', asked_by: 'Pat Maker', asked_at: at, due: '2099-12-31', synthetic: true });
++// A write to the vault service: a PUT, a DELETE, or a batch with anything but reads.
++const isWrite = (req) => req.method() === 'PUT' || req.method() === 'DELETE' || (req.method() === 'POST' && /\/api\/vault\/batch\//.test(req.url()) && ((JSON.parse(req.postData() || '{}').operations) || []).some((o) => o.op !== 'read'));
++
++(async () => {
++  const b = await chromium.launch();
++  for (const width of [390, 1440]) {
++    const service = fakeVaultService({ tokens: [TOKEN] });
++    const ctx = await b.newContext({ viewport: { width, height: 900 } });
++    await ctx.addInitScript(fakeWebAuthn); await service.attach(ctx);
++    const P = await ctx.newPage(); P.setDefaultTimeout(20000);
++    P.on('pageerror', (e) => errors.push(`${width}: page error ${e.message}`));
++    P.on('dialog', (d) => d.accept());
++    await P.goto(BASE + '#/me'); await P.waitForSelector('#li-name'); await P.fill('#li-name', 'Pat Maker'); await P.click('#login [type=submit]'); await P.waitForSelector('img.qr', { timeout: 30000 });
++    const vid = await P.evaluate(async ({ token, d1, d2 }) => {
++      const V = await import('./vault.js'), M = await import('./crm.mjs'), ME = await import('./me.js'), K = await import('./pki.js');
++      const fp = (await K.existingIdentity()).bundle.signing_fingerprint, at = '2026-12-08T06:00:00Z';
++      const { key } = await V.createCrmVault(token, M.newVaultFiles({ owner: 'Pat Maker', at, name: 'Decision test (made up)', owner_fp: fp, access: 'people' }), { name: 'Decision test (made up)' });
++      await ME.addVault(key, 'Decision test (made up)', 'crm', { created: true });
++      await K.keep(await K.existingIdentity(), 'token:sg-send', token);
++      const vault = await V.openVault(key); const files = await V.readAll(vault); let v = M.readVault(files); const out = [];
++      const put = (fs) => { for (const f of fs) files[f.path] = f.text; v = M.readVault(files); out.push(...fs); };
++      put(M.companyFiles(v, { id: 'o-madeup01', name: 'Made Up One Ltd', owner: 'Pat Maker', at }));
++      put(M.companyFiles(v, { id: 'o-madeup02', name: 'Made Up Two Ltd', owner: 'Pat Maker', at }));
++      put([{ path: 'crm/decisions/o-madeup01.json', text: JSON.stringify(d1, null, 2) + '\n' }, { path: 'crm/decisions/o-madeup02.json', text: JSON.stringify(d2, null, 2) + '\n' }]);
++      await V.writeFiles(vault, token, out.map(({ path, text }) => ({ path, text })));
++      return key.split(':').pop();
++    }, { token: TOKEN, d1: decision('o-madeup01', 'Send the made-up pilot offer?', '2026-12-08T06:00:00Z'), d2: decision('o-madeup02', 'Book the made-up workshop?', '2026-12-08T06:00:00Z') });
++    const openVault = async () => { await go(P, BASE + '#/me'); await settle(P, `[data-openv="${vid}"]`); await P.click(`[data-openv="${vid}"]`); await P.locator('main h1', { hasText: 'Welcome' }).waitFor({ timeout: 30000 }); await settle(P, 'main h1'); };
++    await openVault();
++    const vaultRec = (path) => P.evaluate(async ({ vid, path }) => { const V = await import('./vault.js'), ME = await import('./me.js'); const f = await V.readAll(await V.openVault(await ME.vaultKey(vid))); return f[path] ? JSON.parse(f[path]) : null; }, { vid, path });
++    const answer = async (org, option, note) => {
++      await go(P, BASE + `#/company/${org}`); await settle(P, '#decide');
++      await P.fill('#d-note', note); await P.click(`#decide button[value="${option}"]`); await P.locator('#pending #w-go').waitFor();
++    };
++    const writesOk = () => service.log.filter((l) => l.ok).length;
++
++    // 1. Written and read back.
++    const before = writesOk();
++    await answer('o-madeup01', 'yes', 'made-up note: after the rotation');
++    check(/You answered: Yes, go ahead/.test(await text(P, '#pending')), `${width} 1. confirm: ${await text(P, '#pending')}`.slice(0, 300));
++    await P.click('#w-go'); await P.locator('#pending').waitFor({ state: 'detached', timeout: 30000 }); await settle(P, 'main h1');
++    await go(P, BASE + '#/company/o-madeup01'); await settle(P, '.decision');
++    check(/Decided: Yes, go ahead/.test(await text(P, '.decision')) && !(await P.$('#d-note')) && !!(await P.$('#decide button.chosen[value="yes"]')), `${width} 1. page after write (Decided, no note box, Yes marked chosen): ${await text(P, '.decision')}`.slice(0, 300));
++    let rec = await vaultRec('crm/decisions/o-madeup01.json');
++    check(rec?.answer?.option === 'yes' && rec.answer.by === 'Pat Maker' && rec.answer.note === 'made-up note: after the rotation' && !Number.isNaN(Date.parse(rec.answer.at)), `${width} 1. in the vault: ${JSON.stringify(rec?.answer)}`);
++    check(writesOk() > before, `${width} 1. the stand-in logged no accepted write`);
++    // Read back in a fresh page: the answer comes from the vault, not from this page's memory.
++    await P.reload(); await settle(P, 'main h1'); await go(P, BASE + '#/company/o-madeup01'); await settle(P, '.decision');
++    check(/Decided:/.test(await text(P, '.decision')), `${width} 1. after a reload: ${await text(P, '.decision')}`.slice(0, 300));
++
++    // 2. The vault service refuses writes (503): said plainly, nothing decided, vault unchanged.
++    const down = (r) => (isWrite(r.request()) ? r.fulfill({ status: 503, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: '{"detail":"made-up outage"}' }) : r.fallback());
++    await ctx.route(/^https:\/\/dev\.send\.sgraph\.ai\//, down);
++    await answer('o-madeup02', 'no', 'made-up note: not this quarter');
++    await P.click('#w-go'); await P.locator('#w-status', { hasText: /Not written/ }).waitFor({ timeout: 30000 });
++    const st2 = await text(P, '#w-status');
++    check(/^Not written: \S/.test(st2) && (await P.getAttribute('#w-status', 'class')) === 'warn', `${width} 2. status: "${st2}"`);
++    check(!!(await P.$('#pending')) && !(await P.$eval('#w-go', (bt) => bt.disabled)), `${width} 2. the confirm closed, or Write it stays disabled`);
++    rec = await vaultRec('crm/decisions/o-madeup02.json');
++    check(rec && !rec.answer, `${width} 2. the vault holds an answer after a refused write: ${JSON.stringify(rec?.answer)}`);
++    await ctx.unroute(/^https:\/\/dev\.send\.sgraph\.ai\//, down);
++    await P.click('#w-cancel').catch(() => {});
++    await go(P, BASE + '#/company/o-madeup02'); await settle(P, '.decision');
++    check(!/Decided:/.test(await text(P, '.decision')) && !!(await P.$('#d-note')), `${width} 2. the page shows it decided: ${await text(P, '.decision')}`.slice(0, 300));
++
++    // 3. A token the service does not know (401): said plainly, vault unchanged, the refusal logged.
++    await P.evaluate(async () => { const K = await import('./pki.js'); await K.keep(await K.existingIdentity(), 'token:sg-send', 'made-up-unknown-token'); });
++    await P.reload(); await settle(P, 'main h1');
++    const refusedBefore = service.log.filter((l) => !l.ok).length;
++    await answer('o-madeup02', 'no', 'made-up note: second try');
++    await P.click('#w-go'); await P.locator('#w-status', { hasText: /Not written/ }).waitFor({ timeout: 30000 });
++    const st3 = await text(P, '#w-status');
++    check(/^Not written/.test(st3) && (await P.getAttribute('#w-status', 'class')) === 'warn', `${width} 3. status: "${st3}"`);
++    check(service.log.filter((l) => !l.ok).length > refusedBefore, `${width} 3. the stand-in logged no refused write`);
++    rec = await vaultRec('crm/decisions/o-madeup02.json');
++    check(rec && !rec.answer, `${width} 3. the vault holds an answer after a refused write: ${JSON.stringify(rec?.answer)}`);
++    await ctx.close();
++  }
++  await b.close();
++  if (errors.length) { console.log('FAIL\n' + errors.join('\n')); process.exit(1); }
++  console.log('PASS: browser-decision-vault (answered, written to a made-up vault and read back after a reload; a write refused by the service (503) and with an unknown token (401) each say "Not written", leave the vault unchanged and nothing shown as decided; at 390 and 1440)');
++})().catch((e) => { console.error(e); process.exit(2); });
+-- 
+2.43.0
+

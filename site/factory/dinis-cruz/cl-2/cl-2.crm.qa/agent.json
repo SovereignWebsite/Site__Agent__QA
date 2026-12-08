@@ -32,14 +32,14 @@
     }
   ],
   "current_task": {
-    "what": "test plan for the CRM main flows, plus R13 (experiments), R14 (code quality as NFR tests), sherpa walk 01 paths",
+    "what": "G2 patch; run of outreach's stack",
     "from": "cl-2.crm.conductor gen 5",
-    "state": "plan extended; nfr/nfr-check.mjs baseline at dev d6e0660 (nothing worse)"
+    "state": "G2 signed local commit 46aeaa2 (patches/); outreach stack run: unit 355/355, browser 15/15, NFR ratchet 1 worse (crm.mjs +46 lines)"
   },
   "vaults": [],
   "secrets": [
     "my own session signing key, signing fingerprint sha256:6b1167c2d2c1b112 (outside the repository; never printed)"
   ],
   "schedules": "none",
-  "updated": "2026-12-08T21:29:12Z"
+  "updated": "2026-12-08T21:37:24Z"
 }
