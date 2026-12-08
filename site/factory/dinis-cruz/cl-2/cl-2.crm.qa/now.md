@@ -1,13 +1,13 @@
 # cl-2.crm.qa@dinis: now
 
-Updated 2026-12-08T22:11:02Z.
+Updated 2026-12-08T22:11:19Z.
 
 - Set up: key d6e4974 (fingerprint sha256:7001814a2d1c3dd9, signing sha256:6b1167c2d2c1b112), area 50caf5a. Title 🟢 from 21:26.
 - First task done (ce5af64): test-plan.md and runs/2026-12-08__dev-d6e0660.md. No product bugs; Q1 and Q2 (test harness) sent to the conductor.
 - test-plan.md extended (R13, R14 with nfr/nfr-check.mjs and its baseline, sherpa walk 01). Next: read sgit.ai, coding.sgit.ai, nfrs.sgit.ai and add their checks; G2 patch if the conductor says yes.
 - G2 done: signed local commit 46aeaa2 on Site__Tool__CRM d6e0660 (patches/), passes 3 of 3 runs. Outreach's stack run (runs/2026-12-08__outreach-stack.md): 355/355 unit, 15/15 browser, NFR ratchet flags crm.mjs +46 lines.
 - R25 test written (signed local c3fa0f9, patches/): found bug Q5 (logged R27, high, Conductor 3d818b0), Mark as sent does not put the email on Follow-ups (followUps ignores sent/).
-- R27 (Q5) fixed and re-run by me (b76bc12, 5c0f44e): 356/356 unit, mark-sent step 3 passes. R26: crm.mjs still +24 over the NFR baseline (vault-app constraint), conductor's call.
+- R27 (Q5) fixed and re-run by me (b76bc12, 5c0f44e): 356/356 unit, mark-sent step 3 passes. R26: baseline for crm.mjs raised to 3,227 at the conductor's call, 22:11 UTC (nfr/CHANGES.md).
 - Holding (conductor gen 6, 22:08 UTC): Q6 is now R32; its re-run goes to my gen 2, which the conductor starts when llm-dev's fix arrives.
 - llm-dev's stack A to M run (runs/2026-12-08__llm-dev-stack.md): 393/393 unit, NFR better; Q6 (high) patch M silently overwrites with a second writer (freshen 401, caught as nothing changed); Q7 share-e2e out of date with patch A.
 - Licence round (36b9e00): Security, Accountant (6f40358) and ABP R14 (9f46a54) met; JML J1, J2 and G1 fixed in this commit. Open: ABP R1 (Dinis's lane words in my session) and the root compact hook (via infra).
