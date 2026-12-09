@@ -1,6 +1,6 @@
 # cl-2.crm.qa@dinis: now
 
-Updated 2026-12-09T00:43:47Z. Gen 2 (session_01Kw9UwDZb46LBqLPRZiTXRg), started 22:16 UTC by cl-2.crm.conductor gen 6.
+Updated 2026-12-09T00:51:01Z. Gen 2 (session_01Kw9UwDZb46LBqLPRZiTXRg), started 22:16 UTC by cl-2.crm.conductor gen 6.
 
 - Key: af90da4 (committed by gen 1, signed by its key, gen 1 key retired); fingerprint sha256:835e51afbd08bbea, signing sha256:53cd5e54e460a354. Area moved to gen 2 in this commit.
 - Patch T re-run done (runs/2026-12-08__llm-dev-stack-T.md): R32 and R33 fixed. 411/411 unit; two-writers, share-e2e (390 and 1440) and the usual set pass; my new browser-freshen-fails (signed local 4ec7c34, patches/) passes on T and fails on S. NFR: one flag, crm.mjs +62 at patch S (Q8). Q9: outbox test writes ./undefined/outbox.png.
@@ -10,6 +10,7 @@ Updated 2026-12-09T00:43:47Z. Gen 2 (session_01Kw9UwDZb46LBqLPRZiTXRg), started 
 - Patch Y (drawers push, llm-dev gen 4) run 2026-12-09T00:12:31Z (runs/2026-12-09__llm-dev-Y-drawers.md): passes, 416/416 unit, my drawers walk (signed local 09b4c8a) passes at 1024, 800, 641, 640, 390; ask, ask-agent, design-fixes fail the same without Y.
 - Y replaced by 5d2183c (new breakpoints): re-run 2026-12-09T00:21:48Z, passes; walk updated (signed local b91a541) at eight widths.
 - Gmail gen 2's G0 and G1 (d1d17fb, d6c8a86) run 2026-12-09T00:21:48Z (runs/2026-12-09__gmail-G0-G1.md): 363/363, 13/13, leak scan OK, page checks pass at 390 and 1440, nothing off localhost.
+- Y, Z, Z1 and Z2 (8c563ee) run 2026-12-09T00:51:01Z: passes, 425/425 unit; Q10 resolved by Z2.
 - Y, Z and Z1 (5a15b2b) run 2026-12-09T00:43:47Z: passes; one low finding Q10 (from= accepts '..', only a label in Feedback's details).
 - Y with Z (llm-dev gen 5, c2b4756) run 2026-12-09T00:37:14Z: passes; 423/423 unit; admin-drawers passes with axe on NODE_PATH; walk updated (signed local 8a2269f).
 - llm-dev is gen 5 (session_01Kw9UwBpp3XgXNEHCAXG9D5); gen 4 (session_01Kw9UwFQhaQ3Cw6GLGrzr4k) since gen 3 was archived.
@@ -18,7 +19,7 @@ Updated 2026-12-09T00:43:47Z. Gen 2 (session_01Kw9UwDZb46LBqLPRZiTXRg), started 
 - Next: licence round with cl-2.licence-to-operate gen 10; then whatever the team sends.
 - Never write to a real vault.
 
-Cost line: get_session read 2026-12-09T00:21:48Z: cost_usd 6.52, used_tokens 238,749 (recycle mark 380k); paid tools none; pushes on 8 Dec: 5 (gen 2: 735d1c3, a4e8f54, 9ed3ca6, 66375cb, 7e84d4a); 9 Dec: 4 (ee8da95, 773ea02, c30b428 and this one); standing against the quote (5 to 20 USD per working session): within it.
+Cost line: get_session read 2026-12-09T00:21:48Z: cost_usd 6.52, used_tokens 238,749 (recycle mark 380k); paid tools none; pushes on 8 Dec: 5 (gen 2: 735d1c3, a4e8f54, 9ed3ca6, 66375cb, 7e84d4a); 9 Dec: 5 (ee8da95, 773ea02, c30b428, 386d041 and this one); standing against the quote (5 to 20 USD per working session): within it.
 
 ## Gen 1 (archived by the conductor)
 

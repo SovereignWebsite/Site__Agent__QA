@@ -49,3 +49,12 @@ Z1 (ux gen 4's words; the app opens Feedback from an Admin page's fall-back link
 - Unit: **423 of 423**. Browser, all pass (axe on NODE_PATH): admin-drawers, feedback, drawers, ux, routes, firstvisit, coldwalk, freshen-fails, two-writers, share-e2e and the usual set; my drawers walk passes at eight widths.
 - Probe of the fall-back link (runs/2026-12-09__qa-z1-from.cjs, at 390 and 1440, demo only): Feedback opens; the address loses feedback=, from= and fromname= at once; "Sent with it" names "How it works (/admin/how/)"; markup in fromname does not run and is not an element (shown as plain words with the markup characters removed); from=https://example.org/x and from=//example.org/admin/ are refused (the line names #/today).
 - **Q10 (low, llm-dev):** from= accepts dot segments: from=/admin/../../x&fromname=Up gives "Sent with it: Page Up (/admin/../../x)". Only a label in the feedback's details, no navigation; but a crafted link can put a path outside /admin/ and /workshop/ (and any name) into what Dinis reads. Ask: refuse a from= with a ".." segment; consider marking a name that came from the address.
+
+## Y, Z, Z1 and Z2 (8c563ee, Site__Agent__LLM d1c36d9), run 2026-12-09T00:51:01Z
+
+Z2 (the app's CSP on every page build-admin writes, security R37; the fall-back from= takes the path only, the name read from the Admin page itself) applied cleanly on Z1 (9 files, +61 -7).
+
+- Unit: **425 of 425**. Browser, all pass (axe on NODE_PATH): admin-drawers, feedback, drawers, workshop, ux, routes, firstvisit, coldwalk, freshen-fails, two-writers, share-e2e and the usual set; my drawers walk passes at eight widths.
+- **Q10 is resolved by Z2:** from=/admin/../../x&fromname=Up now gives "Sent with it: Page #/today" (left out). In my layout (the app build only, no Admin pages served) every from= is left out, so my probe's "names the page" cases now fail by design; admin-drawers, which serves real Admin pages, checks the named page, a crafted fromname (ignored), an unknown path and an off-site path, and passes.
+
+No findings.
