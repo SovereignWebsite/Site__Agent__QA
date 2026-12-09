@@ -15,3 +15,7 @@ show('5 impossible date folder', { 'days/2026-13-45/people/ada-x/record.json': r
 show('6 uppercase slug and nested path', { 'days/2026-12-09/people/Ada-X/record.json': rec('Ada'), 'days/2026-12-09/people/bo/sub/record.json': rec('Bo') });
 show('7 gathering record with bad schema only', { 'crm/gatherings/x.json': G({ schema: 'crm.event/1' }), 'days/2026-12-09/people/ada-x/record.json': rec('Ada') });
 show('8 two gathering records overlapping', { 'crm/gatherings/a.json': G({ id: 'a', name: 'A' }), 'crm/gatherings/b.json': G({ id: 'b', name: 'B', starts: '2026-12-09', ends: '2026-12-09' }), 'days/2026-12-09/people/ada-x/record.json': rec('Ada') });
+// R38-2b: derived event for uncovered days
+show('9 record with id days, folder outside it', { 'crm/gatherings/days.json': G({ id: 'days', name: 'Days Summit' }), 'days/2026-12-09/people/ada-x/record.json': rec('Ada'), 'days/2026-12-12/people/cy-z/record.json': rec('Cy') });
+show('10 two uncovered days far apart, one record', { 'crm/gatherings/bh-eu-2026.json': G({}), 'days/2026-12-01/people/cy-z/record.json': rec('Cy'), 'days/2026-12-20/people/di-w/record.json': rec('Di') });
+show('11 records with ids days and _days, folder outside', { 'crm/gatherings/days.json': G({ id: 'days', name: 'D1' }), 'crm/gatherings/_days.json': G({ id: '_days', name: 'D2', starts: '2026-12-01', ends: '2026-12-01' }), 'days/2026-12-12/people/cy-z/record.json': rec('Cy') });
