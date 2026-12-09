@@ -6,7 +6,7 @@ const G = (o = {}) => JSON.stringify({ schema: 'crm.gathering/1', id: 'bh', name
 const art = (url) => `---\ntitle: A made-up article\n${url}\n---\nBody text.\n`;
 const D = 'days/2026-12-09/people/ada-x/';
 const person = JSON.stringify({ id: 'ada-x', name: 'Ada X', org: 'org-example', emails: ['ada@example.com'], email_basis: { text: 'met at the made-up summit', by: 'Dinis', at: '2026-12-09T12:00:00Z' } });
-const base = (o = {}) => ({ [D + 'record.json']: rec('Ada'), [D + 'draft.md']: 'Subject: Good to meet you\n\nHello Ada,\n\nThanks.\n', [D + 'article-one.md']: art('url: https://example.com/one'), 'people/ada-x.json': person, 'orgs/org-example.json': JSON.stringify({ id: 'org-example', name: 'Example Org' }), ...o });
+const base = (o = {}) => Object.fromEntries(Object.entries({ [D + 'record.json']: rec('Ada'), [D + 'draft.md']: 'Subject: Good to meet you\n\nHello Ada,\n\nThanks.\n', [D + 'article-one.md']: art('url: https://example.com/one'), 'people/ada-x.json': person, 'orgs/org-example.json': JSON.stringify({ id: 'org-example', name: 'Example Org' }), ...o }).filter(([, x]) => x !== undefined));
 const picks = (ev, items, o = {}) => JSON.stringify({ v: 1, event: ev, person: 'ada-x', items, by: 'Dinis', at: '2026-12-09T15:00:00Z', ...o });
 const p = (t, x) => console.log(`\n# ${t}\n ${JSON.stringify(x)}`);
 const ev = (files) => E.gatherings(CRM.readVault(files))[0]?.id;
@@ -26,3 +26,9 @@ p('6 ticks set on the derived event, then the event record is added', [ev0, item
 p('7 picksFile refuses: unknown file, duplicate order', [[{ file: '2026-12-09/../x.md', choice: 'send', order: 0 }], [{ file: '2026-12-09/article-one.md', choice: 'send', order: 0 }, { file: '2026-12-09/article-one.md', choice: 'skip', order: 0 }]].map((it) => { try { return E.picksFile(CRM.readVault(base()), ev0, 'ada-x', { items: it, by: 'Dinis', at: '2026-12-09T15:00:00Z' }).path; } catch (e) { return e.message; } }));
 p('8 followUpDraftFiles: writes only a new outbox draft', (() => { try { return [E.followUpDraftFiles(CRM.readVault(base(ticked)), ev0, 'ada-x', { id: 'fu-ada-1', at: '2026-12-09T15:30:00Z', by: 'Dinis' })].flat().map((x) => x.path); } catch (e) { return e.message; } })());
 p('9 person without an email: does the page say so before the write?', (() => { const f = base({ ...ticked, 'people/ada-x.json': JSON.stringify({ id: 'ada-x', name: 'Ada X', org: 'org-example' }) }); return asm(f).problems; })());
+// R38-4c: the second message
+const pk2 = (placement) => ({ [`crm/follow-up/${ev0}/ada-x.picks.json`]: picks(ev0, [{ file: '2026-12-09/article-one.md', choice: 'send', order: 0 }], placement ? { placement } : {}) });
+const asm2 = (files, second) => { const v = CRM.readVault(files), a = E.assembleFollowUp(v, ev0, 'ada-x', { second }); return { problems: a.problems, text: a.text }; };
+p('10 placement second: what the FIRST follow-up holds', asm2(base(pk2('second')), false));
+p('11 only draft-second.md in the folder: the first follow-up', asm2(base({ ...pk2('first'), [D + 'draft.md']: undefined, [D + 'draft-second.md']: 'Subject: More\n\nHere are the links.\n' }), false));
+p('12 second message: address lines, hidden char', [asm2(base({ ...pk2('second'), [D + 'draft-second.md']: 'Subject: More\nBcc: someone@example.com\n\nHere.\n' }), true).problems, asm2(base({ ...pk2('second'), [D + 'draft-second.md']: 'Subject: More\n\nHere‮.\n' }), true).problems]);
