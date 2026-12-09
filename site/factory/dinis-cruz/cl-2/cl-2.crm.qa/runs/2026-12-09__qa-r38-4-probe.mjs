@@ -32,3 +32,9 @@ const asm2 = (files, second) => { const v = CRM.readVault(files), a = E.assemble
 p('10 placement second: what the FIRST follow-up holds', asm2(base(pk2('second')), false));
 p('11 only draft-second.md in the folder: the first follow-up', asm2(base({ ...pk2('first'), [D + 'draft.md']: undefined, [D + 'draft-second.md']: 'Subject: More\n\nHere are the links.\n' }), false));
 p('12 second message: address lines, hidden char', [asm2(base({ ...pk2('second'), [D + 'draft-second.md']: 'Subject: More\nBcc: someone@example.com\n\nHere.\n' }), true).problems, asm2(base({ ...pk2('second'), [D + 'draft-second.md']: 'Subject: More\n\nHere‮.\n' }), true).problems]);
+// R38-4d: first follow-up made and sent under the derived id, then the event record is added
+{ const f0 = base({ ...pk2('second'), [D + 'draft-second.md']: 'Subject: More\n\nHere are the links.\n' });
+  const out = [E.followUpDraftFiles(CRM.readVault(base(pk2('first'))), ev0, 'ada-x', { id: 'fu-00000001', at: '2026-12-09T15:30:00Z', by: 'Dinis' })].flat()[0];
+  const sentFiles = { ...f0, [out.path]: out.text, 'drafts/fu-00000001.approved.json': JSON.stringify({ draft_id: 'fu-00000001', signed_at: '2026-12-09T15:45:00Z', draft_sha256: 'a'.repeat(64) }), 'sent/fu-00000001.json': JSON.stringify({ draft_id: 'fu-00000001', sent_at: '2026-12-09T16:00:00Z' }) };
+  const sec = (files, id) => { const v = CRM.readVault(files), m = E.gatheringPeople(v, id).find((x) => x.slug === 'ada-x'); return { event: id, first_sent: !!E.firstSent(v, m, id), problems: E.assembleFollowUp(v, id, 'ada-x', { second: true }).problems }; };
+  p('13 crm.event on the made draft; second message before and after the event record is added', [JSON.parse(out.text).crm, sec(sentFiles, ev0), sec({ ...sentFiles, 'crm/gatherings/bh.json': G() }, 'bh')]); }

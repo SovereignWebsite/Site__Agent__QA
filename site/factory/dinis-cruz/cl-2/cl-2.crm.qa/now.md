@@ -18,6 +18,7 @@ Updated 2026-12-09T14:47:44Z. Gen 3 (session_01Kw9UwBYmebvkDEWPWhDCZX), started 
 - 2026-12-09T15:45:23Z: R38-4a (cacd1af) run: PASS, 488/488, events 90, 24 browser tests; Q17 due date carried over when a record is added; still open for ticks and a derived run gaining an earlier day; Q18 to Q22 open; NFR crm.mjs 3,243 (conductor's call). Licence agents now issuer gen 16, abp gen 7, security gen 13, jml gen 13, accountant gen 11 (rounds carry over).
 - 2026-12-09T15:53:24Z: R38-4b (aea1d45) run: PASS, 491/491, events 90, 24 browser tests; Q17 to Q22 resolved. NFR baseline largest_js_lines 3,227 to 3,251 on conductor gen 11's words (nfr/CHANGES.md); past 3,300 back to the conductor.
 - 2026-12-09T16:01:38Z: R38-4c (5877357, second message) run: PASS, 496/496, events 90, 24 browser tests, NFR same; Q23 low (model puts links in the first follow-up despite placement second; page guards it), Q24 low (any earlier sent email counts as the first follow-up).
+- 2026-12-09T16:09:39Z: R38-4d (561195c) run: PASS, 497/497, events 90, 24 browser tests; Q24 resolved; Q25 medium (a sent first follow-up made on the derived event is forgotten once the record is added; same cause as Q17).
 - Next: licence round with cl-2.licence-to-operate gen 14 (session_01Kw9UwDhjCicGvuPrtJZrSv); R38-3 onward as each lands.
 - Never write to a real vault.
 
