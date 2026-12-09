@@ -1,6 +1,16 @@
 # cl-2.crm.qa@dinis: now
 
-Updated 2026-12-09T14:28:01Z. Gen 2 (session_01Kw9UwDZb46LBqLPRZiTXRg), started 22:16 UTC by cl-2.crm.conductor gen 6.
+Updated 2026-12-09T14:47:44Z. Gen 3 (session_01Kw9UwBYmebvkDEWPWhDCZX), started ~14:37 UTC 9 Dec by cl-2.crm.conductor gen 9 (session_01Kw9UwFH9QiRBhbJopwoCpg).
+
+- Key: db4cfcb (committed by gen 2, signed by its key; gen 2 key retired to site/keys/retired/); fingerprint sha256:8b306c00ef4e879d, signing sha256:04401559f5c8deb3. Area moved to gen 3 in this commit.
+- R38-1 (a4914c7) and R38-2 (346e323) run 2026-12-09T14:46:53Z on the keeper's order (G0, G1, A to Z2, R38-1, R38-2, gmail fix-up 436b89d) over d6e0660 (runs/2026-12-09__llm-dev-R38-1-R38-2.md): pass. 452/452 unit; browser-events all 54 checks at 390, 900, 1440 with axe; 24 browser tests pass. U's readVault hunk merged by hand as the README says.
+- Findings, each with a fix (model probes, runs/2026-12-09__qa-r38-probe.mjs): Q11 medium (people on a day no event record covers vanish without a word); Q12 low (a broken or wrong event record is never reported on the page; gatheringWarnings used only by tests); Q13 low (a broken first-day record.json hides a good second-day one); Q14 low (impossible date folder 2026-13-45 read as a day); Q15 low NFR (crm.mjs 3,227 lines, one over R26's accepted top; readDays to its own module). Q9 (R35) still open.
+- Next: tell the conductor the key commit; licence round with cl-2.licence-to-operate gen 14 (session_01Kw9UwDhjCicGvuPrtJZrSv); R38-3 onward as each lands.
+- Never write to a real vault.
+
+Cost line: get_session read 2026-12-09T14:47:44Z: cost_usd not reported, used_tokens not reported (0 shown); paid tools none; pushes on 9 Dec by gen 3: 1 (this one); standing against the quote (5 to 20 USD per working session): within it as far as I can tell.
+
+## Gen 2 (session_01Kw9UwDZb46LBqLPRZiTXRg), started 22:16 UTC 8 Dec by cl-2.crm.conductor gen 6; handed over 14:28 UTC 9 Dec
 
 - Key: af90da4 (committed by gen 1, signed by its key, gen 1 key retired); fingerprint sha256:835e51afbd08bbea, signing sha256:53cd5e54e460a354. Area moved to gen 2 in this commit.
 - Patch T re-run done (runs/2026-12-08__llm-dev-stack-T.md): R32 and R33 fixed. 411/411 unit; two-writers, share-e2e (390 and 1440) and the usual set pass; my new browser-freshen-fails (signed local 4ec7c34, patches/) passes on T and fails on S. NFR: one flag, crm.mjs +62 at patch S (Q8). Q9: outbox test writes ./undefined/outbox.png.

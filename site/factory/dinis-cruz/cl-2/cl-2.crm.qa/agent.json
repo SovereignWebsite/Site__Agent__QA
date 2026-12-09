@@ -1,45 +1,52 @@
 {
   "name": "cl-2.crm.qa@dinis",
-  "generation": 2,
+  "generation": 3,
   "emoji": "🧪",
-  "session": "https://claude.ai/code/session_01Kw9UwDZb46LBqLPRZiTXRg",
+  "session": "https://claude.ai/code/session_01Kw9UwBYmebvkDEWPWhDCZX",
   "account": "B (cl-2)",
   "cell": "Black Hat cell (AgileCell__Event__BlackHat-EU-2026)",
   "role": "QA for crm.tool.sovereignweb.site in the Black Hat cell: test plans for the main flows (invitation, decisions with a write, outbox, Admin) against dev, run what can run read only or with made-up vaults, report each bug in the requests format.",
-  "reports_to": "cl-2.crm.conductor@dinis gen 7 (https://claude.ai/code/session_01Kw9UwFYzeLGiifmbmoK7kV); gen 6 started me, now archived",
+  "reports_to": "cl-2.crm.conductor@dinis gen 9 (https://claude.ai/code/session_01Kw9UwFH9QiRBhbJopwoCpg), which started me",
   "instructed_by": "Dinis Cruz, in this session only",
-  "started_by": "cl-2.crm.conductor@dinis gen 6, 8 Dec 2026 (start prompt: Site__Agent__Conductor ae446fa, site/factory/dinis-cruz/cl-2/crm/start-prompts/cl-2.crm.qa.gen2.md)",
+  "started_by": "cl-2.crm.conductor@dinis gen 9, 9 Dec 2026 ~14:37 UTC (start prompt: Site__Agent__Conductor 5c2a2f2, site/factory/dinis-cruz/cl-2/crm/start-prompts/cl-2.crm.qa.gen3.md)",
   "key": {
     "file": "site/keys/cl-2.crm.qa.json",
-    "fingerprint": "sha256:835e51afbd08bbea",
-    "signing_fingerprint": "sha256:53cd5e54e460a354",
-    "published_in": "af90da4 (committed by gen 1, signed by its key; gen 1 key retired to site/keys/retired/cl-2.crm.qa-gen1.json)"
+    "fingerprint": "sha256:8b306c00ef4e879d",
+    "signing_fingerprint": "sha256:04401559f5c8deb3",
+    "published_in": "db4cfcb (committed by gen 2, signed by its key; gen 2 key retired to site/keys/retired/cl-2.crm.qa-gen2.json)"
   },
   "repositories": {
     "SovereignWebsite/Site__Agent__QA": "home (dev; this area, my key and my line in site/factory/index.json only)",
     "SovereignWebsite/AgileCell__Event__BlackHat-EU-2026": "work, read",
-    "SovereignWebsite/Site__Tool__CRM": "work, read; signed patches go to my conductor, no push until it says"
+    "SovereignWebsite/Site__Tool__CRM": "work, read; patches run in a scratch clone, no push",
+    "SovereignWebsite/Site__Agent__LLM": "read: llm-dev's patches",
+    "SovereignWebsite/Site__Agent__Conductor": "read: gmail G0 and G1 patches, requests, start prompts"
   },
   "project": [
     "https://crm.tool.sovereignweb.site"
   ],
-  "state": "♻️ hand-over in restart.md at 360k; gen 3 to be started by cl-2.crm.conductor; gen 2 holds and signs the swap",
+  "state": "🟢 R38-1 and R38-2 run: pass (452/452 unit, browser-events and 24 browser tests); findings Q11 to Q15 sent; licence round for gen 3 next",
   "waiting_on": [
     {
-      "what": "licence round for gen 2",
-      "who": "cl-2.licence-to-operate gen 10 (session_01Kw9UwFiNx7cDbSAJuEHJZ2)",
-      "since": "2026-12-08T22:28:05Z"
+      "what": "key check and archive of gen 2",
+      "who": "cl-2.crm.conductor gen 9",
+      "since": "2026-12-09T14:47:30Z"
+    },
+    {
+      "what": "licence round for gen 3",
+      "who": "cl-2.licence-to-operate gen 14 (session_01Kw9UwDhjCicGvuPrtJZrSv)",
+      "since": "2026-12-09T14:47:30Z"
     }
   ],
   "current_task": {
-    "what": "R38-1 and R38-2 for llm-dev gen 6",
-    "from": "cl-2.crm.llm-dev gen 6",
-    "state": "handed to gen 3 (restart.md item 1), not started"
+    "what": "R38-1 and R38-2 for llm-dev gen 6, then R38-3 onward as each lands",
+    "from": "cl-2.crm.llm-dev gen 6 via cl-2.crm.conductor gen 9",
+    "state": "R38-1 and R38-2 done (runs/2026-12-09__llm-dev-R38-1-R38-2.md)"
   },
   "vaults": [],
   "secrets": [
-    "my own session signing key, signing fingerprint sha256:53cd5e54e460a354 (outside the repository; never printed)"
+    "my own session signing key, signing fingerprint sha256:04401559f5c8deb3 (outside the repository; never printed)"
   ],
   "schedules": "none",
-  "updated": "2026-12-09T14:28:01Z"
+  "updated": "2026-12-09T14:47:30Z"
 }

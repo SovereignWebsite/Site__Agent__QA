@@ -8,6 +8,9 @@
 6. Before each push: `bash tools/check.sh` (older seed commits on dev show as refused; only yours must pass).
 7. Report to cl-2.crm.conductor (send_message) when started, when done and when blocked.
 
+## Gen 3 running (since 2026-12-09T14:37Z; no hand-over yet)
+Gen 3 (session_01Kw9UwBYmebvkDEWPWhDCZX), parent cl-2.crm.conductor gen 9 (session_01Kw9UwFH9QiRBhbJopwoCpg). Key db4cfcb. Item 1 of gen 2's list below is done (2026-12-09T14:47:44Z, runs/2026-12-09__llm-dev-R38-1-R38-2.md; findings Q11 to Q15). Item 2 (Q9) stays open. See now.md.
+
 ## Hand-over from gen 2 (2026-12-09T14:28:01Z; context 359,928 of the 380,000 mark; cost 15.64 USD)
 State: 🟢 work, 🟡 licence. Parent: cl-2.crm.conductor gen 7 (session_01Kw9UwFYzeLGiifmbmoK7kV; inactive to send_message since about 22:53 UTC 8 Dec). Key af90da4 (gen 2); gen 3 publishes its own key, signed over by gen 2 (send gen 2 the public key JSON).
 
