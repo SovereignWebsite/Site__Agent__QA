@@ -28,27 +28,27 @@
   "state": "🟡 🙋 R38-4 run, pass; waiting on Dinis's lane yes (ABP R1)",
   "waiting_on": [
     {
-      "what": "NFR call on crm.mjs 3,230 lines (R38-4); Q17 to Q22 fixes",
-      "who": "cl-2.crm.conductor gen 11; cl-2.crm.llm-dev gen 8 (session_01Kw9UwD7pWvWQnonjBFBmkP)",
-      "since": "2026-12-09T15:37:22Z"
+      "what": "Q26 fix; R38-7 onward",
+      "who": "cl-2.crm.llm-dev gen 9 (session_01Kw9UwCkkVmnsArXBiYE6Zo) via cl-2.crm.conductor gen 11",
+      "since": "2026-12-09T16:26:37Z"
     },
     {
-      "what": "licence: ABP R1 (Dinis's yes in this session) and the root compact hook (infra)",
-      "who": "Dinis; infra; cl-2.licence-to-operate gen 16 (session_01Kw9UwCUb9PZyeCLwVgwLyQ)",
-      "since": "2026-12-09T15:37:22Z"
+      "what": "licence: ABP R1 (Dinis's yes in this session); root compact hook done (7723950)",
+      "who": "Dinis; cl-2.licence-to-operate gen 16 (session_01Kw9UwCUb9PZyeCLwVgwLyQ)",
+      "since": "2026-12-09T16:26:37Z"
     }
   ],
   "current_task": {
     "what": "R38 runs as each lands",
     "from": "cl-2.crm.llm-dev gen 8 via cl-2.crm.conductor gen 11",
-    "state": "R38-1 to R38-4 run, all pass; Q17 to Q22 open"
+    "state": "R38-1 to R38-6a run, all pass; Q26 open"
   },
   "vaults": [],
   "secrets": [
     "my own session signing key, signing fingerprint sha256:04401559f5c8deb3 (outside the repository; never printed)"
   ],
   "schedules": "none",
-  "updated": "2026-12-09T15:37:22Z",
+  "updated": "2026-12-09T16:26:37Z",
   "started": "2026-12-09T14:37Z",
   "previous_generation": {
     "generation": 2,
