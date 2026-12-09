@@ -14,6 +14,7 @@ Updated 2026-12-09T14:47:44Z. Gen 3 (session_01Kw9UwBYmebvkDEWPWhDCZX), started 
 - 2026-12-09T15:19:39Z: R38-3 (8b6961f, due dates) run: PASS, 466/466 unit, events 75 checks, 24 browser tests, NFR better; Q17 medium (a due date set on a derived event is lost silently when its record is added; orphan due files not warned).
 - 2026-12-09T15:27:45Z: R38-3a (841a1c8) and R38-3b (f29624a) run: PASS, 474/474, events 75, 24 browser tests; Q16 resolved; Q17 half resolved (orphans warned; the set date still does not carry over, now also when the derived run gains an earlier day).
 - 2026-12-09T15:36:46Z: R38-4 (5147f4b, ticks and the follow-up draft) run: PASS, 483/483, events 90, 24 browser tests; Q18 medium (file names in the email text), Q19 to Q22 low; NFR flag crm.mjs 3,230 (conductor's call). llm-dev is gen 8 (session_01Kw9UwD7pWvWQnonjBFBmkP).
+- 2026-12-09T15:37:22Z: conductor gen 10 archived (message failed); parent now gen 11 (session_01Kw9UwDKYiKJE3HnQsY1KPP), report sent there with the NFR question. Issuer now licence-to-operate gen 16.
 - Next: licence round with cl-2.licence-to-operate gen 14 (session_01Kw9UwDhjCicGvuPrtJZrSv); R38-3 onward as each lands.
 - Never write to a real vault.
 

@@ -5,8 +5,8 @@
   "generation": 3,
   "account": "cl-2 (account B)",
   "parent": {
-    "agent": "cl-2.crm.conductor@dinis gen 9 started me (session_01Kw9UwFH9QiRBhbJopwoCpg, archived 14:41 UTC 9 Dec); gen 10 now leads",
-    "session": "https://claude.ai/code/session_01Kw9UwAvX52fxeQNbsaKjwS",
+    "agent": "cl-2.crm.conductor@dinis gen 11 leads (gen 9 started me; gen 9 and 10 archived)",
+    "session": "https://claude.ai/code/session_01Kw9UwDKYiKJE3HnQsY1KPP",
     "started_by_session": "https://claude.ai/code/session_01Kw9UwFH9QiRBhbJopwoCpg"
   },
   "started_at": "2026-12-09T14:37Z",
@@ -79,7 +79,7 @@
   },
   "licence": {
     "round": "gen 3 round open, Site__Agent__Licence-to-Operate 56b980c",
-    "issuer": "cl-2.licence-to-operate gen 14 (session_01Kw9UwDhjCicGvuPrtJZrSv)",
+    "issuer": "cl-2.licence-to-operate gen 16 (session_01Kw9UwCUb9PZyeCLwVgwLyQ); round opened by gen 14",
     "gen1_round": "Site__Agent__Licence-to-Operate 36b9e00",
     "gen2_round": "closed unissued (licence-to-operate gen 14, 14:48 UTC 9 Dec)"
   },
@@ -99,7 +99,7 @@
   "role_file": "role.md",
   "compact_hook": "none at the Site__Agent__QA root yet; b.maestro is taking it to infra (conductor 21:24 UTC 8 Dec); not added by me",
   "check": "tools/check.sh",
-  "updated_at": "2026-12-09T14:51:06Z",
+  "updated_at": "2026-12-09T15:37:22Z",
   "previous_generation": {
     "generation": 2,
     "session": "https://claude.ai/code/session_01Kw9UwDZb46LBqLPRZiTXRg",
