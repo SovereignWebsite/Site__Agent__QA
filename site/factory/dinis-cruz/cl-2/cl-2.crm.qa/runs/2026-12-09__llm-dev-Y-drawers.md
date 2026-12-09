@@ -29,3 +29,15 @@ The run above was on the first Y (53e52ee). llm-dev gen 4 replaced it with 5d218
   - Long Feedback draft and Escape as before.
 
 No findings.
+
+## Y with Z (c2b4756, Site__Agent__LLM 1c254b4), run 2026-12-09T00:37:14Z, asked by llm-dev gen 5
+
+Z (Ask and Feedback on Admin pages for the owner only; Feedback's send code in crm/site/feedback-drawer.js; from 1100 px a drawer that would leave the page under 680 px lies over it) applied cleanly on A to X then Y 5d2183c (16 files, +473 -95).
+
+- Unit: **423 of 423**.
+- browser-admin-drawers (new in Z): passes once @axe-core/playwright 4.10.1 is on NODE_PATH (installed in my scratchpad only; without it the test says NOT RUN and exits 2). It covers no owner flag: no buttons; owner: Ask and Feedback shown, nothing else loaded before a press, Feedback names the owner; at 390, 900, 1440.
+- Pass: drawers, feedback, ux, routes, firstvisit, coldwalk, freshen-fails, two-writers, share-e2e and the usual set.
+- My walk updated for Z's 680 px rule (signed local 8a2269f on b91a541; patches/YZ-browser-qa-drawers-walk.patch) passes at all eight widths; at 1440 a drag to 514 still pushes (page 926 px); at 1100 it lies over the page.
+- Fail, not Z's: ask, ask-agent, design-fixes as before; ask-public (with axe) times out at the same step on Y alone and on Y with Z. On Y alone it also has one axe finding on /admin/how/ (aria-allowed-role, open panel), which Z clears.
+
+No findings.

@@ -1,0 +1,887 @@
+From 5f44a3714e8031df6c5c8115446561ab7016dcbb Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 9 Dec 2026 00:27:44 +0000
+Subject: [PATCH 1/2] crm/site: Ask and Feedback on Admin pages, owner only;
+ one Feedback send code (on Y)
+
+Dinis Cruz, 8 Dec 2026 23:51 UTC: yes to Ask and Feedback on Admin pages for the
+owner only, same drawer rules as Y. Designed by cl-2.crm.ux gen 4, 9 Dec 00:06 UTC.
+
+- owner-here.mjs: localStorage crm.owner-here, set by app.js while the owner has a
+  vault open, cleared in the demo, for a member or visitor, without a vault. It
+  hides two buttons; it protects nothing (said in the code).
+- feedback-drawer.js: Feedback's form and sending moved out of app.js, unchanged in
+  what it does; recipients and inbox read from beside the module (/app/).
+- admin-drawers.js and .css: on Admin pages, for the owner, Ask and Feedback
+  buttons; nothing loaded until pressed; same drawer slot (drawers.mjs). Feedback
+  says "Loading the feedback form..." and, if it cannot load, links to /app/.
+- Both name the page: "Admin, Requests (/admin/requests/)" in Ask's what is sent
+  and Feedback's Sent with it (feedback.mjs pageName; build-admin's crm-page meta).
+- build-admin writes the module line only once site/app/ holds admin-drawers.js,
+  so no page links to a file not yet deployed (check.sh's link check).
+- drawers.mjs (ux, carried into Z): from 1100 px a width that would leave the page
+  under 680 px lies over the page instead of being capped; max is 60%.
+- panel.mjs: Ask's answers list keeps aria-live polite without role=log (axe
+  aria-allowed-role on ol, from patch R).
+
+Tests: admin-drawers.test.mjs (6), drawers.test.mjs updated; 423 pass after
+build-site. browser-admin-drawers (new) passes at 390, 900, 1440; browser-drawers
+(updated for the 60% rule), feedback, ux, routes, firstvisit, two-writers,
+freshen-fails pass. browser-ask-public times out the same on Y without Z (its axe
+finding is gone with Z). tools/check.sh passes.
+
+Agent: cl-2.crm.llm-dev@dinis
+Claude-Session: https://claude.ai/code/session_01Kw9UwBpp3XgXNEHCAXG9D5
+Co-Authored-By: Claude <noreply@anthropic.com>
+---
+ crm/admin/pages.mjs                 |  10 ++-
+ crm/llm/panel.mjs                   |   2 +-
+ crm/scripts/build-admin.mjs         |   3 +-
+ crm/site/admin-drawers.css          |  32 +++++++++
+ crm/site/admin-drawers.js           | 107 ++++++++++++++++++++++++++++
+ crm/site/app.js                     |  85 ++--------------------
+ crm/site/drawers.mjs                |  10 +--
+ crm/site/feedback-drawer.js         |  96 +++++++++++++++++++++++++
+ crm/site/feedback.mjs               |  10 ++-
+ crm/site/owner-here.mjs             |  22 ++++++
+ crm/tests/BROWSER-TESTS.md          |   1 +
+ crm/tests/admin-drawers.test.mjs    |  59 +++++++++++++++
+ crm/tests/browser-admin-drawers.cjs | 105 +++++++++++++++++++++++++++
+ crm/tests/browser-drawers.cjs       |   5 +-
+ crm/tests/drawers.test.mjs          |  19 +++--
+ crm/tests/llm.test.mjs              |   2 +-
+ 16 files changed, 473 insertions(+), 95 deletions(-)
+ create mode 100644 crm/site/admin-drawers.css
+ create mode 100644 crm/site/admin-drawers.js
+ create mode 100644 crm/site/feedback-drawer.js
+ create mode 100644 crm/site/owner-here.mjs
+ create mode 100644 crm/tests/admin-drawers.test.mjs
+ create mode 100644 crm/tests/browser-admin-drawers.cjs
+
+diff --git a/crm/admin/pages.mjs b/crm/admin/pages.mjs
+index fdecdaf..547e4bb 100644
+--- a/crm/admin/pages.mjs
++++ b/crm/admin/pages.mjs
+@@ -30,8 +30,16 @@ const SOURCE = `${GH}/SovereignWebsite/Site__Tool__CRM/tree/dev/crm`;
+ // A commit not yet on any remote branch (build-admin's markUnpushed) is shown, not linked: GitHub has no page for it yet.
+ export const commitLink = (c) => c.pushed === false ? `<code>${esc(c.hash)}</code> <span class="muted">(not pushed)</span>` : `<a href="${esc(repoUrl(c.repo))}/commit/${esc(c.hash)}"><code>${esc(c.hash)}</code></a>`;
+ 
++// Admin pages (their mark starts "Admin") name themselves for Ask and Feedback ("Admin, Requests") and carry the one
++// module that shows those two to the owner only (crm/site/admin-drawers.js, patch Z): it adds nothing until pressed.
++// The module line is written only once the deployed app (site/app/) holds admin-drawers.js, so a page never links to a
++// file that is not there: build-admin says whether it does (setAdminDrawers).
++let ADMIN_DRAWERS = false;
++export function setAdminDrawers(on) { ADMIN_DRAWERS = !!on; }
++export const adminName = (mark, title) => (/^Admin · /.test(mark) ? mark.replace(/ · /g, ', ') : /^Admin\b/.test(title) ? 'Admin' : `Admin, ${title}`);
+ export function page({ path, title, description, mark, h1, next, body, wide = false, css = null, script = null }) {
+   const url = `${SITE}${path}`;
++  const admin = /^Admin\b/.test(String(mark || ''));
+   const t = `${title}: CRM`;
+   return `<!doctype html>
+ <html lang="en-GB">
+@@ -59,7 +67,7 @@ export function page({ path, title, description, mark, h1, next, body, wide = fa
+ <link rel="alternate" type="application/json" href="${path}index.json" title="Agent view (JSON, crm.view/1)">
+ <link rel="alternate" type="text/markdown" href="${path}index.md" title="Agent view (Markdown)">
+ <link rel="stylesheet" href="/policy/policy.css">
+-<link rel="stylesheet" href="/admin/admin.css">${css ? `\n<link rel="stylesheet" href="${css}">` : ''}${script ? `\n<script defer src="${script}"></script>` : ''}
++<link rel="stylesheet" href="/admin/admin.css">${css ? `\n<link rel="stylesheet" href="${css}">` : ''}${script ? `\n<script defer src="${script}"></script>` : ''}${admin ? `\n<meta name="crm-page" content="${esc(adminName(mark, title))}">${ADMIN_DRAWERS ? '\n<script type="module" src="/app/admin-drawers.js"></script>' : ''}` : ''}
+ </head>
+ <body>
+ <a class="skip" href="#main">Skip to content</a>
+diff --git a/crm/llm/panel.mjs b/crm/llm/panel.mjs
+index fabc49c..29e757a 100644
+--- a/crm/llm/panel.mjs
++++ b/crm/llm/panel.mjs
+@@ -50,7 +50,7 @@ export function mountAsk({ llm, provider, getView, noModelHint = '', usage = nul
+   const q = el('textarea', { id: 'ask-q', rows: '3', placeholder: 'Ask about this page, for example: summarise this, or what should I do next?', 'aria-label': 'Your question' });
+   const go = el('button', { type: 'submit', id: 'ask-go' }, 'Ask');
+   const stop = el('button', { type: 'button', class: 'quiet', id: 'ask-stop', hidden: true, onclick: () => controller?.abort() }, 'Stop');
+-  const answers = el('ol', { class: 'ask-answers', id: 'ask-answers', role: 'log', 'aria-live': 'polite', 'aria-label': 'Answers' }); // a screen reader hears each answer arrive (ux gen 3)
++  const answers = el('ol', { class: 'ask-answers', id: 'ask-answers', 'aria-live': 'polite', 'aria-label': 'Answers' }); // a screen reader hears each answer arrive (ux gen 3); a list keeps its own role (axe: role=log is not allowed on ol)
+   const total = el('p', { class: 'small muted', id: 'ask-total' });
+   const voicePick = el('select', { id: 'ask-voice', 'aria-label': 'Voice for reading aloud' });
+   const voiceNote = el('p', { class: 'small muted', id: 'ask-voice-note' });
+diff --git a/crm/scripts/build-admin.mjs b/crm/scripts/build-admin.mjs
+index f5cc961..cea7204 100644
+--- a/crm/scripts/build-admin.mjs
++++ b/crm/scripts/build-admin.mjs
+@@ -25,7 +25,7 @@ import { execFileSync } from 'node:child_process';
+ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+ import { dirname, join } from 'node:path';
+ import { fileURLToPath } from 'node:url';
+-import { renderPages } from '../admin/pages.mjs';
++import { renderPages, setAdminDrawers } from '../admin/pages.mjs';
+ import { guideViews } from '../admin/views.mjs';
+ import { declaredWiring, nameCheck, cleanup } from '../admin/map.mjs';
+ import { checkExperiment } from '../admin/workshop.mjs';
+@@ -492,6 +492,7 @@ export async function buildAdmin({ out = join(ROOT, 'crm/site-admin'), tool, con
+   // A commit no remote branch holds (this checkout's HEAD before a push) is not linked: GitHub answers 404 for it, and
+   // tools/check.sh, which builds these pages before the push, would fail its link check (keeper (2), 15:17 UTC).
+   markUnpushed([team, reposOut], { Site__Tool__CRM: site, Site__Agent__Conductor: conductor, Site__Agent__CRM: agentsCrm });
++  setAdminDrawers(existsSync(join(site, 'site/app/admin-drawers.js'))); // Ask and Feedback for the owner, once the deployed app has them (patch Z)
+   for (const [p, html] of Object.entries(renderPages({ team, repos: reposOut, decisions: decisionsOut, requests: reqOut, map: mapOut, pageRecords, workshop, people, otherKeys, at: new Date(now).toISOString().replace(/\.\d+Z$/, 'Z') }))) w(p, html);
+   // The guide is cl-1.crm.librarian's page, and so are its agent views (site/guide/index.{json,md}): read and carried as
+   // they are, never overwritten by a view scraped from its HTML; made from the page only when the site has neither
+diff --git a/crm/site/admin-drawers.css b/crm/site/admin-drawers.css
+new file mode 100644
+index 0000000..ea22be0
+--- /dev/null
++++ b/crm/site/admin-drawers.css
+@@ -0,0 +1,32 @@
++/* Ask and Feedback on the Admin pages (crm/site/admin-drawers.js, patch Z), loaded on the first press only: the drawer
++   slot's rules from /app/style.css (drawers.mjs), Ask's from ask-public.css and Feedback's from style.css, scoped to
++   the drawer so the page's own styles are untouched, with the app's colours as fallbacks.
++   By cl-2.crm.llm-dev@dinis, 9 Dec 2026. Apache-2.0. */
++@import url("ask-public.css");
++.drawer { --d-bg: var(--bg, #fbfaf7); --d-fg: var(--fg, #1d1d1b); --d-muted: var(--muted, #5d5c57); --d-line: var(--line, #e4e1d8); --d-accent: var(--accent, #2f6b4f); --d-warn: var(--warn, #a3401f); }
++@media (prefers-color-scheme: dark) { .drawer { --d-bg: var(--bg, #141513); --d-fg: var(--fg, #ecebe6); --d-muted: var(--muted, #a8a69e); --d-line: var(--line, #2c2d29); --d-accent: var(--accent, #7fc3a0); --d-warn: var(--warn, #e48a68); } }
++.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: var(--drawer-w, 420px); max-width: 100vw; overflow-y: auto; background: var(--d-bg); color: var(--d-fg); border-left: 1px solid var(--d-line); padding: 12px 16px 24px 20px; box-sizing: border-box; z-index: 20; box-shadow: -4px 0 16px rgba(0,0,0,.08); font: 15px/1.45 system-ui, sans-serif; text-align: left; }
++.drawer-grip { position: absolute; top: 0; bottom: 0; left: 0; width: 10px; cursor: ew-resize; touch-action: none; }
++.drawer-grip::after { content: ""; position: absolute; top: 50%; left: 3px; width: 4px; height: 48px; margin-top: -24px; border-radius: 2px; background: var(--d-line); }
++.drawer-grip:hover::after, .drawer-grip:focus-visible::after { background: var(--d-accent); }
++.drawer-grip:focus-visible { outline: 2px solid var(--d-accent); outline-offset: -2px; }
++/* From 1100 px, while the page keeps 680 px, the page moves aside by the drawer's width, and so do the two buttons. */
++body.drawer-push { padding-right: var(--drawer-w, 420px); }
++body.drawer-push #admin-drawers, body.drawer-push #admin-drawers-live { right: calc(var(--drawer-w, 420px) + 16px) !important; }
++@media (max-width: 640px) { .drawer { width: 100vw !important; border-left: 0; padding-left: 16px; } .drawer-grip { display: none; } body.drawer-sheet { overflow: hidden; } }
++/* Feedback in the slot */
++.fb-dialog a { color: var(--d-accent); }
++.fb-dialog h2 { margin-top: 4px; font-size: 18px; }
++.fb-dialog label { display: block; }
++.fb-dialog textarea, .fb-dialog input:not([type=file]) { font: inherit; width: 100%; box-sizing: border-box; padding: 8px; border: 1px solid var(--d-line); border-radius: 6px; background: var(--d-bg); color: var(--d-fg); }
++.fb-dialog button { font: inherit; min-height: 44px; padding: 4px 14px; border-radius: 6px; border: 1px solid var(--d-accent); background: var(--d-accent); color: var(--d-bg); cursor: pointer; }
++.fb-dialog button.quiet { background: transparent; color: var(--d-accent); }
++.fb-dialog .small { font-size: 13px; }
++.fb-dialog .muted { color: var(--d-muted); }
++.fb-dialog .warn { color: var(--d-warn); }
++.fb-dialog .fb-note { font-size: 15px; }
++.fb-zone { border: 2px dashed var(--d-line); border-radius: 8px; padding: 10px 12px; }
++.fb-zone.over { border-color: var(--d-accent); }
++.fb-thumbs { list-style: none; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
++.fb-thumb img { width: 120px; height: auto; border: 1px solid var(--d-line); border-radius: 4px; display: block; }
++.fb-dialog .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+diff --git a/crm/site/admin-drawers.js b/crm/site/admin-drawers.js
+new file mode 100644
+index 0000000..369282b
+--- /dev/null
++++ b/crm/site/admin-drawers.js
+@@ -0,0 +1,107 @@
++// Ask and Feedback on the Admin pages, for the owner only (patch Z; Dinis Cruz, 8 Dec 2026 23:51 UTC, yes; designed by
++// cl-2.crm.ux gen 4, 9 Dec 2026 00:06 UTC). build-admin adds this one same-origin module to each Admin page
++// (<script type="module" src="/app/admin-drawers.js">); the pages stay plain HTML and work fully without it.
++//   - Shown only when localStorage crm.owner-here is set (owner-here.mjs: the app sets it while the owner has a vault
++//     open). That flag HIDES the two buttons from others; it protects nothing, and nothing behind them needs it.
++//   - Loads nothing and sends nothing until a button is pressed: before that it only adds two buttons, styled through
++//     the CSSOM. The first press loads the drawer's stylesheet and that drawer's code from /app/, as ask-public.js does.
++//   - The same drawer slot and rules as the app (drawers.mjs): push from 1100 px while the page keeps 680 px, over the
++//     page 641 to 1099 px, a sheet up to 640 px; one at a time; Escape closes and focus goes back.
++//   - Both name the page: "Admin, Requests (/admin/requests/)", in Ask's "what is sent" and Feedback's "Sent with it".
++// By cl-2.crm.llm-dev@dinis, 9 Dec 2026. Apache-2.0.
++import { here } from './owner-here.mjs';
++
++const HERE = new URL('.', import.meta.url); // /app/
++const MAX_TEXT = 12000;
++
++// The page as it names itself: build-admin writes <meta name="crm-page" content="Admin, Requests">.
++export function pageOf(doc = globalThis.document, loc = globalThis.location) {
++  const name = doc.querySelector('meta[name="crm-page"]')?.content || doc.title.replace(/: CRM$/, '') || 'Admin';
++  return { name, path: loc.pathname };
++}
++export const pageLabel = (p) => `${p.name} (${p.path})`;
++
++// What Ask reads: the page's agent view (index.json) when there is one, else the text of <main>; titled with the page's name.
++export function viewOf(json, doc, page) {
++  const title = pageLabel(page);
++  let text = '';
++  if (json && json.schema === 'crm.view/1') text = typeof json.data?.text === 'string' ? json.data.text : JSON.stringify(json.data ?? {});
++  else { const main = doc.querySelector('main') || doc.body; text = (main?.innerText || main?.textContent || '').replace(/\n{3,}/g, '\n\n').trim(); }
++  return { title, vault: `none: ${title}, a page of this site`, confidential: false, records: text ? [{ kind: 'page', data: text.slice(0, MAX_TEXT) }] : [] };
++}
++
++const BTN = { font: 'inherit', fontSize: '15px', padding: '8px 16px', minHeight: '44px', borderRadius: '999px', border: '1px solid currentColor', background: 'Canvas', color: 'CanvasText', cursor: 'pointer' };
++
++export function install({ doc = globalThis.document, store = globalThis.localStorage } = {}) {
++  if (!doc?.body || !here(store) || doc.getElementById('admin-drawers')) return null; // the owner only, once per page
++  const page = pageOf(doc);
++  const bar = doc.createElement('div');
++  bar.id = 'admin-drawers';
++  Object.assign(bar.style, { position: 'fixed', right: '16px', bottom: '16px', zIndex: '19', display: 'flex', gap: '8px' });
++  const ask = doc.createElement('button'), fb = doc.createElement('button');
++  ask.type = fb.type = 'button';
++  ask.id = 'ask-toggle'; ask.textContent = 'Ask'; ask.setAttribute('aria-controls', 'ask'); ask.setAttribute('aria-expanded', 'false');
++  ask.title = 'Ask a model about this page (the model in your browser, on this device)';
++  fb.id = 'fb-open'; fb.textContent = 'Feedback'; fb.setAttribute('aria-controls', 'fb-dialog'); fb.setAttribute('aria-expanded', 'false');
++  for (const b of [ask, fb]) Object.assign(b.style, BTN);
++  const live = doc.createElement('p');
++  live.id = 'admin-drawers-live'; live.setAttribute('role', 'status');
++  Object.assign(live.style, { position: 'fixed', right: '16px', bottom: '68px', zIndex: '19', margin: '0', maxWidth: 'min(420px, calc(100vw - 32px))', background: 'Canvas', color: 'CanvasText', padding: '0 4px' });
++  const aside = doc.createElement('aside');
++  aside.id = 'ask'; aside.className = 'ask'; aside.hidden = true; aside.setAttribute('aria-label', 'Ask a model about this page');
++  bar.append(ask, fb);
++  doc.body.append(live, bar, aside);
++
++  let base = null; // the stylesheet and the drawer slot's keys, once
++  const loadBase = () => (base ??= (async () => {
++    const css = doc.createElement('link'); css.rel = 'stylesheet'; css.href = new URL('admin-drawers.css', HERE).href;
++    const ready = new Promise((ok) => { css.onload = ok; css.onerror = ok; });
++    doc.head.append(css);
++    const DR = await import(new URL('drawers.mjs', HERE).href);
++    DR.installDrawerKeys();
++    await ready;
++    return DR;
++  })());
++
++  // Ask: the first press loads the panel (ask.js); then mountAsk owns the button.
++  let asking = null;
++  async function firstAsk() {
++    ask.removeEventListener('click', firstAsk);
++    ask.disabled = true; ask.textContent = 'Loading...';
++    asking ??= (async () => {
++      const DR = await loadBase();
++      let json = null;
++      try { const r = await fetch(new URL('index.json', location.href), { credentials: 'omit', cache: 'no-cache' }); if (r.ok) json = await r.json(); } catch {}
++      const view = viewOf(json, doc, page);
++      const { mountAsk } = await import(new URL('ask.js', HERE).href);
++      return mountAsk({ getView: () => view, onOpen: () => DR.drawerOpened('ask', aside, () => a.close({ focus: true })), onClose: () => DR.drawerClosed('ask') });
++    })();
++    let a = null;
++    try { a = await asking; } catch {}
++    ask.disabled = false; ask.textContent = 'Ask';
++    if (a) a.open();
++    else { asking = null; ask.textContent = 'Ask (could not load)'; ask.addEventListener('click', firstAsk); }
++  }
++  ask.addEventListener('click', firstAsk);
++
++  // Feedback: the shared form (feedback-drawer.js), loaded on the first press; a second press closes it.
++  let FBD = null;
++  fb.addEventListener('click', async () => {
++    if (FBD?.isOpen()) { FBD.close(); return; }
++    if (!FBD) {
++      fb.disabled = true; live.textContent = 'Loading the feedback form...';
++      try { await loadBase(); FBD = await import(new URL('feedback-drawer.js', HERE).href); live.textContent = ''; }
++      catch {
++        live.textContent = '';
++        const a = doc.createElement('a'); a.href = '/app/'; a.textContent = 'Open it in the app';
++        live.append(`Feedback could not load here. `, a, `, and say it is about ${pageLabel(page)}.`);
++      }
++      fb.disabled = false;
++      if (!FBD) return;
++    }
++    FBD.openFeedback(fb, { profile: 'owner', page });
++  });
++  return bar;
++}
++
++if (globalThis.document && !globalThis.__ADMIN_DRAWERS_NO_AUTO__) install();
+diff --git a/crm/site/app.js b/crm/site/app.js
+index c2e4aa5..38954b1 100644
+--- a/crm/site/app.js
++++ b/crm/site/app.js
+@@ -22,7 +22,8 @@ import { boardMigration, boardLayout, TASK_STAGES, joinCode, newTaskFiles, editT
+ import * as BI from './board-items.mjs'; // board items read the same under both layouts (board/1)
+ import * as FV from './firstvisit.mjs'; // the first visit: profile, menu, welcome, Next for you (org-task0064)
+ import * as FB_ from './feedback.mjs'; // Feedback with pasted screenshots (org-task0089)
+-import * as SEAL from './feedback-seal.mjs'; // its envelope to many recipients (vault-app)
++import * as FBD from './feedback-drawer.js'; // Feedback in the drawer slot, its form and sending (shared with Admin pages, patch Z)
++import * as OWNER from './owner-here.mjs'; // crm.owner-here: Ask and Feedback shown on Admin pages to the owner (hides, never protects)
+ import * as AV from './agentview.mjs'; // the one queue, and each page's agent view in the order an agent reads it (org-task0079)
+ import * as JN from './join.mjs'; // the self-serve join on You: Send my key, Show it is you, Waiting, Ready (org-task0063)
+ import * as DV from './devices.mjs'; // Your devices on You: add your iPhone's key from its picture (org-task0066)
+@@ -2094,6 +2095,7 @@ async function route() {
+   const [path, part] = path0.split('#');
+   const [, page, id] = path.split('/');
+   noteDemoMember(query); drawDemoBand(); showName(); // the demo as a member, across pages (org-task0085)
++  OWNER.sync(localStorage, { mode: MODE, profile: MODE === 'vault' ? profile() : '', vaultId: VAULT_ID }); // Admin pages' Ask and Feedback: the owner's open vault only; hides, never protects (patch Z)
+   applyUxLook(); // the person's design and theme, unless this browser chose one (org-task0044)
+   const viewKind = new URLSearchParams(query || '').get('view') || (NO_HUMAN_PAGE.includes(page) ? 'md' : null);
+   // The role decides what may appear, menu and route alike (cl-1.crm.design after walk 17): a member's barred page is an
+@@ -2154,86 +2156,13 @@ document.addEventListener('click', (e) => {
+ });
+ $('#menu-toggle')?.addEventListener('click', () => document.body.classList.toggle('menu-open'));
+ // ===== Feedback with pasted screenshots (org-task0089; cl-1.crm.design's spec; Dinis Cruz, 2 Dec 2026) =====
+-// A Feedback button in the header on every page (on phones: the drawer's last item and a small fixed button), opening a
+-// dialog: the words, Dinis's note above the screenshots, up to three pictures shrunk in the browser, who it goes to, and
+-// the "Sent with it" line. Sending (vault-app's feedback-seal.mjs, agreed 2 Dec 14:04 UTC): signed with this browser's
+-// key as Requests is, sealed once to every key in feedback/recipients.json (envelope v3), appended to the lane in
+-// send/inbox.json, whose own recipient is never used. Where either file is missing nothing is sent, and the page says so.
+-async function fbSetup() {
+-  try {
+-    const [r, c] = await Promise.all([fetch('feedback/recipients.json', { cache: 'no-store' }), fetch('send/inbox.json', { cache: 'no-store' })]);
+-    if (!r.ok || !c.ok) return null;
+-    const recipients = ((await r.json()).recipients || []).filter((x) => x?.encrypt), cfg = await c.json();
+-    return recipients.length && cfg?.endpoint && cfg?.vault_id && cfg?.append_token ? { recipients, cfg } : null;
+-  } catch { return null; }
+-}
+-async function fbTransport(setup, message) {
+-  const fit = SEAL.picturesFit(FB.pictures.map((p) => p.bytes)); if (!fit.ok) throw new Error(fit.why);
+-  const id = await existingIdentity().catch(() => null);
+-  if (!id) throw new Error("make your key on You first: feedback is signed with this browser's key");
+-  const items_json = JSON.stringify(message);
+-  const sig = FB_.b64(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, id.sign, new TextEncoder().encode(items_json)));
+-  const request = FB_.signedRequest({ message, sig, bundle: id.bundle, site: location.origin, at: new Date().toISOString() });
+-  const { payload } = await SEAL.sealToMany(setup.recipients, JSON.stringify(request)); // err.tooBig carries its own words
+-  const { endpoint, vault_id, append_token } = setup.cfg;
+-  const res = await fetch(`${endpoint}/api/vault/append/write/${encodeURIComponent(vault_id)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ append_token, payload }) }).catch(() => { throw new Error('the inbox could not be reached. Check you are online'); });
+-  if (!res.ok) throw new Error(res.status === 413 ? 'too big for one message. Remove a picture or use a smaller one' : res.status === 507 ? 'the inbox is full until it is read' : `the inbox answered ${res.status}`);
+-}
+-const FB = { pictures: [], opener: null };
++// A Feedback button in the header on every page (on phones: the Menu's last item), opening Feedback in the drawer slot.
++// The form and its sending live in feedback-drawer.js, shared with the Admin pages (patch Z).
+ addHTML($('#ask-toggle'), 'afterend', ' <button type="button" id="fb-open" class="quiet small fb-btn" data-fb-open aria-controls="fb-dialog" aria-expanded="false">Feedback</button>');
+ // No floating Feedback button (cl-4.crm.design, 3 Dec 2026): on phones (up to 640 px) Feedback is the Menu's last item.
+ const fbPeopleOnly = () => MODE === 'vault' && ((CRM_MANIFEST?.access ?? 'people') === 'people' || CRM_MANIFEST?.confidential === true);
+-async function fbVersion() { try { const v = (await (await fetch('/version.json', { cache: 'no-store' })).json()).commit; return /^[A-Za-z0-9._-]{1,32}$/.test(v || '') ? v : 'unknown'; } catch { return 'unknown'; } } // the commit, as me.js and observe.js read it
+-const fbLive = (t) => { const el = $('#fb-live'); if (el) el.textContent = t; };
+-function fbThumbs() {
+-  setHTML($('#fb-thumbs'), FB.pictures.map(FB_.thumbHtml).join(''));
+-  $('#fb-count').textContent = `${FB.pictures.length} of ${FB_.MAX_PICTURES}`;
+-}
+-async function fbAdd(files) {
+-  for (const f of files) {
+-    if (FB.pictures.length >= FB_.MAX_PICTURES) { fbLive(`At most ${FB_.MAX_PICTURES} screenshots.`); return; }
+-    try { const s = await FB_.shrink(f); if (!FB_.fitsTogether(FB.pictures.map((x) => x.bytes), s.bytes)) { URL.revokeObjectURL(s.url); fbLive(FB_.TOO_LARGE_TOGETHER); return; } FB.pictures.push({ ...s, alt: '' }); fbThumbs(); fbLive(`Screenshot added (${FB.pictures.length} of ${FB_.MAX_PICTURES})`); }
+-    catch (e) { fbLive(e.message === FB_.TOO_LARGE ? FB_.TOO_LARGE : 'That is not a picture this page can read.'); }
+-  }
+-}
+-async function openFeedback(opener) {
+-  $('#fb-dialog')?.remove(); FB.pictures = []; FB.opener = opener || document.activeElement;
+-  const context = FB_.sentWith({ hash: location.hash, version: 'checking…', width: innerWidth, height: innerHeight, dark: matchMedia('(prefers-color-scheme: dark)').matches || ['night', 'map'].includes(document.documentElement.dataset.theme), profile: profile(), at: new Date().toISOString() });
+-  addHTML(document.body, 'beforeend', FB_.dialogHtml({ peopleOnly: fbPeopleOnly(), context, draft: FB_.readDraft(sessionStorage) }));
+-  const dlg = $('#fb-dialog');
+-  // In the drawer slot (not modal): closing removes it, keeps the draft for this tab, and gives focus back to the opener.
+-  const closeFb = () => { if (!dlg.isConnected) return; DR.drawerClosed('feedback'); $('#fb-open')?.setAttribute('aria-expanded', 'false'); dlg.dispatchEvent(new Event('close')); };
+-  dlg.close = closeFb; DR.drawerOpened('feedback', dlg, closeFb); $('#fb-open')?.setAttribute('aria-expanded', 'true'); $('#fb-text').focus();
+-  dlg.addEventListener('submit', (e) => e.preventDefault());
+-  fbVersion().then((v) => { context.version = v; const w = $('#fb-with'); if (w) w.textContent = FB_.sentWithLine(context); });
+-  const setupP = fbSetup(); setupP.then((s) => { const t = $('#fb-to'); if (t && s) t.textContent = FB_.recipientsLine(s.recipients); });
+-  dlg.addEventListener('close', () => { dlg.remove(); FB.pictures = []; const o = FB.opener, seen = (el) => !!el?.getClientRects?.().length; (seen(o) ? o : [$('#menu-toggle')].find(seen))?.focus?.(); }); // from the drawer, which closes: back to the menu button
+-  $('#fb-text').addEventListener('input', (e) => FB_.keepDraft(sessionStorage, e.target.value));
+-  dlg.addEventListener('paste', (e) => { const f = [...(e.clipboardData?.items || [])].filter((i) => i.kind === 'file' && /^image\//.test(i.type)).map((i) => i.getAsFile()).filter(Boolean); if (f.length) { e.preventDefault(); fbAdd(f); } });
+-  const zone = $('#fb-zone');
+-  zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('over'); });
+-  zone.addEventListener('dragleave', () => zone.classList.remove('over'));
+-  zone.addEventListener('drop', (e) => { e.preventDefault(); zone.classList.remove('over'); fbAdd([...(e.dataTransfer?.files || [])]); });
+-  $('#fb-choose').addEventListener('click', () => $('#fb-file').click());
+-  $('#fb-file').addEventListener('change', (e) => { fbAdd([...(e.target.files || [])]); e.target.value = ''; });
+-  dlg.addEventListener('click', (e) => {
+-    const rm = e.target.closest('[data-fb-remove]'); if (rm) { const i = +rm.dataset.fbRemove; URL.revokeObjectURL(FB.pictures[i]?.url || ''); FB.pictures.splice(i, 1); fbThumbs(); fbLive(`Screenshot removed (${FB.pictures.length} of ${FB_.MAX_PICTURES})`); return; }
+-    if (e.target.closest('#fb-cancel, #fb-close')) dlg.close();
+-  });
+-  dlg.addEventListener('input', (e) => { const a = e.target.closest('[data-fb-alt]'); if (a && FB.pictures[+a.dataset.fbAlt]) FB.pictures[+a.dataset.fbAlt].alt = a.value; });
+-  $('#fb-send').addEventListener('click', async (ev) => {
+-    let msg; try { msg = FB_.feedbackMessage({ text: $('#fb-text').value, pictures: FB.pictures, context, from: me() }); } catch (e) { fbLive(e.message.replace(/^./, (c) => c.toUpperCase()) + '.'); $('#fb-text').focus(); return; }
+-    const setup = await setupP;
+-    if (!setup) { fbLive('Not sent: feedback is still being set up. Your words and pictures are kept here; use Requests on You meanwhile.'); return; }
+-    ev.target.disabled = true; fbLive('Signing, sealing and sending…');
+-    try {
+-      await fbTransport(setup, msg);
+-      FB_.noteSent(localStorage, { text: msg.text, pictures: msg.pictures.length, at: new Date().toISOString() }); FB_.keepDraft(sessionStorage, '');
+-      setHTML($('#fb-form'), FB_.sentHtml()); $('#fb-close').focus();
+-    } catch (e) { ev.target.disabled = false; fbLive(`Not sent: ${e.message}. Everything is kept; press Send to try again.`); }
+-  });
+-}
+-document.addEventListener('click', (e) => { const b = e.target.closest?.('[data-fb-open]'); if (!b) return; document.body.classList.remove('menu-open'); if (DR.openName() === 'feedback') $('#fb-dialog')?.close(); else openFeedback(b); }); // pressing Feedback again closes it
++const openFeedback = (opener) => FBD.openFeedback(opener, { profile: profile(), peopleOnly: fbPeopleOnly(), from: me(), fallback: () => $('#menu-toggle') });
++document.addEventListener('click', (e) => { const b = e.target.closest?.('[data-fb-open]'); if (!b) return; document.body.classList.remove('menu-open'); if (FBD.isOpen()) FBD.close(); else openFeedback(b); }); // pressing Feedback again closes it
+ // More, as a dropdown (org-task0087): the button opens and closes its panel; Esc, a click outside and choosing an item
+ // close it, and focus goes back to the button (except when an item was chosen: the page then takes focus).
+ function moreOpen(open, { focus = false } = {}) {
+diff --git a/crm/site/drawers.mjs b/crm/site/drawers.mjs
+index 38f48cc..3692b7d 100644
+--- a/crm/site/drawers.mjs
++++ b/crm/site/drawers.mjs
+@@ -1,7 +1,7 @@
+ // Ask and Feedback as right-hand drawers, one open at a time, pushing the page aside (Dinis Cruz, 8 Dec 2026
+ // 23:51 UTC, "1 push, yes": the drawers push the page on wide screens), as cl-2.crm.ux gen 4 recorded it (flows
+ // section 15, Site__Agent__UX bd79cda; width rule of section 3, 8ca681d): from 1100 px the drawer pushes the page aside
+-// and the page keeps 680 px or more; 641 to 1099 px it lies over the page; up to 640 px a full-width sheet with the
++// while the page keeps 680 px or more, and a wider one lies over it; 641 to 1099 px it lies over the page; up to 640 px a full-width sheet with the
+ // page's scroll locked. It opens at 420 px; a width the person dragged wins; a grip on the left edge (pointer, and keys: Left and Right 20 px, Home and End), between 320 px and 60%
+ // of the window, the width kept per drawer in this browser only; Escape closes, focus returns to the control that
+ // opened it. No HTML is written here: elements are made with createElement (Trusted Types).
+@@ -9,8 +9,10 @@
+ export const MIN = 320, STEP = 20, PHONE = 640, PUSH = 1100, PAGE_KEEPS = 680, DEFAULT = 420;
+ export const isSheet = (vw) => vw <= PHONE;
+ export const isPush = (vw) => vw >= PUSH;
+-export const mode = (vw) => (isSheet(vw) ? 'sheet' : isPush(vw) ? 'push' : 'overlay');
+-export const maxWidth = (vw) => Math.max(MIN, Math.min(Math.floor(vw * 0.6), isPush(vw) ? vw - PAGE_KEEPS : Infinity));
++// From 1100 px the drawer pushes only while the page keeps 680 px: a wider drawer (dragged, or kept from before) lies
++// over the page instead of being cut short (ux gen 4, 9 Dec 2026 00:06 UTC, carried into patch Z).
++export const mode = (vw, w = DEFAULT) => (isSheet(vw) ? 'sheet' : isPush(vw) && vw - w >= PAGE_KEEPS ? 'push' : 'overlay');
++export const maxWidth = (vw) => Math.max(MIN, Math.floor(vw * 0.6));
+ export const clamp = (w, vw) => Math.min(maxWidth(vw), Math.max(MIN, Math.round(Number(w) || 0)));
+ // The width a drawer opens at: the dragged one if kept, else 420 px, within the limits.
+ export function widthFor(vw, saved = null) {
+@@ -37,7 +39,7 @@ export const openName = () => current?.name || null;
+ 
+ // Lays out an open drawer: its width, and the page pushed aside by it (or locked behind a sheet on phones).
+ function apply(doc, el, w, vw) {
+-  const m = mode(vw);
++  const m = mode(vw, w);
+   el.style.width = m === 'sheet' ? '' : `${w}px`;
+   doc.body.style.setProperty('--drawer-w', m === 'push' ? `${w}px` : '0px');
+   doc.body.classList.add('drawer-open'); doc.body.classList.toggle('drawer-sheet', m === 'sheet'); doc.body.classList.toggle('drawer-push', m === 'push');
+diff --git a/crm/site/feedback-drawer.js b/crm/site/feedback-drawer.js
+new file mode 100644
+index 0000000..7064173
+--- /dev/null
++++ b/crm/site/feedback-drawer.js
+@@ -0,0 +1,96 @@
++// Feedback in the drawer slot, shared by the app (/app/) and the Admin pages (patch Z; cl-2.crm.ux gen 4, 9 Dec 2026
++// 00:06 UTC: one send code for both). Moved here unchanged in what it does from app.js (org-task0089; cl-1.crm.design's
++// spec; Dinis Cruz, 2 Dec 2026): the words, Dinis's note above the screenshots, up to three pictures shrunk in the
++// browser, who it goes to, and the "Sent with it" line. Sending (vault-app's feedback-seal.mjs, agreed 2 Dec 14:04 UTC):
++// signed with this browser's key as Requests is, sealed once to every key in feedback/recipients.json (envelope v3),
++// appended to the lane in send/inbox.json, whose own recipient is never used. Where either file is missing nothing is
++// sent, and the page says so. Both files are read from beside this module (/app/), whichever page loaded it.
++import * as FB_ from './feedback.mjs';
++import * as SEAL from './feedback-seal.mjs';
++import * as DR from './drawers.mjs';
++import { existingIdentity } from './pki.js';
++import { setHTML, addHTML } from './tt.mjs';
++
++const HERE = new URL('.', import.meta.url);
++
++export async function fbSetup() {
++  try {
++    const [r, c] = await Promise.all([fetch(new URL('feedback/recipients.json', HERE), { cache: 'no-store' }), fetch(new URL('send/inbox.json', HERE), { cache: 'no-store' })]);
++    if (!r.ok || !c.ok) return null;
++    const recipients = ((await r.json()).recipients || []).filter((x) => x?.encrypt), cfg = await c.json();
++    return recipients.length && cfg?.endpoint && cfg?.vault_id && cfg?.append_token ? { recipients, cfg } : null;
++  } catch { return null; }
++}
++export async function fbTransport(setup, message, pictures) {
++  const fit = SEAL.picturesFit(pictures.map((p) => p.bytes)); if (!fit.ok) throw new Error(fit.why);
++  const id = await existingIdentity().catch(() => null);
++  if (!id) throw new Error("make your key on You first: feedback is signed with this browser's key");
++  const items_json = JSON.stringify(message);
++  const sig = FB_.b64(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, id.sign, new TextEncoder().encode(items_json)));
++  const request = FB_.signedRequest({ message, sig, bundle: id.bundle, site: location.origin, at: new Date().toISOString() });
++  const { payload } = await SEAL.sealToMany(setup.recipients, JSON.stringify(request)); // err.tooBig carries its own words
++  const { endpoint, vault_id, append_token } = setup.cfg;
++  const res = await fetch(`${endpoint}/api/vault/append/write/${encodeURIComponent(vault_id)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ append_token, payload }) }).catch(() => { throw new Error('the inbox could not be reached. Check you are online'); });
++  if (!res.ok) throw new Error(res.status === 413 ? 'too big for one message. Remove a picture or use a smaller one' : res.status === 507 ? 'the inbox is full until it is read' : `the inbox answered ${res.status}`);
++}
++
++const FB = { pictures: [], opener: null };
++const $ = (s) => document.querySelector(s);
++async function fbVersion() { try { const v = (await (await fetch('/version.json', { cache: 'no-store' })).json()).commit; return /^[A-Za-z0-9._-]{1,32}$/.test(v || '') ? v : 'unknown'; } catch { return 'unknown'; } } // the commit, as me.js and observe.js read it
++const fbLive = (t) => { const el = $('#fb-live'); if (el) el.textContent = t; };
++function fbThumbs() {
++  setHTML($('#fb-thumbs'), FB.pictures.map(FB_.thumbHtml).join(''));
++  $('#fb-count').textContent = `${FB.pictures.length} of ${FB_.MAX_PICTURES}`;
++}
++async function fbAdd(files) {
++  for (const f of files) {
++    if (FB.pictures.length >= FB_.MAX_PICTURES) { fbLive(`At most ${FB_.MAX_PICTURES} screenshots.`); return; }
++    try { const s = await FB_.shrink(f); if (!FB_.fitsTogether(FB.pictures.map((x) => x.bytes), s.bytes)) { URL.revokeObjectURL(s.url); fbLive(FB_.TOO_LARGE_TOGETHER); return; } FB.pictures.push({ ...s, alt: '' }); fbThumbs(); fbLive(`Screenshot added (${FB.pictures.length} of ${FB_.MAX_PICTURES})`); }
++    catch (e) { fbLive(e.message === FB_.TOO_LARGE ? FB_.TOO_LARGE : 'That is not a picture this page can read.'); }
++  }
++}
++
++export const isOpen = () => DR.openName() === 'feedback';
++export const close = () => $('#fb-dialog')?.close();
++
++// Opens Feedback in the drawer slot. page: { name, path } on a static page (named in "Sent with it"), else the route
++// (location.hash) is named. profile, peopleOnly and from come from the page that opens it; fallback: where focus goes
++// when the opener has gone (the app's menu button).
++export function openFeedback(opener, { profile = '', peopleOnly = false, from = '', page = null, fallback = null } = {}) {
++  $('#fb-dialog')?.remove(); FB.pictures = []; FB.opener = opener || document.activeElement;
++  const context = FB_.sentWith({ hash: location.hash, page, version: 'checking…', width: innerWidth, height: innerHeight, dark: matchMedia('(prefers-color-scheme: dark)').matches || ['night', 'map'].includes(document.documentElement.dataset.theme), profile, at: new Date().toISOString() });
++  addHTML(document.body, 'beforeend', FB_.dialogHtml({ peopleOnly, context, draft: FB_.readDraft(sessionStorage) }));
++  const dlg = $('#fb-dialog');
++  // In the drawer slot (not modal): closing removes it, keeps the draft for this tab, and gives focus back to the opener.
++  const closeFb = () => { if (!dlg.isConnected) return; DR.drawerClosed('feedback'); $('#fb-open')?.setAttribute('aria-expanded', 'false'); dlg.dispatchEvent(new Event('close')); };
++  dlg.close = closeFb; DR.drawerOpened('feedback', dlg, closeFb); $('#fb-open')?.setAttribute('aria-expanded', 'true'); $('#fb-text').focus();
++  dlg.addEventListener('submit', (e) => e.preventDefault());
++  fbVersion().then((v) => { context.version = v; const w = $('#fb-with'); if (w) w.textContent = FB_.sentWithLine(context); });
++  const setupP = fbSetup(); setupP.then((s) => { const t = $('#fb-to'); if (t && s) t.textContent = FB_.recipientsLine(s.recipients); });
++  dlg.addEventListener('close', () => { dlg.remove(); FB.pictures = []; const o = FB.opener, seen = (el) => !!el?.getClientRects?.().length; (seen(o) ? o : [fallback?.()].find(seen))?.focus?.(); }); // from the drawer, which closes: back to the menu button
++  $('#fb-text').addEventListener('input', (e) => FB_.keepDraft(sessionStorage, e.target.value));
++  dlg.addEventListener('paste', (e) => { const f = [...(e.clipboardData?.items || [])].filter((i) => i.kind === 'file' && /^image\//.test(i.type)).map((i) => i.getAsFile()).filter(Boolean); if (f.length) { e.preventDefault(); fbAdd(f); } });
++  const zone = $('#fb-zone');
++  zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('over'); });
++  zone.addEventListener('dragleave', () => zone.classList.remove('over'));
++  zone.addEventListener('drop', (e) => { e.preventDefault(); zone.classList.remove('over'); fbAdd([...(e.dataTransfer?.files || [])]); });
++  $('#fb-choose').addEventListener('click', () => $('#fb-file').click());
++  $('#fb-file').addEventListener('change', (e) => { fbAdd([...(e.target.files || [])]); e.target.value = ''; });
++  dlg.addEventListener('click', (e) => {
++    const rm = e.target.closest('[data-fb-remove]'); if (rm) { const i = +rm.dataset.fbRemove; URL.revokeObjectURL(FB.pictures[i]?.url || ''); FB.pictures.splice(i, 1); fbThumbs(); fbLive(`Screenshot removed (${FB.pictures.length} of ${FB_.MAX_PICTURES})`); return; }
++    if (e.target.closest('#fb-cancel, #fb-close')) dlg.close();
++  });
++  dlg.addEventListener('input', (e) => { const a = e.target.closest('[data-fb-alt]'); if (a && FB.pictures[+a.dataset.fbAlt]) FB.pictures[+a.dataset.fbAlt].alt = a.value; });
++  $('#fb-send').addEventListener('click', async (ev) => {
++    let msg; try { msg = FB_.feedbackMessage({ text: $('#fb-text').value, pictures: FB.pictures, context, from }); } catch (e) { fbLive(e.message.replace(/^./, (c) => c.toUpperCase()) + '.'); $('#fb-text').focus(); return; }
++    const setup = await setupP;
++    if (!setup) { fbLive('Not sent: feedback is still being set up. Your words and pictures are kept here; use Requests on You meanwhile.'); return; }
++    ev.target.disabled = true; fbLive('Signing, sealing and sending…');
++    try {
++      await fbTransport(setup, msg, FB.pictures);
++      FB_.noteSent(localStorage, { text: msg.text, pictures: msg.pictures.length, at: new Date().toISOString() }); FB_.keepDraft(sessionStorage, '');
++      setHTML($('#fb-form'), FB_.sentHtml()); $('#fb-close').focus();
++    } catch (e) { ev.target.disabled = false; fbLive(`Not sent: ${e.message}. Everything is kept; press Send to try again.`); }
++  });
++  return dlg;
++}
+diff --git a/crm/site/feedback.mjs b/crm/site/feedback.mjs
+index 12a61ed..d895a6f 100644
+--- a/crm/site/feedback.mjs
++++ b/crm/site/feedback.mjs
+@@ -27,8 +27,14 @@ export function safeRoute(hash) {
+   return keep && /^(member|owner)$/.test(keep) ? `${clean}?demo=${keep}` : clean;
+ }
+ // What goes with the message, shown read-only before sending: never vault content, keys, tokens or contact ids.
+-export function sentWith({ hash, version = 'unknown', width = 0, height = 0, dark = false, profile = '', at = new Date().toISOString() }) {
+-  return { route: safeRoute(hash), version: String(version).slice(0, 60), screen: `${Math.round(width)}x${Math.round(height)}`, theme: dark ? 'dark' : 'light', profile: String(profile).replace(/[^a-z]/g, '').slice(0, 20), at: String(at).replace(/\.\d+Z$/, 'Z') };
++// A static page (an Admin page, patch Z) names itself instead of a route: "Admin, Requests (/admin/requests/)".
++export function pageName(page) {
++  const name = String(page?.name || '').replace(/[^A-Za-z0-9 ,.'&-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 60);
++  const path = String(page?.path || '').replace(/[^/A-Za-z0-9._-]/g, '').slice(0, 80);
++  return name && path ? `${name} (${path})` : path || name || null;
++}
++export function sentWith({ hash, page = null, version = 'unknown', width = 0, height = 0, dark = false, profile = '', at = new Date().toISOString() }) {
++  return { route: (page && pageName(page)) || safeRoute(hash), version: String(version).slice(0, 60), screen: `${Math.round(width)}x${Math.round(height)}`, theme: dark ? 'dark' : 'light', profile: String(profile).replace(/[^a-z]/g, '').slice(0, 20), at: String(at).replace(/\.\d+Z$/, 'Z') };
+ }
+ export const sentWithLine = (c) => `Page ${c.route} · version ${c.version} · screen ${c.screen} · ${c.theme} · ${c.profile || 'visitor'} · ${c.at.replace('T', ' ').slice(0, 16)} UTC`;
+ 
+diff --git a/crm/site/owner-here.mjs b/crm/site/owner-here.mjs
+new file mode 100644
+index 0000000..6f3c425
+--- /dev/null
++++ b/crm/site/owner-here.mjs
+@@ -0,0 +1,22 @@
++// The owner flag for Admin pages (patch Z; Dinis Cruz, 8 Dec 2026 23:51 UTC, yes to Ask and Feedback on Admin pages for
++// the owner only; cl-2.crm.ux gen 4, 9 Dec 2026 00:06 UTC). The app sets localStorage crm.owner-here to the open
++// vault's id while its owner has it open, and clears it on lock, on leaving the vault, in the demo and for a visitor or
++// member. Admin pages are static and read only this flag to decide whether to show Ask and Feedback.
++//
++// IT HIDES, IT NEVER PROTECTS. Anyone can set this flag in their own browser. It only keeps two buttons off the pages
++// of people who are not the owner; nothing behind them is secret (Ask reads the page's own public text; Feedback is
++// signed with this browser's key and sealed, as in the app). Never gate data, a write or a key on it.
++
++export const KEY = 'crm.owner-here';
++const ID = /^[A-Za-z0-9._-]{1,80}$/;
++
++// After every route in the app: set while the owner has a real vault open, removed otherwise.
++export function sync(store, { mode = 'demo', profile = '', vaultId = null } = {}) {
++  const id = mode === 'vault' && profile === 'owner' && ID.test(String(vaultId || '')) ? String(vaultId) : null;
++  try { if (id) { if (store?.getItem(KEY) !== id) store?.setItem(KEY, id); } else store?.removeItem(KEY); } catch { /* private window: no flag, no buttons */ }
++  return id;
++}
++// On an Admin page: the vault id when the flag is there and well formed, else null.
++export function here(store) {
++  try { const v = store?.getItem(KEY); return v && ID.test(v) ? v : null; } catch { return null; }
++}
+diff --git a/crm/tests/BROWSER-TESTS.md b/crm/tests/BROWSER-TESTS.md
+index ced25e5..25e04ce 100644
+--- a/crm/tests/BROWSER-TESTS.md
++++ b/crm/tests/BROWSER-TESTS.md
+@@ -84,3 +84,4 @@ CI installs Playwright 1.49.1 (`.github/workflows/crm-tests.yml`). That version
+ - To check a test against CI's version: `npm install --no-save playwright@1.49.1` in a scratch folder and run with `NODE_PATH` pointing at it (and `PLAYWRIGHT_BROWSERS_PATH` at a folder where `chromium-1148` and `chromium_headless_shell-1148` point to an installed Chromium).
+ | two-writers | `node crm/tests/browser-two-writers.cjs` (R17 S4 and R32: a second writer on the same made-up vault changes the task the page is editing: the write stops, says so once, nothing lost; made again it is written; a change to another file does not stop it). By cl-2.crm.qa (Site__Agent__QA 633e7af), wording updated to patch O by cl-2.crm.llm-dev |
+ | drawers | `node crm/tests/browser-drawers.cjs` (patch Y; Dinis, 8 Dec 23:51 UTC "push": Ask and Feedback in one right-hand drawer slot pushing the page aside at 900 and 1440, one at a time, grip keys and limits, width kept, Escape and focus, draft kept; a full-width sheet at 390) |
++| admin-drawers | `NODE_PATH=<folder with @axe-core/playwright@4.10.1>/node_modules:<playwright's node_modules> node crm/tests/browser-admin-drawers.cjs` (patch Z; Dinis, 8 Dec 23:51 UTC, Ask and Feedback on Admin pages for the owner only; ux gen 4, 9 Dec 00:06 UTC: builds the admin pages with build-admin --offline over site/ and serves them with the built app under /app/ on 8769; at 390, 900 and 1440 on /admin/requests/: no owner flag, no buttons and nothing loaded; with it, Ask and Feedback, nothing else loaded before a press; each opens as push, over the page or a sheet, names "Admin, Requests (/admin/requests/)", is axe-clean, closes on Escape with focus back; a kept width that leaves the page under 680 px lies over it; Feedback that cannot load says so and links to /app/; added by cl-2.crm.llm-dev) |
+diff --git a/crm/tests/admin-drawers.test.mjs b/crm/tests/admin-drawers.test.mjs
+new file mode 100644
+index 0000000..4a0495e
+--- /dev/null
++++ b/crm/tests/admin-drawers.test.mjs
+@@ -0,0 +1,59 @@
++// Ask and Feedback on Admin pages, owner only (patch Z; Dinis Cruz, 8 Dec 2026 23:51 UTC; cl-2.crm.ux gen 4, 9 Dec 00:06 UTC).
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import * as OWNER from '../site/owner-here.mjs';
++import * as FB_ from '../site/feedback.mjs';
++import { page, adminName, setAdminDrawers } from '../admin/pages.mjs';
++
++const mem = () => { const m = new Map(); return { m, getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) }; };
++
++test('owner flag: set only while the owner has a real vault open; cleared in the demo, for a member or visitor, and without a vault', () => {
++  const s = mem();
++  assert.equal(OWNER.sync(s, { mode: 'vault', profile: 'owner', vaultId: 'abc123' }), 'abc123');
++  assert.equal(OWNER.here(s), 'abc123');
++  for (const x of [{ mode: 'demo', profile: 'owner', vaultId: 'abc123' }, { mode: 'vault', profile: 'member', vaultId: 'abc123' }, { mode: 'vault', profile: 'power', vaultId: 'abc123' }, { mode: 'vault', profile: 'owner', vaultId: null }, {}]) {
++    OWNER.sync(s, { mode: 'vault', profile: 'owner', vaultId: 'abc123' });
++    assert.equal(OWNER.sync(s, x), null); assert.equal(OWNER.here(s), null, JSON.stringify(x));
++  }
++});
++test('owner flag: a malformed value is not taken; a store that throws shows nothing and breaks nothing', () => {
++  const s = mem(); s.setItem(OWNER.KEY, '<img onerror=x>'); assert.equal(OWNER.here(s), null);
++  assert.equal(OWNER.sync(s, { mode: 'vault', profile: 'owner', vaultId: 'a b' }), null);
++  const bad = { getItem: () => { throw new Error('blocked'); }, setItem: () => { throw new Error('blocked'); }, removeItem: () => { throw new Error('blocked'); } };
++  assert.doesNotThrow(() => OWNER.sync(bad, { mode: 'vault', profile: 'owner', vaultId: 'abc' })); assert.equal(OWNER.here(bad), null);
++});
++test('owner flag: the code says it hides and never protects', () => {
++  assert.match(readFileSync(new URL('../site/owner-here.mjs', import.meta.url), 'utf8'), /IT HIDES, IT NEVER PROTECTS/);
++  assert.match(readFileSync(new URL('../site/admin-drawers.js', import.meta.url), 'utf8'), /HIDES the two buttons from others; it protects nothing/);
++});
++test('Sent with it names an Admin page: "Admin, Requests (/admin/requests/)"; the app still names its route', () => {
++  const c = FB_.sentWith({ hash: '', page: { name: 'Admin, Requests', path: '/admin/requests/' }, width: 1440, height: 900, profile: 'owner', at: '2026-12-09T00:30:00Z' });
++  assert.equal(c.route, 'Admin, Requests (/admin/requests/)');
++  assert.match(FB_.sentWithLine(c), /^Page Admin, Requests \(\/admin\/requests\/\) · /);
++  assert.equal(FB_.sentWith({ hash: '#/people?id=x' }).route, '#/people');
++  assert.equal(FB_.pageName({ name: 'Admin<script>', path: '/admin/x/?token=1' }), 'Adminscript (/admin/x/token1)');
++});
++test('Admin pages carry their name, and the one module once the deployed app has it; other pages carry neither', () => {
++  const base = { description: 'd', h1: 'h', next: 'n', body: '<p>b</p>' };
++  setAdminDrawers(false);
++  const before = page({ ...base, path: '/admin/requests/', title: 'Your requests', mark: 'Admin · Requests' });
++  assert.match(before, /<meta name="crm-page" content="Admin, Requests">/); assert.doesNotMatch(before, /admin-drawers/); // until the deployed app has it
++  setAdminDrawers(true);
++  const req = page({ ...base, path: '/admin/requests/', title: 'Your requests', mark: 'Admin · Requests' });
++  assert.match(req, /<meta name="crm-page" content="Admin, Requests">/);
++  assert.equal(req.match(/<script type="module" src="\/app\/admin-drawers.js"><\/script>/g).length, 1);
++  assert.match(page({ ...base, path: '/admin/', title: 'Admin and build', mark: 'Admin and build' }), /content="Admin"/);
++  assert.equal(adminName('Admin and build', 'The team'), 'Admin, The team');
++  for (const p of [page({ ...base, path: '/join/', title: 'Join', mark: 'Join' }), page({ ...base, path: '/articles/', title: 'Articles', mark: 'Articles' })]) {
++    assert.doesNotMatch(p, /admin-drawers|crm-page/);
++  }
++  setAdminDrawers(false);
++});
++test('Feedback has one send code: the app imports it from feedback-drawer.js and no longer seals or posts itself', () => {
++  const app = readFileSync(new URL('../site/app.js', import.meta.url), 'utf8');
++  assert.match(app, /from '\.\/feedback-drawer\.js'/);
++  assert.doesNotMatch(app, /sealToMany|api\/vault\/append\/write|function fbTransport/);
++  const fd = readFileSync(new URL('../site/feedback-drawer.js', import.meta.url), 'utf8');
++  assert.match(fd, /export async function fbTransport/); assert.match(fd, /new URL\('feedback\/recipients\.json', HERE\)/);
++});
+diff --git a/crm/tests/browser-admin-drawers.cjs b/crm/tests/browser-admin-drawers.cjs
+new file mode 100644
+index 0000000..b68b93b
+--- /dev/null
++++ b/crm/tests/browser-admin-drawers.cjs
+@@ -0,0 +1,105 @@
++// Browser check of Ask and Feedback on the Admin pages, owner only (patch Z; crm/site/admin-drawers.js). Copies dev's
++// site/, builds the admin pages over it (build-admin --offline), puts the built app under /app/ and serves it on 8769.
++// At 390, 900 and 1440, on /admin/requests/:
++//   - without the owner flag: no button, and nothing loaded but the module and owner-here.mjs;
++//   - with it (localStorage crm.owner-here): Ask and Feedback buttons, still nothing else loaded before a press;
++//   - Ask opens in the drawer slot (push from 1100 px, over the page below, a sheet up to 640 px) and its "what is
++//     sent" names "Admin, Requests (/admin/requests/)"; Feedback then takes the slot, its "Sent with it" names the
++//     page; Escape closes each and focus goes back to its button; axe finds nothing in either open drawer;
++//   - from 1100 px a kept width that would leave the page under 680 px lies over the page (ux gen 4);
++//   - when the Feedback code cannot load, the page says so and links to /app/.
++//   node crm/scripts/build-site.mjs && NODE_PATH=<folder with @axe-core/playwright@4.10.1>/node_modules:<playwright's node_modules> node crm/tests/browser-admin-drawers.cjs
++// By cl-2.crm.llm-dev@dinis, 9 Dec 2026. Apache-2.0.
++const { chromium } = require('playwright');
++let AxeBuilder; try { ({ AxeBuilder } = require('@axe-core/playwright')); } catch { console.log('NOT RUN: @axe-core/playwright@4.10.1 is not on NODE_PATH'); process.exit(2); }
++const fs = require('fs'), os = require('os'), path = require('path');
++const { execFileSync, spawn } = require('child_process');
++
++const BUILD = 'crm/_build/site';
++const PORT = 8769, ORIGIN = `http://localhost:${PORT}`, URL_ = '/admin/requests/', LABEL = 'Admin, Requests (/admin/requests/)';
++if (!fs.existsSync(path.join(BUILD, 'admin-drawers.js'))) { console.log(`NOT RUN: no built site with admin-drawers.js at ${BUILD} (run node crm/scripts/build-site.mjs first)`); process.exit(2); }
++const root = fs.mkdtempSync(path.join(os.tmpdir(), 'crm-admin-drawers-')), out = fs.mkdtempSync(path.join(os.tmpdir(), 'crm-admin-drawers-out-'));
++fs.cpSync('site', root, { recursive: true });
++execFileSync('node', ['crm/scripts/build-admin.mjs', '--offline', '--out', out], { stdio: 'ignore' });
++fs.cpSync(out, root, { recursive: true }); fs.rmSync(out, { recursive: true, force: true });
++// build-admin writes the module line only once the deployed app (site/app/) has the file; before the keeper's rebuild of
++// site/app it does not, so the line is added here as it will be written then.
++const LINE = '<script type="module" src="/app/admin-drawers.js"></script>', page_ = path.join(root, 'admin/requests/index.html');
++{ const h = fs.readFileSync(page_, 'utf8'); if (!h.includes(LINE)) fs.writeFileSync(page_, h.replace('</head>', `${LINE}\n</head>`)); }
++fs.rmSync(path.join(root, 'app'), { recursive: true, force: true });
++fs.cpSync(BUILD, path.join(root, 'app'), { recursive: true });
++const server = spawn('python3', ['-m', 'http.server', String(PORT)], { cwd: root, stdio: 'ignore' });
++
++let bad = 0;
++const check = (tag, what, ok, more = '') => { console.log(tag, what, ok ? 'ok' : `FAIL ${more}`); if (!ok) bad++; };
++const axeIds = async (page, include) => (await new AxeBuilder({ page }).include(include).analyze()).violations.map((v) => `${v.id} (${v.nodes.length})`);
++const OWNER = () => localStorage.setItem('crm.owner-here', 'vault123');
++
++async function load(browser, width, { owner = true, init = null, block = null } = {}) {
++  const ctx = await browser.newContext({ viewport: { width, height: 800 } });
++  const p = await ctx.newPage();
++  const reqs = [], errs = [];
++  p.on('request', (r) => reqs.push(r.url())); p.on('pageerror', (e) => errs.push(e.message));
++  if (owner) await p.addInitScript(OWNER);
++  if (init) await p.addInitScript(init);
++  if (block) await p.route(ORIGIN + block, (r) => r.fulfill({ status: 404, body: 'gone' }));
++  await p.goto(ORIGIN + URL_, { waitUntil: 'networkidle' });
++  return { ctx, p, reqs, errs, extra: () => reqs.filter((u) => /\/app\//.test(u)) };
++}
++const mode = (p) => p.evaluate(() => (document.body.classList.contains('drawer-sheet') ? 'sheet' : document.body.classList.contains('drawer-push') ? 'push' : document.body.classList.contains('drawer-open') ? 'overlay' : 'closed'));
++
++(async () => {
++  await new Promise((r) => setTimeout(r, 600));
++  const browser = await chromium.launch();
++  try {
++    for (const width of [390, 900, 1440]) {
++      const tag = `[${width}]`, want = width <= 640 ? 'sheet' : width >= 1100 ? 'push' : 'overlay';
++      { const { ctx, p, extra } = await load(browser, width, { owner: false });
++        check(tag, 'no owner flag: no buttons', await p.locator('#admin-drawers, #ask-toggle, #fb-open').count() === 0);
++        check(tag, 'no owner flag: only the module and owner-here.mjs loaded from /app/', extra().every((u) => /admin-drawers\.js$|owner-here\.mjs$/.test(u)), JSON.stringify(extra()));
++        await ctx.close(); }
++      const { ctx, p, extra, errs } = await load(browser, width);
++      check(tag, 'owner: Ask and Feedback shown', await p.locator('#ask-toggle').isVisible() && await p.locator('#fb-open').isVisible());
++      check(tag, 'owner: nothing else loaded before a press', extra().every((u) => /admin-drawers\.js$|owner-here\.mjs$/.test(u)), JSON.stringify(extra()));
++      check(tag, 'no sideways scroll', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
++      // Ask
++      await p.click('#ask-toggle'); await p.waitForSelector('#ask:not([hidden])');
++      check(tag, `Ask opens as ${want}`, await mode(p) === want, await mode(p));
++      if (want === 'push') check(tag, 'the page keeps 680 px or more beside it', await p.evaluate(() => document.querySelector('main').getBoundingClientRect().right <= innerWidth - document.getElementById('ask').getBoundingClientRect().width + 1 && innerWidth - document.getElementById('ask').getBoundingClientRect().width >= 680));
++      const sent = await p.textContent('#ask-sent');
++      check(tag, `Ask's "what is sent" names ${LABEL}`, sent.includes(LABEL), sent);
++      check(tag, 'loads came from this site only', extra().every((u) => u.startsWith(ORIGIN)));
++      const a1 = await axeIds(p, '#ask'); check(tag, 'axe: nothing in the open Ask', !a1.length, a1.join(', '));
++      await p.keyboard.press('Escape');
++      check(tag, 'Escape closes Ask, focus back on Ask', await mode(p) === 'closed' && await p.evaluate(() => document.activeElement?.id === 'ask-toggle'));
++      // Feedback
++      await p.click('#fb-open'); await p.waitForSelector('#fb-dialog');
++      check(tag, `Feedback opens as ${want}`, await mode(p) === want, await mode(p));
++      const w = await p.textContent('#fb-with');
++      check(tag, `Feedback's "Sent with it" names ${LABEL}`, w.startsWith(`Page ${LABEL} · `), w);
++      check(tag, 'Feedback names the owner', w.includes(' · owner · '), w);
++      const a2 = await axeIds(p, '#fb-dialog'); check(tag, 'axe: nothing in the open Feedback', !a2.length, a2.join(', '));
++      // Pushed, the buttons sit beside the drawer; over the page or as a sheet, the drawer covers them (as in the app).
++      if (want === 'push') {
++        await p.click('#ask-toggle');
++        check(tag, 'Ask takes the slot from Feedback (one at a time)', await p.locator('#fb-dialog').count() === 0 && await p.isVisible('#ask'));
++        await p.keyboard.press('Escape'); await p.click('#fb-open'); await p.waitForSelector('#fb-dialog');
++      }
++      await p.keyboard.press('Escape');
++      check(tag, 'Escape closes Feedback, focus back on Feedback', await p.locator('#fb-dialog').count() === 0 && await p.evaluate(() => document.activeElement?.id === 'fb-open'));
++      check(tag, 'no page errors', !errs.length, errs.join(' | '));
++      await ctx.close();
++    }
++    { const { ctx, p } = await load(browser, 1440, { init: () => localStorage.setItem('crm.drawer.ask.width', '800') });
++      await p.click('#ask-toggle'); await p.waitForSelector('#ask:not([hidden])');
++      check('[1440]', 'a kept 800 px width leaves the page under 680 px: over the page, not pushed', await mode(p) === 'overlay', await mode(p));
++      await ctx.close(); }
++    { const { ctx, p } = await load(browser, 1440, { block: '/app/feedback-drawer.js' });
++      await p.click('#fb-open'); await p.waitForFunction(() => /could not load/.test(document.getElementById('admin-drawers-live')?.textContent || ''));
++      const t = await p.textContent('#admin-drawers-live');
++      check('[1440]', 'Feedback that cannot load says so and links to the app', /^Feedback could not load here\. Open it in the app, and say it is about Admin, Requests/.test(t) && await p.getAttribute('#admin-drawers-live a', 'href') === '/app/', t);
++      await ctx.close(); }
++  } finally { await browser.close(); server.kill(); fs.rmSync(root, { recursive: true, force: true }); }
++  console.log(bad ? `${bad} FAILED` : 'all passed');
++  process.exit(bad ? 1 : 0);
++})();
+diff --git a/crm/tests/browser-drawers.cjs b/crm/tests/browser-drawers.cjs
+index 4001658..1d187ad 100644
+--- a/crm/tests/browser-drawers.cjs
++++ b/crm/tests/browser-drawers.cjs
+@@ -1,5 +1,5 @@
+ // Ask and Feedback as one right-hand drawer slot (patch Y; Dinis Cruz, 8 Dec 2026 23:51 UTC, "push"; ux gen 4 section 15):
+-// from 1100 px the open drawer pushes the page aside by its width (the page keeps 680 px), 641 to 1099 px it lies over it; one open at a time; the grip sets the width by keys (and is a separator);
++// from 1100 px the open drawer pushes the page aside by its width while the page keeps 680 px, and a wider one lies over it (patch Z); 641 to 1099 px it lies over it; one open at a time; the grip sets the width by keys (and is a separator);
+ // the width is kept per drawer in this browser; Escape closes and focus goes back to the button; on a phone a
+ // full-width sheet with the page's scroll locked.
+ //   node crm/tests/browser-drawers.cjs   (built site at http://localhost:8765, or CRM_BASE)
+@@ -30,7 +30,8 @@ const check = (ok, what) => { if (!ok) errors.push(what); };
+     await p.focus(grip); await p.keyboard.press('ArrowLeft');
+     check(await pushed() === E(wide + 20) && await p.getAttribute(grip, 'aria-valuenow') === String(wide + 20), `${width}: Left did not widen by 20 px`);
+     await p.keyboard.press('Home'); check(await pushed() === E(320), `${width}: Home is not 320 px`);
+-    await p.keyboard.press('End'); check(await pushed() === E(push ? width - 680 : Math.floor(width * 0.6)), `${width}: End is not the most (${await pushed()})`);
++    await p.keyboard.press('End'); check(await pushed() === -Math.floor(width * 0.6), `${width}: End is not the most, over the page (${await pushed()})`); // 60%: from 1100 px a width that leaves the page under 680 px lies over it (ux gen 4, patch Z)
++    if (push) { for (let i = 0; i < 6 && await pushed() < 0; i++) await p.keyboard.press('ArrowRight'); const n = await pushed(); check(n > 0 && n <= width - 680, `${width}: narrowed to leave the page 680 px, it does not push again (${n})`); }
+     await p.keyboard.press('Home');
+     // Feedback opens in the same slot: Ask closes, the page is pushed by Feedback's own width.
+     await p.click('#fb-open'); await p.locator('#fb-dialog.drawer').waitFor();
+diff --git a/crm/tests/drawers.test.mjs b/crm/tests/drawers.test.mjs
+index da022d8..810da64 100644
+--- a/crm/tests/drawers.test.mjs
++++ b/crm/tests/drawers.test.mjs
+@@ -11,21 +11,30 @@ test('drawers: push from 1100 px, over the page 641 to 1099 px, a sheet up to 64
+   assert.equal(DR.widthFor(640), 640); // a sheet
+   assert.equal(DR.widthFor(390, 500), 390); // a kept width does not apply to the sheet
+ });
+-test('drawers: a kept width wins, held between 320 px and 60% of the window; when pushing, the page keeps 680 px', () => {
++test('drawers: a kept width wins, held between 320 px and 60% of the window', () => {
+   assert.equal(DR.widthFor(1440, 700), 700);
+-  assert.equal(DR.widthFor(1440, 2000), 760); // 1440 - 680
+-  assert.equal(DR.widthFor(1100, 600), 420); // 1100 - 680
++  assert.equal(DR.widthFor(1440, 2000), 864); // 60% of 1440
++  assert.equal(DR.widthFor(1100, 600), 600);
+   assert.equal(DR.widthFor(1000, 2000), 600); // over the page: 60%
+   assert.equal(DR.widthFor(1440, 100), 320);
+   assert.equal(DR.widthFor(1440, 'junk'), 420);
+ });
++test('drawers: from 1100 px a width that would leave the page under 680 px lies over the page instead (ux gen 4, Z)', () => {
++  assert.equal(DR.mode(1440, 760), 'push'); // the page keeps 680
++  assert.equal(DR.mode(1440, 761), 'overlay');
++  assert.equal(DR.mode(1100, 420), 'push');
++  assert.equal(DR.mode(1100, 440), 'overlay');
++  assert.equal(DR.mode(1440, 864), 'overlay');
++  assert.equal(DR.mode(900, 320), 'overlay');
++  assert.equal(DR.mode(640, 320), 'sheet');
++});
+ test('drawers: grip keys: Left widens, Right narrows by 20 px; Home and End are the limits; other keys do nothing', () => {
+   assert.equal(DR.keyWidth('ArrowLeft', 420, 1440), 440);
+   assert.equal(DR.keyWidth('ArrowRight', 420, 1440), 400);
+   assert.equal(DR.keyWidth('ArrowRight', 330, 1440), 320);
+-  assert.equal(DR.keyWidth('ArrowLeft', 750, 1440), 760);
++  assert.equal(DR.keyWidth('ArrowLeft', 860, 1440), 864);
+   assert.equal(DR.keyWidth('Home', 500, 1440), 320);
+-  assert.equal(DR.keyWidth('End', 500, 1440), 760);
++  assert.equal(DR.keyWidth('End', 500, 1440), 864);
+   assert.equal(DR.keyWidth('a', 500, 1440), null);
+ });
+ test('drawers: the width is kept per drawer; a store that throws keeps nothing and breaks nothing', () => {
+diff --git a/crm/tests/llm.test.mjs b/crm/tests/llm.test.mjs
+index adb8347..636e540 100644
+--- a/crm/tests/llm.test.mjs
++++ b/crm/tests/llm.test.mjs
+@@ -225,5 +225,5 @@ test('D1b, D1c: the panel searches the page first, ticks site data by words only
+ 
+ test('the answers are a polite live region, so an answer after Enter is heard (ux gen 3)', async () => {
+   const { readFile } = await import('node:fs/promises');
+-  assert.match(await readFile(new URL('../llm/panel.mjs', import.meta.url), 'utf8'), /id: 'ask-answers', role: 'log', 'aria-live': 'polite'/);
++  assert.match(await readFile(new URL('../llm/panel.mjs', import.meta.url), 'utf8'), /id: 'ask-answers', 'aria-live': 'polite'/);
+ });
+-- 
+2.43.0
+
+
+From 8a2269f7d76468ecd409829f28e38d1e1b3c840d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 9 Dec 2026 00:37:00 +0000
+Subject: [PATCH 2/2] crm/tests: browser-qa-drawers-walk follows patch Z's 680
+ px rule
+
+With Z (c2b4756), from 1100 px a drawer that would leave the page under
+680 px lies over it: the most is 60% of the window at every width, and
+after a drag at 1100 px and over the walk checks the page is either
+pushed with 680 px or more, or lain over.
+
+Agent: cl-2.crm.qa@dinis
+Claude-Session: https://claude.ai/code/session_01Kw9UwDZb46LBqLPRZiTXRg
+---
+ crm/tests/browser-qa-drawers-walk.cjs | 10 +++++++---
+ 1 file changed, 7 insertions(+), 3 deletions(-)
+
+diff --git a/crm/tests/browser-qa-drawers-walk.cjs b/crm/tests/browser-qa-drawers-walk.cjs
+index 204eea4..6200b7d 100644
+--- a/crm/tests/browser-qa-drawers-walk.cjs
++++ b/crm/tests/browser-qa-drawers-walk.cjs
+@@ -1,5 +1,6 @@
+-// QA walk (cl-2.crm.qa gen 2) of llm-dev gen 4's patch Y (5d2183c: push from 1100 px keeping 680 px for the page, over
+-// the page 641 to 1099 px, sheet up to 640 px), beyond browser-drawers.cjs: widths 1440, 1100, 1099, 1024, 800, 641, 640; dragging the grip with a pointer; a long Feedback draft in the drawer; no sideways scroll; Feedback as
++// QA walk (cl-2.crm.qa gen 2) of llm-dev's patch Y (5d2183c: push from 1100 px keeping 680 px for the page, over the
++// page 641 to 1099 px, sheet up to 640 px) with Z (c2b4756: from 1100 px a drawer that would leave the page under 680 px
++// lies over it), beyond browser-drawers.cjs: widths 1440, 1100, 1099, 1024, 800, 641, 640; dragging the grip with a pointer; a long Feedback draft in the drawer; no sideways scroll; Feedback as
+ // the phone sheet. Local build only: node crm/tests/browser-qa-drawers-walk.cjs [shots folder] (site on :8765).
+ const { chromium } = require('playwright');
+ const { go, settle } = require('./lib/go.cjs');
+@@ -17,7 +18,7 @@ const shot = process.argv[2];
+       const r = d ? d.getBoundingClientRect() : null;
+       return { drawer: r ? Math.round(r.width) : 0, left: r ? Math.round(r.left) : null, mainRight: Math.round(m.right), mainWidth: Math.round(m.width), sideways: document.documentElement.scrollWidth > innerWidth + 1, sheet: document.body.classList.contains('drawer-sheet'), bodyOverflow: getComputedStyle(document.body).overflow };
+     });
+-    const sheet = width <= 640, push = width >= 1100, most = push ? width - 680 : Math.floor(width * 0.6), wide = Math.max(320, Math.min(420, most));
++    const sheet = width <= 640, push = width >= 1100, most = Math.floor(width * 0.6), wide = Math.max(320, Math.min(420, most)); // Z: from 1100 px a drawer that would leave the page under 680 px lies over it
+     await p.click('#ask-toggle'); await p.locator('#ask:not([hidden])').waitFor();
+     let s = await state(); notes.push(`${width} Ask: ${JSON.stringify(s)}`);
+     if (sheet) check(s.sheet && s.drawer === width && s.bodyOverflow === 'hidden', `${width}: Ask is not a full-width sheet with the page locked: ${JSON.stringify(s)}`);
+@@ -35,6 +36,9 @@ const shot = process.argv[2];
+         const after = (await state()).drawer, want = Math.min(wide + 100, most);
+         notes.push(`${width} drag 100 px left: ${wide} to ${after} (want about ${want})`);
+         check(Math.abs(after - want) <= 20, `${width}: dragging the grip 100 px left gave ${after}, want about ${want}`);
++        const sd = await state(), pushedNow = sd.mainRight <= width - sd.drawer + 1;
++        notes.push(`${width} after the drag: ${pushedNow ? 'pushes' : 'over the page'}, main ${sd.mainWidth}`);
++        if (push) check(pushedNow ? sd.mainWidth >= 679 : width - sd.drawer < 680, `${width}: after the drag the page is pushed under 680 px, or lies under when 680 would fit: ${JSON.stringify(sd)}`);
+         check(await p.getAttribute('#ask > .drawer-grip', 'aria-valuenow') === String(after), `${width}: aria-valuenow does not follow the drag`);
+         const box2 = await (await p.$('#ask > .drawer-grip')).boundingBox(); const x2 = box2.x + box2.width / 2;
+         await p.mouse.move(x2, y); await p.mouse.down(); await p.mouse.move(x2 + 600, y, { steps: 8 }); await p.mouse.up();
+-- 
+2.43.0
+
