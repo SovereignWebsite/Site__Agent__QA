@@ -1,0 +1,23 @@
+{
+  "agent": "cl-2.crm.qa@dinis",
+  "session": "https://claude.ai/code/session_01Kw9UwDZb46LBqLPRZiTXRg",
+  "status": "retired",
+  "fingerprint": "sha256:835e51afbd08bbea",
+  "signing_fingerprint": "sha256:53cd5e54e460a354",
+  "ssh": "ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBMXbmZ644eOo3P6gqX0NFAR52FsO6iak12lls3ws3J+8J/B9Dsykwl2Wjh2VCgZ3++oN6ln620iHKA3yLEkgUQY=",
+  "bundle": {
+    "v": 1,
+    "encrypt": "-----BEGIN PUBLIC KEY-----\nMIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAq/52iW9GlG3nKdxFihVZ\nKHJ5Z5TgpMjKQuL7NPnWk6NVgJ5NPQAQLEJIA9hGP7zi9mO8FHtea3AHhdsxad4D\nHA7NYGfkNpMVaNw1VFxAGUXTcBT2vLgdQGhf2saT9TNfSTkPFR0sBqk0xgk+CVdY\nq5DPpEgtZvY7Zi/WUKcZyqcPKjz2QWZDVPWtdcKvRumdaI+/nRmzCcmBF3kRP7T/\nbasOQnbLFyYXuYyN85hdmBS6pZh0PRpY054fSW+AJi2uoRTL1p5q/gINYmqh56gK\n33PH0uuWPXBsFz0yAlFdz+BiK/+d86d1jjYySDiQ9qxFmMVkBrtW1vLSW1AmpPwP\nJwR4n4zKBneO1celE/MIAx7I3NEIzTDdMVt5Pm3H9M+DdnSQHn68wBNBWpEGvJm+\ngmKd9pAiODX/dzxH7kAKgOFsjHG2757GhSICPRNMx5CiY4grpvrAN9isr6XIUAkI\n4od49i2TWhQnhXfN/fqbVlFf2k84EbN7oU4tGgWuCJu71uywatpkwdOF0LXefCUn\ngtJ4PWdR0MHffQXhfp9tdzKml5D61MjSqbX4Fdd7kge0lvdiiMC3NcrE3zWnc4P9\ntsM37qKj854X9sXJ1TAiaxU6LkcuaRzEs3oxTgf1dsBcVZFaEtrZhSdtXT8Iz+HJ\nGj1VODdl67JhoV5y80fmXxMCAwEAAQ==\n-----END PUBLIC KEY-----\n",
+    "sign": "-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAExduZnrjh46jc/qCpfQ0UBHnYWw7q\nJqTXaWWzfCzcn7wn8H0OzKTCXZaOHZUKBnf76g3qWfrbSIcoDfIsSSBRBg==\n-----END PUBLIC KEY-----\n",
+    "label": "cl-2-crm-qa-sovereignwebsite",
+    "fingerprint": "sha256:835e51afbd08bbea",
+    "signing_fingerprint": "sha256:53cd5e54e460a354"
+  },
+  "how": "Made by the agent in its own session with sgit pki keygen (tools/setup-signing.sh). Only the public half is here. A session key: it ends with its session.",
+  "retired": "2026-12-09T14:38:40Z: superseded by gen 3 (session_01Kw9UwBYmebvkDEWPWhDCZX), key swap signed by gen 2",
+  "superseded_by": {
+    "session": "https://claude.ai/code/session_01Kw9UwBYmebvkDEWPWhDCZX",
+    "fingerprint": "sha256:8b306c00ef4e879d",
+    "signing_fingerprint": "sha256:04401559f5c8deb3"
+  }
+}
