@@ -33,9 +33,9 @@
       "since": "2026-12-09T14:47:30Z"
     },
     {
-      "what": "licence round for gen 3",
-      "who": "cl-2.licence-to-operate gen 14 (session_01Kw9UwDhjCicGvuPrtJZrSv)",
-      "since": "2026-12-09T14:47:30Z"
+      "what": "licence round for gen 3 (Licence-to-Operate 56b980c); gates ABP R1 (Dinis's yes in this session) and the root compact hook (infra)",
+      "who": "cl-2.licence-to-operate gen 14 and its reviewers",
+      "since": "2026-12-09T14:49:21Z"
     }
   ],
   "current_task": {
@@ -48,5 +48,5 @@
     "my own session signing key, signing fingerprint sha256:04401559f5c8deb3 (outside the repository; never printed)"
   ],
   "schedules": "none",
-  "updated": "2026-12-09T14:47:30Z"
+  "updated": "2026-12-09T14:49:21Z"
 }
