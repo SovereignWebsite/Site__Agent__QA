@@ -6,7 +6,7 @@
   "account": "B (cl-2)",
   "cell": "Black Hat cell (AgileCell__Event__BlackHat-EU-2026)",
   "role": "QA for crm.tool.sovereignweb.site in the Black Hat cell: test plans for the main flows (invitation, decisions with a write, outbox, Admin) against dev, run what can run read only or with made-up vaults, report each bug in the requests format.",
-  "reports_to": "cl-2.crm.conductor@dinis gen 9 (https://claude.ai/code/session_01Kw9UwFH9QiRBhbJopwoCpg), which started me",
+  "reports_to": "cl-2.crm.conductor@dinis gen 10 (https://claude.ai/code/session_01Kw9UwAvX52fxeQNbsaKjwS); gen 9 (session_01Kw9UwFH9QiRBhbJopwoCpg) started me and is archived",
   "instructed_by": "Dinis Cruz, in this session only",
   "started_by": "cl-2.crm.conductor@dinis gen 9, 9 Dec 2026 ~14:37 UTC (start prompt: Site__Agent__Conductor 5c2a2f2, site/factory/dinis-cruz/cl-2/crm/start-prompts/cl-2.crm.qa.gen3.md)",
   "key": {
@@ -28,9 +28,9 @@
   "state": "🟢 R38-1 and R38-2 run: pass (452/452 unit, browser-events and 24 browser tests); findings Q11 to Q15 sent; licence round for gen 3 next",
   "waiting_on": [
     {
-      "what": "key check and archive of gen 2",
-      "who": "cl-2.crm.conductor gen 9",
-      "since": "2026-12-09T14:47:30Z"
+      "what": "key check and archive confirmation",
+      "who": "cl-2.crm.conductor gen 10 (session_01Kw9UwAvX52fxeQNbsaKjwS)",
+      "since": "2026-12-09T14:50:24Z"
     },
     {
       "what": "licence round for gen 3 (Licence-to-Operate 56b980c); gates ABP R1 (Dinis's yes in this session) and the root compact hook (infra)",
@@ -48,5 +48,6 @@
     "my own session signing key, signing fingerprint sha256:04401559f5c8deb3 (outside the repository; never printed)"
   ],
   "schedules": "none",
-  "updated": "2026-12-09T14:49:21Z"
+  "updated": "2026-12-09T14:50:24Z",
+  "started": "2026-12-09T14:37Z"
 }

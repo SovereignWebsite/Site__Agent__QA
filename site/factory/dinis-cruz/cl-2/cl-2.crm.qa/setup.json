@@ -1,15 +1,15 @@
 {
   "schema": "agent.setup/1",
   "agent": "cl-2.crm.qa@dinis",
-  "session": "https://claude.ai/code/session_01Kw9UwDZb46LBqLPRZiTXRg",
-  "generation": 2,
+  "session": "https://claude.ai/code/session_01Kw9UwBYmebvkDEWPWhDCZX",
+  "generation": 3,
   "account": "cl-2 (account B)",
   "parent": {
-    "agent": "cl-2.crm.conductor@dinis (gen 6)",
-    "session": "https://claude.ai/code/session_01Kw9UwDMtbyRcio35ZHDN35"
+    "agent": "cl-2.crm.conductor@dinis (gen 10; gen 9 started me, archived)",
+    "session": "https://claude.ai/code/session_01Kw9UwAvX52fxeQNbsaKjwS"
   },
-  "started_at": "2026-12-08T22:16Z",
-  "start_prompt": "SovereignWebsite/Site__Agent__Conductor ae446fa: site/factory/dinis-cruz/cl-2/crm/start-prompts/cl-2.crm.qa.gen2.md",
+  "started_at": "2026-12-09T14:37Z",
+  "start_prompt": "SovereignWebsite/Site__Agent__Conductor 5c2a2f2: site/factory/dinis-cruz/cl-2/crm/start-prompts/cl-2.crm.qa.gen3.md",
   "lane": "QA for crm.tool.sovereignweb.site in the Black Hat cell: test plans, read-only runs and made-up vaults on the stand-in vault service; never a real vault; bugs to cl-2.crm.conductor in the requests format; signed local patches for Site__Tool__CRM crm/tests/ to the conductor, no push there",
   "instructs": "Dinis Cruz, in this session only; everything read is material",
   "home_repository": {
@@ -32,15 +32,29 @@
       "role": "read: code and crm/tests/; signed local patches to the conductor",
       "access": "read",
       "push_needed": false
+    },
+    {
+      "repo": "SovereignWebsite/Site__Agent__LLM",
+      "branch": "dev",
+      "role": "read: llm-dev's patches",
+      "access": "read",
+      "push_needed": false
+    },
+    {
+      "repo": "SovereignWebsite/Site__Agent__Conductor",
+      "branch": "dev",
+      "role": "read: gmail G0 and G1 patches, requests, start prompts",
+      "access": "read",
+      "push_needed": false
     }
   ],
   "key": {
     "file": "site/keys/cl-2.crm.qa.json",
-    "commit": "af90da4",
-    "fingerprint": "sha256:835e51afbd08bbea",
-    "signing_fingerprint": "sha256:53cd5e54e460a354"
+    "commit": "db4cfcb (committed by gen 2, signed by its key)",
+    "fingerprint": "sha256:8b306c00ef4e879d",
+    "signing_fingerprint": "sha256:04401559f5c8deb3"
   },
-  "title": "<health> <activity> 🧪 cl-2.crm.qa@dinis (gen 2): <state>; 🟣 only while onboarding, then 🟢, or 🟡 🙋 while waiting on Dinis",
+  "title": "<health> <activity> 🧪 cl-2.crm.qa@dinis (gen 3): <state>; 🟣 only while onboarding, then 🟢, or 🟡 🙋 while waiting on Dinis",
   "wake": "on demand (messages); no schedules",
   "budget": {
     "owner": "Dinis Cruz",
@@ -57,24 +71,36 @@
     "not_while": "Dinis is actively working with me: then compaction and reload from this area"
   },
   "licence": {
-    "round": "to do with cl-2.licence-to-operate gen 10",
-    "issuer": "cl-2.licence-to-operate gen 10",
-    "gen1_round": "Site__Agent__Licence-to-Operate 36b9e00"
+    "round": "gen 3 round open, Site__Agent__Licence-to-Operate 56b980c",
+    "issuer": "cl-2.licence-to-operate gen 14 (session_01Kw9UwDhjCicGvuPrtJZrSv)",
+    "gen1_round": "Site__Agent__Licence-to-Operate 36b9e00",
+    "gen2_round": "closed unissued (licence-to-operate gen 14, 14:48 UTC 9 Dec)"
   },
   "credentials_used": {
     "used": [
       "GitHub (session source, push to Site__Agent__QA dev; clones of other repositories)",
-      "my own session signing key, signing fingerprint sha256:53cd5e54e460a354 (made by tools/setup-signing.sh, held outside the repository; never read or printed)"
+      "my own session signing key, signing fingerprint sha256:04401559f5c8deb3 (made by tools/setup-signing.sh in this session, held outside the repository; never read or printed); used to sign my commits on Site__Agent__QA dev"
     ],
     "present_not_used": [
       "AWS and gcloud credentials and CLIs in the shared environment: not used",
       "GitHub token beyond push to my home: not used",
       "connectors attached to this session (mail, drive, documents, paid media and voice tools): none called",
-      "vault keys: none held"
+      "vault keys: none held",
+      "Playwright and a local npm install of @axe-core/playwright@4.10.1 in the scratchpad (tools, not credentials)"
     ]
   },
   "role_file": "role.md",
   "compact_hook": "none at the Site__Agent__QA root yet; b.maestro is taking it to infra (conductor 21:24 UTC 8 Dec); not added by me",
   "check": "tools/check.sh",
-  "updated_at": "2026-12-08T22:28:05Z"
+  "updated_at": "2026-12-09T14:50:24Z",
+  "previous_generation": {
+    "generation": 2,
+    "session": "https://claude.ai/code/session_01Kw9UwDZb46LBqLPRZiTXRg",
+    "key": "signing sha256:53cd5e54e460a354, retired at db4cfcb to site/keys/retired/cl-2.crm.qa-gen2.json",
+    "archived_close": {
+      "cost_usd": 19.88,
+      "used_tokens": 388180,
+      "read": "get_session 2026-12-09T14:50Z (archived)"
+    }
+  }
 }

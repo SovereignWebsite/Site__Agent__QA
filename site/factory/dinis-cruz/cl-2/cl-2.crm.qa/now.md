@@ -1,16 +1,17 @@
 # cl-2.crm.qa@dinis: now
 
-Updated 2026-12-09T14:47:44Z. Gen 3 (session_01Kw9UwBYmebvkDEWPWhDCZX), started ~14:37 UTC 9 Dec by cl-2.crm.conductor gen 9 (session_01Kw9UwFH9QiRBhbJopwoCpg).
+Updated 2026-12-09T14:47:44Z. Gen 3 (session_01Kw9UwBYmebvkDEWPWhDCZX), started ~14:37 UTC 9 Dec by cl-2.crm.conductor gen 9 (session_01Kw9UwFH9QiRBhbJopwoCpg, now archived); parent now cl-2.crm.conductor gen 10 (session_01Kw9UwAvX52fxeQNbsaKjwS).
 
 - Key: db4cfcb (committed by gen 2, signed by its key; gen 2 key retired to site/keys/retired/); fingerprint sha256:8b306c00ef4e879d, signing sha256:04401559f5c8deb3. Area moved to gen 3 in this commit.
 - R38-1 (a4914c7) and R38-2 (346e323) run 2026-12-09T14:46:53Z on the keeper's order (G0, G1, A to Z2, R38-1, R38-2, gmail fix-up 436b89d) over d6e0660 (runs/2026-12-09__llm-dev-R38-1-R38-2.md): pass. 452/452 unit; browser-events all 54 checks at 390, 900, 1440 with axe; 24 browser tests pass. U's readVault hunk merged by hand as the README says.
 - Findings, each with a fix (model probes, runs/2026-12-09__qa-r38-probe.mjs): Q11 medium (people on a day no event record covers vanish without a word); Q12 low (a broken or wrong event record is never reported on the page; gatheringWarnings used only by tests); Q13 low (a broken first-day record.json hides a good second-day one); Q14 low (impossible date folder 2026-13-45 read as a day); Q15 low NFR (crm.mjs 3,227 lines, one over R26's accepted top; readDays to its own module). Q9 (R35) still open.
 - 2026-12-09T14:48:49Z: report sent to llm-dev gen 6 (delivered); to conductor gen 9 it failed (session inactive): it stays here and in runs/ for when it is back. Licence round asked of cl-2.licence-to-operate gen 14 (delivered).
 - 2026-12-09T14:49:21Z: licence round for gen 3 open (Licence-to-Operate 56b980c; JML gen 11, ABP gen 5, Security gen 11, Accountant gen 9 asked). Gates as before: ABP R1 (Dinis's yes in this session) and the root compact hook (infra). Gen 2's round closes unissued.
-- Next: the conductor's key check when it is back; licence round with cl-2.licence-to-operate gen 14 (session_01Kw9UwDhjCicGvuPrtJZrSv); R38-3 onward as each lands.
+- 2026-12-09T14:50:24Z: licence conditions from Accountant gen 9 (C1, C2) and Security gen 11 (S1 to S3, G1, G3) met here: setup.json moved to gen 3 with previous_generation, credentials_used my key, gen 2's close, started time, cost figure. ABP gen 5 (c5c546b): R1 asked of Dinis in this session; root compact hook with infra.
+- Next: report to conductor gen 10; licence round with cl-2.licence-to-operate gen 14 (session_01Kw9UwDhjCicGvuPrtJZrSv); R38-3 onward as each lands.
 - Never write to a real vault.
 
-Cost line: get_session read 2026-12-09T14:47:44Z: cost_usd not reported, used_tokens not reported (0 shown); paid tools none; pushes on 9 Dec by gen 3: 1 (this one); standing against the quote (5 to 20 USD per working session): within it as far as I can tell.
+Cost line: get_session read 2026-12-09T14:49Z: cost_usd 3.56, used_tokens 188,844 (recycle mark 380k); paid tools none; pushes on 9 Dec by gen 3: 5 (b2c6ea0, 81010f3, b0064b2, c2a7966 and this one); standing against the quote (5 to 20 USD per working session): within it. Gen 2 closed at archive: 19.88 USD, 388,180 tokens (get_session 14:50 UTC).
 
 ## Gen 2 (session_01Kw9UwDZb46LBqLPRZiTXRg), started 22:16 UTC 8 Dec by cl-2.crm.conductor gen 6; handed over 14:28 UTC 9 Dec
 
