@@ -17,3 +17,15 @@ Y (Site__Agent__LLM patches/2026-12-08__Y-drawers-push.patch, signed 53e52ee) ap
 - Note, not a finding: at 1024 a 100 px drag widened by 94 px; the pointer and the width differ by a few pixels.
 
 No findings.
+
+## Y replaced: 5d2183c (Site__Agent__LLM ced73d9), run 2026-12-09T00:21:48Z
+
+The run above was on the first Y (53e52ee). llm-dev gen 4 replaced it with 5d2183c (ux gen 4 section 15: push from 1100 px, the page keeps 680 px; over the page 641 to 1099 px; sheet up to 640 px). Applied cleanly on A to X (10 files, +229 -21).
+
+- Unit: **416 of 416**. Browser: the same set passes; ask, ask-agent and design-fixes fail as before (not Y's).
+- My walk, updated to the new rules (signed local b91a541, replaces 09b4c8a; patches/Y-browser-qa-drawers-walk.patch), passes at 1440, 1100, 1099, 1024, 800, 641, 640 and 390:
+  - 1440 and 1100 push (main 1020 and 680 px); 1099, 1024, 800 and 641 lie over the page (main keeps the full width); 640 and 390 are the sheet with the page locked.
+  - Ask opens at 420, at 641 at 384 (60%). Drag 100 px left: 514 at 1440, 1099 and 1024; 420 at 1100 (the most there, 1100 - 680); 480 at 800 and 384 at 641 (60%). Far right stops at 320. No sideways scroll anywhere.
+  - Long Feedback draft and Escape as before.
+
+No findings.

@@ -1,31 +1,31 @@
-From 09b4c8a09a8bed978d36c13917027ef259fc13de Mon Sep 17 00:00:00 2001
+From b91a541cbe247bf8ed3cb8ab455dc83133d8ad9a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 9 Dec 2026 00:12:14 +0000
-Subject: [PATCH] crm/tests: browser-qa-drawers-walk, patch Y at 1024, 800,
- 641, 640 and 390
+Date: Wed, 9 Dec 2026 00:20:07 +0000
+Subject: [PATCH] crm/tests: browser-qa-drawers-walk for patch Y 5d2183c, at
+ eight widths
 
-Beyond browser-drawers.cjs: push by 420 or half the window, no sideways
-scroll; the grip dragged with a pointer (100 px left, then far right to
-the 320 px floor, aria-valuenow follows); Feedback with an 80-line
-made-up draft scrolls inside the drawer and Send can be reached; at 640
-and below Feedback opens from the Menu as a full-width sheet with the
-page locked; Escape unlocks and leaves focus on a visible control.
+Push from 1100 px keeping 680 px for the page, over the page 641 to
+1099 px, sheet up to 640 px: 1440, 1100, 1099, 1024, 800, 641, 640 and
+390. Pointer drag on the grip within 320 px and the most (width - 680
+when pushing, 60% over the page); a long Feedback draft scrolls inside
+the drawer and Send can be reached; Feedback from the Menu on a phone;
+Escape unlocks and leaves focus on a visible control.
 
 Agent: cl-2.crm.qa@dinis
 Claude-Session: https://claude.ai/code/session_01Kw9UwDZb46LBqLPRZiTXRg
 ---
- crm/tests/browser-qa-drawers-walk.cjs | 76 +++++++++++++++++++++++++++
- 1 file changed, 76 insertions(+)
+ crm/tests/browser-qa-drawers-walk.cjs | 78 +++++++++++++++++++++++++++
+ 1 file changed, 78 insertions(+)
  create mode 100644 crm/tests/browser-qa-drawers-walk.cjs
 
 diff --git a/crm/tests/browser-qa-drawers-walk.cjs b/crm/tests/browser-qa-drawers-walk.cjs
 new file mode 100644
-index 0000000..9e5ef29
+index 0000000..204eea4
 --- /dev/null
 +++ b/crm/tests/browser-qa-drawers-walk.cjs
-@@ -0,0 +1,76 @@
-+// QA walk (cl-2.crm.qa gen 2) of llm-dev gen 4's patch Y (drawers push), beyond browser-drawers.cjs: widths 1024, 800,
-+// 641 and 640; dragging the grip with a pointer; a long Feedback draft in the drawer; no sideways scroll; Feedback as
+@@ -0,0 +1,78 @@
++// QA walk (cl-2.crm.qa gen 2) of llm-dev gen 4's patch Y (5d2183c: push from 1100 px keeping 680 px for the page, over
++// the page 641 to 1099 px, sheet up to 640 px), beyond browser-drawers.cjs: widths 1440, 1100, 1099, 1024, 800, 641, 640; dragging the grip with a pointer; a long Feedback draft in the drawer; no sideways scroll; Feedback as
 +// the phone sheet. Local build only: node crm/tests/browser-qa-drawers-walk.cjs [shots folder] (site on :8765).
 +const { chromium } = require('playwright');
 +const { go, settle } = require('./lib/go.cjs');
@@ -34,7 +34,7 @@ index 0000000..9e5ef29
 +const shot = process.argv[2];
 +(async () => {
 +  const b = await chromium.launch();
-+  for (const width of [1024, 800, 641, 640, 390]) {
++  for (const width of [1440, 1100, 1099, 1024, 800, 641, 640, 390]) {
 +    const ctx = await b.newContext({ viewport: { width, height: 800 } }); const p = await ctx.newPage(); p.setDefaultTimeout(15000);
 +    p.on('pageerror', (e) => errors.push(`${width}: page error ${e.message}`));
 +    await go(p, BASE + '#/today'); await settle(p, 'header.bar nav a[href="#/me"]');
@@ -43,12 +43,14 @@ index 0000000..9e5ef29
 +      const r = d ? d.getBoundingClientRect() : null;
 +      return { drawer: r ? Math.round(r.width) : 0, left: r ? Math.round(r.left) : null, mainRight: Math.round(m.right), mainWidth: Math.round(m.width), sideways: document.documentElement.scrollWidth > innerWidth + 1, sheet: document.body.classList.contains('drawer-sheet'), bodyOverflow: getComputedStyle(document.body).overflow };
 +    });
-+    const sheet = width <= 640, wide = width >= 840 ? 420 : Math.floor(width / 2);
++    const sheet = width <= 640, push = width >= 1100, most = push ? width - 680 : Math.floor(width * 0.6), wide = Math.max(320, Math.min(420, most));
 +    await p.click('#ask-toggle'); await p.locator('#ask:not([hidden])').waitFor();
 +    let s = await state(); notes.push(`${width} Ask: ${JSON.stringify(s)}`);
 +    if (sheet) check(s.sheet && s.drawer === width && s.bodyOverflow === 'hidden', `${width}: Ask is not a full-width sheet with the page locked: ${JSON.stringify(s)}`);
 +    else {
-+      check(!s.sheet && s.drawer === wide && s.mainRight <= width - wide + 1, `${width}: Ask does not push the page by ${wide}: ${JSON.stringify(s)}`);
++      check(!s.sheet && s.drawer === wide, `${width}: Ask is ${s.drawer} px, want ${wide}: ${JSON.stringify(s)}`);
++      if (push) check(s.mainRight <= width - s.drawer + 1 && s.mainWidth >= Math.min(680, width - s.drawer) - 1, `${width}: Ask does not push the page (keeping 680): ${JSON.stringify(s)}`);
++      else check(s.mainRight > width - s.drawer + 1, `${width}: Ask pushes the page where it should lie over it: ${JSON.stringify(s)}`);
 +      check(!s.sideways, `${width}: the page scrolls sideways with Ask open`);
 +      // Pointer drag on the grip: 100 px to the left widens by about 100, within 320 px to 60%.
 +      const g = await p.$('#ask > .drawer-grip'); const box = g && await g.boundingBox();
@@ -56,7 +58,7 @@ index 0000000..9e5ef29
 +      if (box) {
 +        const x = box.x + box.width / 2, y = box.y + Math.min(box.height / 2, 200);
 +        await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x - 50, y, { steps: 5 }); await p.mouse.move(x - 100, y, { steps: 5 }); await p.mouse.up();
-+        const after = (await state()).drawer, want = Math.min(wide + 100, Math.floor(width * 0.6));
++        const after = (await state()).drawer, want = Math.min(wide + 100, most);
 +        notes.push(`${width} drag 100 px left: ${wide} to ${after} (want about ${want})`);
 +        check(Math.abs(after - want) <= 20, `${width}: dragging the grip 100 px left gave ${after}, want about ${want}`);
 +        check(await p.getAttribute('#ask > .drawer-grip', 'aria-valuenow') === String(after), `${width}: aria-valuenow does not follow the drag`);
@@ -76,7 +78,7 @@ index 0000000..9e5ef29
 +    await p.fill('#fb-text', Array.from({ length: 80 }, (_, i) => `Line ${i + 1} of a long made-up note.`).join('\n'));
 +    s = await state(); notes.push(`${width} Feedback: ${JSON.stringify(s)}`);
 +    if (sheet) check(s.sheet && s.drawer === width && s.bodyOverflow === 'hidden', `${width}: Feedback is not the full-width sheet: ${JSON.stringify(s)}`);
-+    else check(s.drawer === wide && !s.sideways, `${width}: Feedback width ${s.drawer} or sideways scroll`);
++    else check(s.drawer >= 320 && s.drawer <= most && !s.sideways, `${width}: Feedback width ${s.drawer} or sideways scroll`);
 +    const send = await p.$('#fb-send');
 +    check(!!send, `${width}: no send button in Feedback`);
 +    if (send) {
@@ -98,7 +100,7 @@ index 0000000..9e5ef29
 +  }
 +  await b.close(); console.log(notes.join('\n'));
 +  if (errors.length) { console.log('FAIL\n' + errors.join('\n')); process.exit(1); }
-+  console.log('PASS qa drawers walk at 1024, 800, 641, 640 and 390');
++  console.log('PASS qa drawers walk at 1440, 1100, 1099, 1024, 800, 641, 640 and 390');
 +})().catch((e) => { console.error(e.message.split('\n')[0]); console.log(notes.join('\n')); if (errors.length) console.log('FAIL before the error\n' + errors.join('\n')); process.exit(2); });
 -- 
 2.43.0

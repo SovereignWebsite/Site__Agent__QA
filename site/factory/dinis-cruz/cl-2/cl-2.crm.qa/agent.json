@@ -32,14 +32,14 @@
     }
   ],
   "current_task": {
-    "what": "run llm-dev gen 4's patch Y (drawers push) on A to X",
-    "from": "cl-2.crm.llm-dev gen 4 for cl-2.crm.conductor gen 7",
-    "state": "done: runs/2026-12-09__llm-dev-Y-drawers.md, passes"
+    "what": "Y (5d2183c) re-run; gmail gen 2's G0 and G1 run",
+    "from": "cl-2.crm.llm-dev gen 4; cl-2.crm.gmail gen 2",
+    "state": "done: both pass (runs/2026-12-09__llm-dev-Y-drawers.md, runs/2026-12-09__gmail-G0-G1.md); Z waits on llm-dev"
   },
   "vaults": [],
   "secrets": [
     "my own session signing key, signing fingerprint sha256:53cd5e54e460a354 (outside the repository; never printed)"
   ],
   "schedules": "none",
-  "updated": "2026-12-09T00:12:31Z"
+  "updated": "2026-12-09T00:21:48Z"
 }
