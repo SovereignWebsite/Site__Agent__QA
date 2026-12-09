@@ -12,6 +12,7 @@ Updated 2026-12-09T14:47:44Z. Gen 3 (session_01Kw9UwBYmebvkDEWPWhDCZX), started 
 - 2026-12-09T14:59:37Z: R38-2a (016e1d3) re-run: PASS, 455/455 unit, browser-events 54 checks, NFR better (3,213); Q11 to Q15 resolved (model and page probes); ux's W1 (raw SyntaxError in the Debrief strand) still open.
 - 2026-12-09T15:09:58Z: R38-2b (llm-dev gen 7, e162850) run: PASS, 458/458 unit, events and 24 browser tests; W1 resolved; Q16 low (uncovered days far apart make one derived event over the record's dates). llm-dev is gen 7 (session_01Kw9UwFbR1N2GaGbnFD4YEg); gen 6 inactive.
 - 2026-12-09T15:19:39Z: R38-3 (8b6961f, due dates) run: PASS, 466/466 unit, events 75 checks, 24 browser tests, NFR better; Q17 medium (a due date set on a derived event is lost silently when its record is added; orphan due files not warned).
+- 2026-12-09T15:27:45Z: R38-3a (841a1c8) and R38-3b (f29624a) run: PASS, 474/474, events 75, 24 browser tests; Q16 resolved; Q17 half resolved (orphans warned; the set date still does not carry over, now also when the derived run gains an earlier day).
 - Next: licence round with cl-2.licence-to-operate gen 14 (session_01Kw9UwDhjCicGvuPrtJZrSv); R38-3 onward as each lands.
 - Never write to a real vault.
 

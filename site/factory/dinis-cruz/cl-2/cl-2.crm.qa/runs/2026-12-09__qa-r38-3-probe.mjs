@@ -20,3 +20,8 @@ p('7 gap 2 working days, met Wed 9 Dec; now Fri 11 Dec 10:00Z', row({ ...base, '
 p('8 UTC boundary: due 11 Dec, now 11 Dec 23:59:59Z and 12 Dec 00:00:00Z', [row({ ...base, 'crm/follow-up/days/ada-x.json': due('days', 'ada-x', '2026-12-11') }, 'days', 'ada-x', Date.parse('2026-12-11T23:59:59Z')).due, row({ ...base, 'crm/follow-up/days/ada-x.json': due('days', 'ada-x', '2026-12-11') }, 'days', 'ada-x', Date.parse('2026-12-12T00:00:00Z')).due]);
 p('9 due file for a person not met / an event that does not exist', row({ ...base, 'crm/follow-up/nope/zed.json': due('nope', 'zed', '2026-12-10') }, 'days', 'ada-x'));
 p('10 dueFile write refusals', ['days', 'nope'].map((ev) => { try { return E.dueFile(CRM.readVault(base), ev, 'ada-x', { due: '2026-02-30', by: 'Dinis', at: '2026-12-09T15:00:00Z' }); } catch (e) { return e.message; } }));
+// R38-3a: derived ids from the run's first day
+const d = (ev) => (f) => row(f, ev, 'ada-x');
+const b2 = { 'days/2026-12-09/people/ada-x/record.json': rec('Ada'), 'crm/follow-up/days-2026-12-09/ada-x.json': due('days-2026-12-09', 'ada-x', '2026-12-10') };
+p('11 due on derived days-2026-12-09; later a person is met on 8 Dec (the run now starts 8 Dec)', [row(b2, 'days-2026-12-09', 'ada-x'), row({ ...b2, 'days/2026-12-08/people/bo-y/record.json': rec('Bo') }, 'days-2026-12-08', 'ada-x')]);
+p('12 due on derived days-2026-12-09, then a record covering 9 Dec is added', row({ ...b2, 'crm/gatherings/bh.json': G() }, 'bh', 'ada-x'));
