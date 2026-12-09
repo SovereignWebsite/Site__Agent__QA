@@ -48,6 +48,13 @@
     "my own session signing key, signing fingerprint sha256:04401559f5c8deb3 (outside the repository; never printed)"
   ],
   "schedules": "none",
-  "updated": "2026-12-09T14:50:24Z",
-  "started": "2026-12-09T14:37Z"
+  "updated": "2026-12-09T14:51:06Z",
+  "started": "2026-12-09T14:37Z",
+  "previous_generation": {
+    "generation": 2,
+    "session": "https://claude.ai/code/session_01Kw9UwDZb46LBqLPRZiTXRg",
+    "key_retired": "db4cfcb, site/keys/retired/cl-2.crm.qa-gen2.json",
+    "handover": "restart.md, 8fe2bbf",
+    "archived_close": "19.88 USD, 388,180 tokens (get_session 14:50 UTC 9 Dec)"
+  }
 }
