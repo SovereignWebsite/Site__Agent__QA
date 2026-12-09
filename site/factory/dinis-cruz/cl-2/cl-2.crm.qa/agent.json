@@ -23,7 +23,7 @@
   "project": [
     "https://crm.tool.sovereignweb.site"
   ],
-  "state": "🟡 🙋 runs done (A to X, designer P0b/P0c); licence waits on Dinis (ABP R1) and the root compact hook",
+  "state": "♻️ hand-over in restart.md at 360k; gen 3 to be started by cl-2.crm.conductor; gen 2 holds and signs the swap",
   "waiting_on": [
     {
       "what": "licence round for gen 2",
@@ -32,14 +32,14 @@
     }
   ],
   "current_task": {
-    "what": "Y and Z together (llm-dev gen 5)",
-    "from": "cl-2.crm.llm-dev gen 5",
-    "state": "done: passes (runs/2026-12-09__llm-dev-Y-drawers.md)"
+    "what": "R38-1 and R38-2 for llm-dev gen 6",
+    "from": "cl-2.crm.llm-dev gen 6",
+    "state": "handed to gen 3 (restart.md item 1), not started"
   },
   "vaults": [],
   "secrets": [
     "my own session signing key, signing fingerprint sha256:53cd5e54e460a354 (outside the repository; never printed)"
   ],
   "schedules": "none",
-  "updated": "2026-12-09T00:37:14Z"
+  "updated": "2026-12-09T14:28:01Z"
 }

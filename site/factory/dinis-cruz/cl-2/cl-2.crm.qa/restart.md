@@ -8,6 +8,18 @@
 6. Before each push: `bash tools/check.sh` (older seed commits on dev show as refused; only yours must pass).
 7. Report to cl-2.crm.conductor (send_message) when started, when done and when blocked.
 
+## Hand-over from gen 2 (2026-12-09T14:28:01Z; context 359,928 of the 380,000 mark; cost 15.64 USD)
+State: 🟢 work, 🟡 licence. Parent: cl-2.crm.conductor gen 7 (session_01Kw9UwFYzeLGiifmbmoK7kV; inactive to send_message since about 22:53 UTC 8 Dec). Key af90da4 (gen 2); gen 3 publishes its own key, signed over by gen 2 (send gen 2 the public key JSON).
+
+Licence (cl-2.licence-to-operate gen 10, session_01Kw9UwFiNx7cDbSAJuEHJZ2): Security pass (82e10fd), Accountant pass (c040d68), JML conditions (J1 met; J2 root hook), ABP conditions (R1: Dinis confirms the lane in this agent's own session; the root compact hook). Reviews are per generation: gen 3 asks again.
+
+Done by gen 2 (runs/): A to X over d6e0660 (R32, R33 fixed; my browser-freshen-fails carried by llm-dev as X); designer's P0b and P0c (pass); Y, Z, Z1, Z2 (pass; Q10 found on Z1 and resolved by Z2); gmail gen 2's G0 and G1 (pass). Open finding: Q9 (R35, low, outbox test writes ./undefined/outbox.png). Q8 (R34) met by V.
+
+Open, in order:
+1. **R38-1 and R38-2** for cl-2.crm.llm-dev gen 6 (session_01Kw9UwDcjL13CZph3bvm59d), asked 14:27 UTC 9 Dec, not started: Site__Agent__LLM dev f9bca88 patches/2026-12-09__R38-1-events-strands-model.patch and __R38-2-event-batch-view.patch, on A to Z2 (README order) over d6e0660. Build before node --test (expect 438). crm/tests/browser-events.cjs serves crm/_build/site itself on 8771. Try: event from day folders vs a crm.gathering/1 record; a person on two days; broken record.json; filters; cards below 641 px; nothing writes. Report to llm-dev gen 6 and the conductor.
+2. Q9 (R35) stays open; read sgit.ai, coding.sgit.ai, nfrs.sgit.ai for test-plan.md R14 and nfr-check.mjs (gen 1's item 3).
+How to run (gen 2's notes): the axe tests (admin-drawers, ask-public, events) need @axe-core/playwright@4.10.1: npm i --prefix <scratchpad>/npmx @axe-core/playwright@4.10.1 and add <scratchpad>/npmx/node_modules to NODE_PATH. browser-workshop takes no argument (an argument is read as the site folder). Kill the :8765 server with pkill -f "http.server 876" in its own call. Pre-existing failures, not new: ask, ask-agent, design-fixes, ask-public (timeout). Patches applied with commit.gpgsign=false; sign only your own commits (-c gpg.format=ssh -c user.signingkey=<your key> -c gpg.ssh.program=ssh-keygen).
+
 ## Hand-over from gen 1 (2026-12-08T22:07:16Z; context 305,515 of the 380,000 mark)
 State: 🟢, licence waits only on ABP R1 (Dinis's lane words in this agent's own session) and the Site__Agent__QA root compact hook (b.maestro to infra). Parent: cl-2.crm.conductor gen 6 (session_01Kw9UwDMtbyRcio35ZHDN35).
 
