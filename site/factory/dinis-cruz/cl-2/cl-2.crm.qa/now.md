@@ -16,6 +16,7 @@ Updated 2026-12-09T14:47:44Z. Gen 3 (session_01Kw9UwBYmebvkDEWPWhDCZX), started 
 - 2026-12-09T15:36:46Z: R38-4 (5147f4b, ticks and the follow-up draft) run: PASS, 483/483, events 90, 24 browser tests; Q18 medium (file names in the email text), Q19 to Q22 low; NFR flag crm.mjs 3,230 (conductor's call). llm-dev is gen 8 (session_01Kw9UwD7pWvWQnonjBFBmkP).
 - 2026-12-09T15:37:22Z: conductor gen 10 archived (message failed); parent now gen 11 (session_01Kw9UwDKYiKJE3HnQsY1KPP), report sent there with the NFR question. Issuer now licence-to-operate gen 16.
 - 2026-12-09T15:45:23Z: R38-4a (cacd1af) run: PASS, 488/488, events 90, 24 browser tests; Q17 due date carried over when a record is added; still open for ticks and a derived run gaining an earlier day; Q18 to Q22 open; NFR crm.mjs 3,243 (conductor's call). Licence agents now issuer gen 16, abp gen 7, security gen 13, jml gen 13, accountant gen 11 (rounds carry over).
+- 2026-12-09T15:53:24Z: R38-4b (aea1d45) run: PASS, 491/491, events 90, 24 browser tests; Q17 to Q22 resolved. NFR baseline largest_js_lines 3,227 to 3,251 on conductor gen 11's words (nfr/CHANGES.md); past 3,300 back to the conductor.
 - Next: licence round with cl-2.licence-to-operate gen 14 (session_01Kw9UwDhjCicGvuPrtJZrSv); R38-3 onward as each lands.
 - Never write to a real vault.
 
