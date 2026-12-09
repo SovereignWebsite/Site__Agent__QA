@@ -5,8 +5,8 @@
   "generation": 3,
   "account": "cl-2 (account B)",
   "parent": {
-    "agent": "cl-2.crm.conductor@dinis gen 11 leads (gen 9 started me; gen 9 and 10 archived)",
-    "session": "https://claude.ai/code/session_01Kw9UwDKYiKJE3HnQsY1KPP",
+    "agent": "cl-2.crm.conductor@dinis gen 12 leads (gen 9 started me; gens 9 to 11 archived or inactive)",
+    "session": "https://claude.ai/code/session_01Kw9UwCnUBKXNyGotLuyrfo",
     "started_by_session": "https://claude.ai/code/session_01Kw9UwFH9QiRBhbJopwoCpg"
   },
   "started_at": "2026-12-09T14:37Z",
@@ -97,9 +97,9 @@
     ]
   },
   "role_file": "role.md",
-  "compact_hook": "none at the Site__Agent__QA root yet; b.maestro is taking it to infra (conductor 21:24 UTC 8 Dec); not added by me",
+  "compact_hook": "at the Site__Agent__QA root since 7723950 (cl-2.infra, 9 Dec 16:03 UTC)",
   "check": "tools/check.sh",
-  "updated_at": "2026-12-09T15:37:22Z",
+  "updated_at": "2026-12-09T16:27:07Z",
   "previous_generation": {
     "generation": 2,
     "session": "https://claude.ai/code/session_01Kw9UwDZb46LBqLPRZiTXRg",

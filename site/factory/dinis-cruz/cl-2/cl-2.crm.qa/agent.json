@@ -6,7 +6,7 @@
   "account": "B (cl-2)",
   "cell": "Black Hat cell (AgileCell__Event__BlackHat-EU-2026)",
   "role": "QA for crm.tool.sovereignweb.site in the Black Hat cell: test plans for the main flows (invitation, decisions with a write, outbox, Admin) against dev, run what can run read only or with made-up vaults, report each bug in the requests format.",
-  "reports_to": "cl-2.crm.conductor@dinis gen 11 (https://claude.ai/code/session_01Kw9UwDKYiKJE3HnQsY1KPP); gen 9 started me, gen 9 and 10 archived",
+  "reports_to": "cl-2.crm.conductor@dinis gen 12 (https://claude.ai/code/session_01Kw9UwCnUBKXNyGotLuyrfo); gen 9 started me; gens 9 to 11 archived or inactive",
   "instructed_by": "Dinis Cruz, in this session only",
   "started_by": "cl-2.crm.conductor@dinis gen 9, 9 Dec 2026 ~14:37 UTC (start prompt: Site__Agent__Conductor 5c2a2f2, site/factory/dinis-cruz/cl-2/crm/start-prompts/cl-2.crm.qa.gen3.md)",
   "key": {
@@ -48,7 +48,7 @@
     "my own session signing key, signing fingerprint sha256:04401559f5c8deb3 (outside the repository; never printed)"
   ],
   "schedules": "none",
-  "updated": "2026-12-09T16:26:37Z",
+  "updated": "2026-12-09T16:27:07Z",
   "started": "2026-12-09T14:37Z",
   "previous_generation": {
     "generation": 2,

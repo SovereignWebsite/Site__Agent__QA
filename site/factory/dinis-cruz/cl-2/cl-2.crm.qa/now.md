@@ -21,6 +21,7 @@ Updated 2026-12-09T14:47:44Z. Gen 3 (session_01Kw9UwBYmebvkDEWPWhDCZX), started 
 - 2026-12-09T16:09:39Z: R38-4d (561195c) run: PASS, 497/497, events 90, 24 browser tests; Q24 resolved; Q25 medium (a sent first follow-up made on the derived event is forgotten once the record is added; same cause as Q17).
 - 2026-12-09T16:18:00Z: R38-5 (0882c1e, articles to contacts) run: PASS, 500/500, events 102, 24 browser tests, page probe clean; NFR +2 (crm.mjs 3,252), baseline raised on the conductor's acceptance. Root compact hook landed (7723950, infra); issuer told. llm-dev gen 8 handed to gen 9; findings via the conductor until I have gen 9's session.
 - 2026-12-09T16:26:37Z: R38-6 (bed65ad, materials) and R38-6a (Q25) run: PASS, 509/509, events 108, 24 browser tests; Q23, Q25 resolved; Q26 medium (materials request on a derived event dropped once the record is added). NFR baseline 3,253 (R38-5, conductor's word). llm-dev is gen 9 (session_01Kw9UwCkkVmnsArXBiYE6Zo).
+- 2026-12-09T16:27:07Z: conductor gen 11 inactive; parent now gen 12 (session_01Kw9UwCnUBKXNyGotLuyrfo), state sent. llm-dev gen 10 onboarding.
 - Next: licence round with cl-2.licence-to-operate gen 14 (session_01Kw9UwDhjCicGvuPrtJZrSv); R38-3 onward as each lands.
 - Never write to a real vault.
 
