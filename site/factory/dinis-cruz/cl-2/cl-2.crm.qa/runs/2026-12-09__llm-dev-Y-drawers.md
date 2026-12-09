@@ -41,3 +41,11 @@ Z (Ask and Feedback on Admin pages for the owner only; Feedback's send code in c
 - Fail, not Z's: ask, ask-agent, design-fixes as before; ask-public (with axe) times out at the same step on Y alone and on Y with Z. On Y alone it also has one axe finding on /admin/how/ (aria-allowed-role, open panel), which Z clears.
 
 No findings.
+
+## Y, Z and Z1 (5a15b2b, Site__Agent__LLM 0e1c043), run 2026-12-09T00:43:47Z
+
+Z1 (ux gen 4's words; the app opens Feedback from an Admin page's fall-back link, ?feedback=open&from=&fromname=) applied cleanly on Z (3 files, +26 -8).
+
+- Unit: **423 of 423**. Browser, all pass (axe on NODE_PATH): admin-drawers, feedback, drawers, ux, routes, firstvisit, coldwalk, freshen-fails, two-writers, share-e2e and the usual set; my drawers walk passes at eight widths.
+- Probe of the fall-back link (runs/2026-12-09__qa-z1-from.cjs, at 390 and 1440, demo only): Feedback opens; the address loses feedback=, from= and fromname= at once; "Sent with it" names "How it works (/admin/how/)"; markup in fromname does not run and is not an element (shown as plain words with the markup characters removed); from=https://example.org/x and from=//example.org/admin/ are refused (the line names #/today).
+- **Q10 (low, llm-dev):** from= accepts dot segments: from=/admin/../../x&fromname=Up gives "Sent with it: Page Up (/admin/../../x)". Only a label in the feedback's details, no navigation; but a crafted link can put a path outside /admin/ and /workshop/ (and any name) into what Dinis reads. Ask: refuse a from= with a ".." segment; consider marking a name that came from the address.
