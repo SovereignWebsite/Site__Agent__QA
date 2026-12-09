@@ -32,14 +32,14 @@
     }
   ],
   "current_task": {
-    "what": "walk designer gen 2's bdc695b and 82126aa at 390 and 1440",
-    "from": "cl-2.crm.conductor gen 7",
-    "state": "done: runs/2026-12-08__designer-P0b-P0c.md, both pass"
+    "what": "run llm-dev gen 4's patch Y (drawers push) on A to X",
+    "from": "cl-2.crm.llm-dev gen 4 for cl-2.crm.conductor gen 7",
+    "state": "done: runs/2026-12-09__llm-dev-Y-drawers.md, passes"
   },
   "vaults": [],
   "secrets": [
     "my own session signing key, signing fingerprint sha256:53cd5e54e460a354 (outside the repository; never printed)"
   ],
   "schedules": "none",
-  "updated": "2026-12-08T22:52:00Z"
+  "updated": "2026-12-09T00:12:31Z"
 }

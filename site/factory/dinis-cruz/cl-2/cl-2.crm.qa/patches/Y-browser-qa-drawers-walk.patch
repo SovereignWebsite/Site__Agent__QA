@@ -1,0 +1,105 @@
+From 09b4c8a09a8bed978d36c13917027ef259fc13de Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 9 Dec 2026 00:12:14 +0000
+Subject: [PATCH] crm/tests: browser-qa-drawers-walk, patch Y at 1024, 800,
+ 641, 640 and 390
+
+Beyond browser-drawers.cjs: push by 420 or half the window, no sideways
+scroll; the grip dragged with a pointer (100 px left, then far right to
+the 320 px floor, aria-valuenow follows); Feedback with an 80-line
+made-up draft scrolls inside the drawer and Send can be reached; at 640
+and below Feedback opens from the Menu as a full-width sheet with the
+page locked; Escape unlocks and leaves focus on a visible control.
+
+Agent: cl-2.crm.qa@dinis
+Claude-Session: https://claude.ai/code/session_01Kw9UwDZb46LBqLPRZiTXRg
+---
+ crm/tests/browser-qa-drawers-walk.cjs | 76 +++++++++++++++++++++++++++
+ 1 file changed, 76 insertions(+)
+ create mode 100644 crm/tests/browser-qa-drawers-walk.cjs
+
+diff --git a/crm/tests/browser-qa-drawers-walk.cjs b/crm/tests/browser-qa-drawers-walk.cjs
+new file mode 100644
+index 0000000..9e5ef29
+--- /dev/null
++++ b/crm/tests/browser-qa-drawers-walk.cjs
+@@ -0,0 +1,76 @@
++// QA walk (cl-2.crm.qa gen 2) of llm-dev gen 4's patch Y (drawers push), beyond browser-drawers.cjs: widths 1024, 800,
++// 641 and 640; dragging the grip with a pointer; a long Feedback draft in the drawer; no sideways scroll; Feedback as
++// the phone sheet. Local build only: node crm/tests/browser-qa-drawers-walk.cjs [shots folder] (site on :8765).
++const { chromium } = require('playwright');
++const { go, settle } = require('./lib/go.cjs');
++const BASE = process.env.CRM_BASE || 'http://localhost:8765/';
++const errors = [], notes = []; const check = (ok, what) => { if (!ok) errors.push(what); };
++const shot = process.argv[2];
++(async () => {
++  const b = await chromium.launch();
++  for (const width of [1024, 800, 641, 640, 390]) {
++    const ctx = await b.newContext({ viewport: { width, height: 800 } }); const p = await ctx.newPage(); p.setDefaultTimeout(15000);
++    p.on('pageerror', (e) => errors.push(`${width}: page error ${e.message}`));
++    await go(p, BASE + '#/today'); await settle(p, 'header.bar nav a[href="#/me"]');
++    const state = () => p.evaluate(() => {
++      const d = [...document.querySelectorAll('.drawer')].find((x) => x.isConnected && !x.hidden), m = document.querySelector('main').getBoundingClientRect();
++      const r = d ? d.getBoundingClientRect() : null;
++      return { drawer: r ? Math.round(r.width) : 0, left: r ? Math.round(r.left) : null, mainRight: Math.round(m.right), mainWidth: Math.round(m.width), sideways: document.documentElement.scrollWidth > innerWidth + 1, sheet: document.body.classList.contains('drawer-sheet'), bodyOverflow: getComputedStyle(document.body).overflow };
++    });
++    const sheet = width <= 640, wide = width >= 840 ? 420 : Math.floor(width / 2);
++    await p.click('#ask-toggle'); await p.locator('#ask:not([hidden])').waitFor();
++    let s = await state(); notes.push(`${width} Ask: ${JSON.stringify(s)}`);
++    if (sheet) check(s.sheet && s.drawer === width && s.bodyOverflow === 'hidden', `${width}: Ask is not a full-width sheet with the page locked: ${JSON.stringify(s)}`);
++    else {
++      check(!s.sheet && s.drawer === wide && s.mainRight <= width - wide + 1, `${width}: Ask does not push the page by ${wide}: ${JSON.stringify(s)}`);
++      check(!s.sideways, `${width}: the page scrolls sideways with Ask open`);
++      // Pointer drag on the grip: 100 px to the left widens by about 100, within 320 px to 60%.
++      const g = await p.$('#ask > .drawer-grip'); const box = g && await g.boundingBox();
++      check(!!box, `${width}: no grip to drag`);
++      if (box) {
++        const x = box.x + box.width / 2, y = box.y + Math.min(box.height / 2, 200);
++        await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x - 50, y, { steps: 5 }); await p.mouse.move(x - 100, y, { steps: 5 }); await p.mouse.up();
++        const after = (await state()).drawer, want = Math.min(wide + 100, Math.floor(width * 0.6));
++        notes.push(`${width} drag 100 px left: ${wide} to ${after} (want about ${want})`);
++        check(Math.abs(after - want) <= 20, `${width}: dragging the grip 100 px left gave ${after}, want about ${want}`);
++        check(await p.getAttribute('#ask > .drawer-grip', 'aria-valuenow') === String(after), `${width}: aria-valuenow does not follow the drag`);
++        const box2 = await (await p.$('#ask > .drawer-grip')).boundingBox(); const x2 = box2.x + box2.width / 2;
++        await p.mouse.move(x2, y); await p.mouse.down(); await p.mouse.move(x2 + 600, y, { steps: 8 }); await p.mouse.up();
++        check((await state()).drawer === 320, `${width}: dragging far right does not stop at 320 (${(await state()).drawer})`);
++        check(!(await state()).sideways, `${width}: sideways scroll after dragging`);
++      }
++    }
++    await p.keyboard.press('Escape');
++    // Feedback with a long draft: the form scrolls inside the drawer and its send button can be reached.
++    // Feedback: the header button above 640 px; on a phone the Menu's last item.
++    let opener = '#fb-open';
++    if (!(await p.isVisible('#fb-open'))) { await p.getByRole('button', { name: /^Menu$/ }).click(); opener = '.fb-nav'; await p.locator('.fb-nav').waitFor(); }
++    notes.push(`${width} Feedback opened from ${opener}`);
++    await p.click(opener); await p.locator('#fb-dialog.drawer').waitFor();
++    await p.fill('#fb-text', Array.from({ length: 80 }, (_, i) => `Line ${i + 1} of a long made-up note.`).join('\n'));
++    s = await state(); notes.push(`${width} Feedback: ${JSON.stringify(s)}`);
++    if (sheet) check(s.sheet && s.drawer === width && s.bodyOverflow === 'hidden', `${width}: Feedback is not the full-width sheet: ${JSON.stringify(s)}`);
++    else check(s.drawer === wide && !s.sideways, `${width}: Feedback width ${s.drawer} or sideways scroll`);
++    const send = await p.$('#fb-send');
++    check(!!send, `${width}: no send button in Feedback`);
++    if (send) {
++      await send.scrollIntoViewIfNeeded();
++      const r = await send.boundingBox(), vh = 800;
++      check(r && r.y >= 0 && r.y + r.height <= vh && r.x >= 0 && r.x + r.width <= width, `${width}: Feedback's send button cannot be brought into view: ${JSON.stringify(r)}`);
++    }
++    const dlg = await p.$eval('#fb-dialog', (d) => { const r = d.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), scrolls: d.scrollHeight > d.clientHeight || [...d.querySelectorAll('*')].some((x) => x.scrollHeight > x.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(x).overflowY)) }; });
++    notes.push(`${width} Feedback box: ${JSON.stringify(dlg)}`);
++    check(dlg.bottom <= 800 + 1, `${width}: Feedback runs below the window: ${JSON.stringify(dlg)}`);
++    if (shot) await p.screenshot({ path: `${shot}/qa-drawers-${width}.png` });
++    await p.keyboard.press('Escape'); await p.locator('#fb-dialog').waitFor({ state: 'detached' }).catch(() => {});
++    s = await state();
++    check(s.drawer === 0 && !s.sheet && s.bodyOverflow !== 'hidden', `${width}: after Escape the page is still pushed or locked: ${JSON.stringify(s)}`);
++    const f = await p.evaluate(() => { const a = document.activeElement; const r = a?.getBoundingClientRect(); return { id: a?.id || a?.className || a?.tagName, shown: !!r && r.width > 0 && r.height > 0 }; });
++    notes.push(`${width} focus after Escape: ${JSON.stringify(f)}`);
++    check(f.shown && f.id !== 'BODY', `${width}: after Escape focus is not on a visible control: ${JSON.stringify(f)}`);
++    await ctx.close();
++  }
++  await b.close(); console.log(notes.join('\n'));
++  if (errors.length) { console.log('FAIL\n' + errors.join('\n')); process.exit(1); }
++  console.log('PASS qa drawers walk at 1024, 800, 641, 640 and 390');
++})().catch((e) => { console.error(e.message.split('\n')[0]); console.log(notes.join('\n')); if (errors.length) console.log('FAIL before the error\n' + errors.join('\n')); process.exit(2); });
+-- 
+2.43.0
+

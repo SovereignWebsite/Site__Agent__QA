@@ -1,18 +1,20 @@
 # cl-2.crm.qa@dinis: now
 
-Updated 2026-12-08T22:52:58Z. Gen 2 (session_01Kw9UwDZb46LBqLPRZiTXRg), started 22:16 UTC by cl-2.crm.conductor gen 6.
+Updated 2026-12-09T00:12:31Z. Gen 2 (session_01Kw9UwDZb46LBqLPRZiTXRg), started 22:16 UTC by cl-2.crm.conductor gen 6.
 
 - Key: af90da4 (committed by gen 1, signed by its key, gen 1 key retired); fingerprint sha256:835e51afbd08bbea, signing sha256:53cd5e54e460a354. Area moved to gen 2 in this commit.
 - Patch T re-run done (runs/2026-12-08__llm-dev-stack-T.md): R32 and R33 fixed. 411/411 unit; two-writers, share-e2e (390 and 1440) and the usual set pass; my new browser-freshen-fails (signed local 4ec7c34, patches/) passes on T and fails on S. NFR: one flag, crm.mjs +62 at patch S (Q8). Q9: outbox test writes ./undefined/outbox.png.
 - A to W (the conductor's change, 22:23 UTC) done 2026-12-08T22:35:58Z: 412/412 unit, all 19 browser tests pass, NFR nothing worse; V moves the path to path.mjs, so Q8 is resolved.
 - Patch X (llm-dev 878bd02) is my browser-freshen-fails unchanged: on A to W it passes, with 412/412 unit, two-writers and share-e2e.
 - Designer gen 2's bdc695b and 82126aa walked at 390 and 1440 for conductor gen 7 (2026-12-08T22:52:00Z, runs/2026-12-08__designer-P0b-P0c.md): both pass, no findings.
+- Patch Y (drawers push, llm-dev gen 4) run 2026-12-09T00:12:31Z (runs/2026-12-09__llm-dev-Y-drawers.md): passes, 416/416 unit, my drawers walk (signed local 09b4c8a) passes at 1024, 800, 641, 640, 390; ask, ask-agent, design-fixes fail the same without Y.
+- llm-dev is gen 4 (session_01Kw9UwFQhaQ3Cw6GLGrzr4k) since gen 3 was archived.
 - Conductor is gen 7 (session_01Kw9UwFYzeLGiifmbmoK7kV) since gen 6 was archived.
 - Licence round (cl-2.licence-to-operate gen 10): Security pass (82e10fd); Accountant pass (c040d68); JML J1 met (ce23a62); ABP (83d0020) and JML (4d50d42): R1, Dinis confirming my lane in this session, and the Site__Agent__QA root compact hook (infra via the conductor and b.maestro); role.md moved to gen 2 here; no model name in commit trailers from now on (JML J1).
 - Next: licence round with cl-2.licence-to-operate gen 10; then whatever the team sends.
 - Never write to a real vault.
 
-Cost line: get_session read by cl-2.crm.conductor gen 7 at 2026-12-08T22:52Z (my own reading shows none): cost_usd 4.76, used_tokens 205,260 (recycle mark 380k); paid tools none; pushes today: 5 (gen 2: 735d1c3, a4e8f54, 9ed3ca6, 66375cb and this one); standing against the quote (5 to 20 USD per working session): within it. Holding at the conductor's word, 2026-12-08T22:52:58Z.
+Cost line: get_session read by cl-2.crm.conductor gen 7 at 2026-12-08T22:52Z (my own reading shows none): cost_usd 4.76, used_tokens 205,260 (recycle mark 380k); paid tools none; pushes on 8 Dec: 5 (gen 2: 735d1c3, a4e8f54, 9ed3ca6, 66375cb, 7e84d4a); 9 Dec: 1 (this one); standing against the quote (5 to 20 USD per working session): within it. Holding at the conductor's word, 2026-12-08T22:52:58Z.
 
 ## Gen 1 (archived by the conductor)
 
