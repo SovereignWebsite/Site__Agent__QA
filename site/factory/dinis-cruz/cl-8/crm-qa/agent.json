@@ -19,7 +19,8 @@
     "SovereignWebsite/Site__Agent__QA": "home (dev; this area, my key and my line in site/factory/index.json only)",
     "SovereignWebsite/Site__Tool__CRM": "work, read; patches run in a scratch clone, no push",
     "SovereignWebsite/Site__Agent__LLM": "read: llm-dev's patches",
-    "SovereignWebsite/Site__Agent__Conductor": "read: start prompts, hand-over, plan, requests"
+    "SovereignWebsite/Site__Agent__Conductor": "read: start prompts, hand-over, plan, requests",
+    "SovereignWebsite/AgileCell__Tool__CRM": "cell, read by clone"
   },
   "project": [
     "https://crm.tool.sovereignweb.site"
@@ -47,5 +48,23 @@
   "schedules": "none",
   "predecessor": "cl-2.crm.qa@dinis gen 3 (session_01Kw9UwBYmebvkDEWPWhDCZX), area site/factory/dinis-cruz/cl-2/cl-2.crm.qa/, last commit 76f8179",
   "started": "2026-12-10T15:07Z",
-  "updated": "2026-12-10T16:35Z"
+  "updated": "2026-12-10T19:05Z",
+  "three_repositories": {
+    "rule": "Dinis's rule, every agent works in three repositories (agent type, cell, project); cl-8.crm.conductor gen 7's record Site__Agent__Conductor 0b603e3 (3f7318c), site/factory/dinis-cruz/cl-8/crm/three-repositories.md",
+    "agent_type": {
+      "repo": "SovereignWebsite/Site__Agent__QA",
+      "access": "push (session source)",
+      "use": "home: key, this area"
+    },
+    "cell": {
+      "repo": "SovereignWebsite/AgileCell__Tool__CRM",
+      "access": "read by clone; not attached",
+      "use": "the cell's use cases and members; led from another account (cl-4.crm.keeper), cl-8 membership not mine to change"
+    },
+    "project": {
+      "repo": "SovereignWebsite/Site__Tool__CRM",
+      "access": "read by clone; not attached; no push",
+      "use": "what I test: patches applied in a scratch clone"
+    }
+  }
 }
