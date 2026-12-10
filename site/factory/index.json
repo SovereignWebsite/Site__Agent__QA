@@ -34,6 +34,16 @@
               "agent_json": "dinis-cruz/cl-4/cl-4.crm.qa/agent.json"
             }
           ]
+        },
+        {
+          "account": "cl-8",
+          "agents": [
+            {
+              "name": "cl-8.crm.qa@dinis",
+              "role": "CRM QA, CRM cell",
+              "agent_json": "dinis-cruz/cl-8/crm-qa/agent.json"
+            }
+          ]
         }
       ]
     }

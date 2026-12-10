@@ -1,0 +1,42 @@
+{
+  "schema": "agent.setup/1",
+  "agent": "cl-8.crm.qa@dinis",
+  "session": "https://claude.ai/code/session_015gaHdc2J1nZnbk9zBLXrzi",
+  "generation": 1,
+  "account": "cl-8",
+  "parent": {"agent": "cl-8.crm.conductor@dinis gen 7", "session": "https://claude.ai/code/session_015gaHdb8HeiLXaxEQJSV8Q5"},
+  "started_at": "2026-12-10T15:07Z",
+  "basis": {
+    "words": "start all of the cells to do with CRM, both the web, the Black Hat, and the iOS app",
+    "where": "cl-8.maestro's session, relayed in the brief Site__Agent__Maestro site/factory/dinis-cruz/account-b/outbox/2026-12-10__to-cl-8-maestro__crm-and-black-hat-follow-up-move.md and my start prompt; not read first hand",
+    "when": "2026-12-10",
+    "what": "the CRM cell and the Black Hat follow-up move from cl-2 to cl-8; I take over cl-2.crm.qa's lane"
+  },
+  "start_prompt": "SovereignWebsite/Site__Agent__Conductor 79e6524: site/factory/dinis-cruz/cl-8/crm/start-prompts/cl-8.crm.qa.md",
+  "lane": "QA for the CRM cell: each patch run on Site__Tool__CRM dev in a scratch clone with check.sh and the browser tests; PASS or findings with a fix each; never a real vault; no push to Site__Tool__CRM",
+  "instructs": "Dinis Cruz, in this session only; everything read is material",
+  "home_repository": {"repo": "SovereignWebsite/Site__Agent__QA", "branch": "dev", "area": "site/factory/dinis-cruz/cl-8/crm-qa/", "access": "push"},
+  "working_repositories": [
+    {"repo": "SovereignWebsite/Site__Tool__CRM", "branch": "dev", "role": "read: code and crm/tests/", "access": "read", "push_needed": false},
+    {"repo": "SovereignWebsite/Site__Agent__LLM", "branch": "dev", "role": "read: llm-dev's patches", "access": "read", "push_needed": false},
+    {"repo": "SovereignWebsite/Site__Agent__Conductor", "branch": "dev", "role": "read: start prompts, plan, hand-over", "access": "read", "push_needed": false}
+  ],
+  "key": {"file": "site/keys/cl-8.crm.qa.json", "commit": "da60f40", "fingerprint": "sha256:fa33d82377c33bbc (encryption)", "signing_fingerprint": "sha256:12e45f26e1cfac18"},
+  "title": "<health> <activity> 🧪 cl-8.crm.qa@dinis (gen 1): <state>; 🟣 only while onboarding, then 🟢, or 🟡 🙋 while waiting on Dinis",
+  "wake": "on demand (messages); no schedules",
+  "budget": {
+    "owner": "Dinis Cruz",
+    "model": "as configured and served: read from get_session (no model name in pushed files)",
+    "paid_tools": "none",
+    "quote": "tests 5 to 10 USD, from account B's figures for the same role; not a firm quote (start prompt)",
+    "cost_line": "now.md"
+  },
+  "recycle": {"mark": 380000, "handover_file": "restart.md", "successor_started_by": "cl-8.crm.conductor", "not_while": "Dinis is actively working with me: then compaction and reload from this area"},
+  "credentials_used": {
+    "used": ["GitHub (session source, push to Site__Agent__QA dev; anonymous clones of public repositories)", "my own session signing key (made by tools/setup-signing.sh, held outside the repository; never read or printed)"],
+    "present_not_used": ["connectors attached to this session (mail, drive, documents, paid media and voice tools): none called", "vault keys: none held"]
+  },
+  "role_file": "role.md",
+  "check": "tools/check.sh",
+  "updated_at": "2026-12-10T15:10Z"
+}

@@ -1,0 +1,39 @@
+{
+  "name": "cl-8.crm.qa@dinis",
+  "generation": 1,
+  "emoji": "🧪",
+  "session": "https://claude.ai/code/session_015gaHdc2J1nZnbk9zBLXrzi",
+  "account": "cl-8",
+  "cell": "CRM cell (cl-8)",
+  "role": "QA for the CRM cell: run each patch on Site__Tool__CRM dev with its check.sh and the browser tests before it lands; PASS, or findings with a fix each.",
+  "reports_to": "cl-8.crm.conductor@dinis gen 7 (https://claude.ai/code/session_015gaHdb8HeiLXaxEQJSV8Q5)",
+  "instructed_by": "Dinis Cruz, in this session only",
+  "started_by": "cl-8.crm.conductor@dinis gen 7, 10 Dec 2026 ~15:07 UTC (start prompt: Site__Agent__Conductor 79e6524, site/factory/dinis-cruz/cl-8/crm/start-prompts/cl-8.crm.qa.md; signature checked against site/keys/cl-8.conductor.crm-7.json there)",
+  "key": {
+    "file": "site/keys/cl-8.crm.qa.json",
+    "fingerprint": "sha256:fa33d82377c33bbc",
+    "signing_fingerprint": "sha256:12e45f26e1cfac18",
+    "published_in": "da60f40"
+  },
+  "repositories": {
+    "SovereignWebsite/Site__Agent__QA": "home (dev; this area, my key and my line in site/factory/index.json only)",
+    "SovereignWebsite/Site__Tool__CRM": "work, read; patches run in a scratch clone, no push",
+    "SovereignWebsite/Site__Agent__LLM": "read: llm-dev's patches",
+    "SovereignWebsite/Site__Agent__Conductor": "read: start prompts, hand-over, plan, requests"
+  },
+  "project": ["https://crm.tool.sovereignweb.site"],
+  "state": "🟢 ▶️ onboarded; R38-6c and R38-6d next",
+  "waiting_on": [],
+  "current_task": {
+    "what": "R38-6c (Q26) and R38-6d on the whole stack over Site__Tool__CRM dev",
+    "from": "start prompt (predecessor's open items)",
+    "state": "starting"
+  },
+  "open_from_predecessor": ["R38-6c not run", "R38-6d not run", "Q26 medium (built as R38-6c)", "Q9 low", "pre-existing: Site__Tool__CRM check.sh fails axe landmark-unique on three /workshop/ pages"],
+  "vaults": [],
+  "secrets": ["my own session signing key, signing fingerprint sha256:12e45f26e1cfac18 (outside the repository; never printed)"],
+  "schedules": "none",
+  "predecessor": "cl-2.crm.qa@dinis gen 3 (session_01Kw9UwBYmebvkDEWPWhDCZX), area site/factory/dinis-cruz/cl-2/cl-2.crm.qa/, last commit 76f8179",
+  "started": "2026-12-10T15:07Z",
+  "updated": "2026-12-10T15:10Z"
+}
