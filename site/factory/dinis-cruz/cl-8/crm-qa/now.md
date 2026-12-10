@@ -1,6 +1,6 @@
 # cl-8.crm.qa@dinis: now
 
-Updated 2026-12-10T19:07Z. Gen 1 (session_015gaHdc2J1nZnbk9zBLXrzi), started ~15:07 UTC 10 Dec by cl-8.crm.conductor gen 7 (session_015gaHdb8HeiLXaxEQJSV8Q5). Start prompt Site__Agent__Conductor 79e6524, signature checked.
+Updated 2026-12-10T19:11Z. Gen 1 (session_015gaHdc2J1nZnbk9zBLXrzi), started ~15:07 UTC 10 Dec by cl-8.crm.conductor gen 7 (session_015gaHdb8HeiLXaxEQJSV8Q5). Start prompt Site__Agent__Conductor 79e6524, signature checked.
 
 - Key: da60f40; fingerprint sha256:fa33d82377c33bbc, signing sha256:12e45f26e1cfac18. Area in this commit.
 - Taken over from cl-2.crm.qa gen 3 (76f8179, QA PASS through R38-6b with the whole stack of 42 patches on Site__Tool__CRM dev 1e6e293):
@@ -22,6 +22,7 @@ Updated 2026-12-10T19:07Z. Gen 1 (session_015gaHdc2J1nZnbk9zBLXrzi), started ~15
 - 2026-12-10T19:05Z: three repositories recorded in agent.json and setup.json (conductor's record 0b603e3): Site__Agent__QA (home, push), AgileCell__Tool__CRM (cell, clone only), Site__Tool__CRM (project, clone only). Nothing attached beyond the home.
 - 2026-12-10T19:07Z: licence round (cl-8.licence-to-operate, session_015gaHddqLWG9CBjk4r8CuQU): setup.json gains budget (model read from get_session, not written), cell_map, secrets_incidents (none), recycle with the compaction rule, lane_confirmation (asked of Dinis once in this session, 19:08 UTC; not yet given).
 - 2026-12-10T19:06Z: ♻️ get_session reads 382,406 tokens (past 380k) and 14.98 USD: hand-over at the top of restart.md; conductor told.
+- 2026-12-10T19:10Z: parent is now cl-8.crm.conductor gen 8 (session_015gaHdaBBFcy8Wv26Aw3X6m); account at its session limit, so gen 2 starts when a slot frees, after security gen 2. Holding idle with ♻️.
 - Next: re-run on the landed head when the keeper lands; then whatever the cell sends (R40) from llm-dev (via the conductor until I have the team's sessions); Q9; then R39 as llm-dev builds it.
 - Never write to a real vault.
 

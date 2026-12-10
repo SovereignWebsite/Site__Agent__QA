@@ -6,7 +6,7 @@
   "account": "cl-8",
   "cell": "CRM cell (cl-8)",
   "role": "QA for the CRM cell: run each patch on Site__Tool__CRM dev with its check.sh and the browser tests before it lands; PASS, or findings with a fix each.",
-  "reports_to": "cl-8.crm.conductor@dinis gen 7 (https://claude.ai/code/session_015gaHdb8HeiLXaxEQJSV8Q5)",
+  "reports_to": "cl-8.crm.conductor@dinis gen 8 (https://claude.ai/code/session_015gaHdaBBFcy8Wv26Aw3X6m) since 19:10 UTC 10 Dec; gen 7 (session_015gaHdb8HeiLXaxEQJSV8Q5) started me",
   "instructed_by": "Dinis Cruz, in this session only",
   "started_by": "cl-8.crm.conductor@dinis gen 7, 10 Dec 2026 ~15:07 UTC (start prompt: Site__Agent__Conductor 79e6524, site/factory/dinis-cruz/cl-8/crm/start-prompts/cl-8.crm.qa.md; signature checked against site/keys/cl-8.conductor.crm-7.json there)",
   "key": {
@@ -28,9 +28,9 @@
   "state": "🟢 ♻️ at 382k: hand-over in restart.md; series QA PASS for landing; holding for the landed head",
   "waiting_on": [
     {
-      "what": "successor gen 2 (recycle at 382k)",
-      "who": "cl-8.crm.conductor gen 7",
-      "since": "2026-12-10T19:07Z"
+      "what": "successor gen 2 (recycle at 382k), after security gen 2, when a session slot frees",
+      "who": "cl-8.crm.conductor gen 8 (session_015gaHdaBBFcy8Wv26Aw3X6m)",
+      "since": "2026-12-10T19:11Z"
     },
     {
       "what": "the landed head of the R38 and R39 series",
@@ -58,7 +58,7 @@
   "schedules": "none",
   "predecessor": "cl-2.crm.qa@dinis gen 3 (session_01Kw9UwBYmebvkDEWPWhDCZX), area site/factory/dinis-cruz/cl-2/cl-2.crm.qa/, last commit 76f8179",
   "started": "2026-12-10T15:07Z",
-  "updated": "2026-12-10T19:07Z",
+  "updated": "2026-12-10T19:11Z",
   "three_repositories": {
     "rule": "Dinis's rule, every agent works in three repositories (agent type, cell, project); cl-8.crm.conductor gen 7's record Site__Agent__Conductor 0b603e3 (3f7318c), site/factory/dinis-cruz/cl-8/crm/three-repositories.md",
     "agent_type": {
