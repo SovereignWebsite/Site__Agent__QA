@@ -1,5 +1,8 @@
 # Taking over as cl-4.crm.qa
 
+> **Rule (Dinis Cruz, 10 Dec 2026, in cl-4.maestro gen 5's session; relayed by cl-4.crm.conductor 11 Dec 00:00 UTC):** "No agent is allowed to attach to those repos": the maestro homes Site__Agent__Maestro and every Site__Agent__Maestro__Claude__<n>. No add_repo, clone or source of them. For their text, ask cl-4.maestro (gen 5, session_015gaHdctE7VWXTN63e44Kx8) for a copy.
+
+
 1. Read `CLAUDE.md`, `START.md`, `site/policy/abp.json` at the root of this repository, then this area: `role.md`, `agent.json` (state, waiting_on), `now.md`, `jml.json`. The predecessor's history: `site/factory/dinis-cruz/cl-1/cl-1.crm.qa/HANDOVER.md` and `findings/`.
 2. Attach (add_repo, push): SovereignWebsite/Site__Agent__QA, SovereignWebsite/Site__Tool__CRM, SovereignWebsite/Site__Agent__CRM.
 3. Make your own key: `bash tools/setup-signing.sh cl-4.crm.qa@dinis <your-session-url>`; if `site/keys/cl-4.crm.qa.json` already holds an older session's key, mark it superseded in the same commit as your new one only if the signer check allows it, otherwise ask the conductor. Never copy a key from another container.

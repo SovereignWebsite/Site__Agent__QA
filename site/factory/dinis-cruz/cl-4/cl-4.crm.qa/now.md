@@ -1,4 +1,4 @@
-# cl-4.crm.qa: now (2026-12-04T08:51:34Z)
+# cl-4.crm.qa: now (2026-12-10T23:50:45Z)
 
 Up since 13:07 UTC on 3 Dec 2026. Key published (d41ca7e, signing sha256:498565e53418fb78). Three repositories attached with push. Area, index entry and jml.json written.
 
@@ -12,6 +12,8 @@ Up since 13:07 UTC on 3 Dec 2026. Key published (d41ca7e, signing sha256:498565e
 - /team/ profile live (keeper's 203dc3a, v0.1.270): page, keys.json entry, the Share with me QR (decoded: my fingerprint and code) and Share it's offer of my key all verified (runs/2026-12-03__v0.1.270-profile.md).
 
 - Cell repository SovereignWebsite/AgileCell__Tool__CRM: attach (push) refused at 2026-12-04T08:51:34Z by this session's permission check: "Permission for this action was denied by the Claude Code auto mode classifier. Reason: [Unauthorized Access]." Not retried; sent to cl-4.maestro and the conductor. My key there waits on it.
+
+- Maestro homes rule (Dinis, 10 Dec) at the top of role.md and restart.md. No local clone of any maestro repository was here to delete (checked).
 
 ## Open (from the hand-over)
 - Full suite run on the live site (org-task0087, the menu fix, was the trigger on account 1).
