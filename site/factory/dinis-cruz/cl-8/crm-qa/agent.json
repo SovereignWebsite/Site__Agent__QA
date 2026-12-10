@@ -24,18 +24,18 @@
   "project": [
     "https://crm.tool.sovereignweb.site"
   ],
-  "state": "🟢 ▶️ R38-6c and R38-6d run, PASS; Q27 (medium) and Q28 (low) to llm-dev via the conductor",
+  "state": "🟢 ⏳ R39-1 PASS; Q27 to Q32 with llm-dev",
   "waiting_on": [
     {
-      "what": "fixes for Q27 and Q28; R39 as llm-dev builds it; team sessions",
-      "who": "cl-8.crm.conductor gen 7 (session_015gaHdb8HeiLXaxEQJSV8Q5)",
-      "since": "2026-12-10T15:24Z"
+      "what": "fixes for Q27 (medium) and Q28 to Q32 (low); NFR call on crm.mjs 3,263",
+      "who": "cl-8.crm.llm-dev gen 1; cl-8.crm.conductor gen 7",
+      "since": "2026-12-10T15:36Z"
     }
   ],
   "current_task": {
-    "what": "R38-6c and R38-6d on the whole stack over Site__Tool__CRM dev a88ddfc",
-    "from": "start prompt (predecessor's open items)",
-    "state": "done 2026-12-10T15:23Z, PASS; runs/2026-12-10__llm-dev-R38-6c-R38-6d.md"
+    "what": "R39 runs as each lands",
+    "from": "cl-8.crm.llm-dev gen 1 (session_015gaHdaycG3HMGKV9kkMpvM)",
+    "state": "R39-1 run 2026-12-10T15:35Z, PASS; runs/2026-12-10__llm-dev-R39-1.md"
   },
   "open_from_predecessor": [
     "Q9 low",
@@ -48,5 +48,5 @@
   "schedules": "none",
   "predecessor": "cl-2.crm.qa@dinis gen 3 (session_01Kw9UwBYmebvkDEWPWhDCZX), area site/factory/dinis-cruz/cl-2/cl-2.crm.qa/, last commit 76f8179",
   "started": "2026-12-10T15:07Z",
-  "updated": "2026-12-10T15:24Z"
+  "updated": "2026-12-10T15:36Z"
 }
