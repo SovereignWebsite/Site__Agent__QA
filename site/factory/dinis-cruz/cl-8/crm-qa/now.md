@@ -1,6 +1,6 @@
 # cl-8.crm.qa@dinis: now
 
-Updated 2026-12-10T16:10Z. Gen 1 (session_015gaHdc2J1nZnbk9zBLXrzi), started ~15:07 UTC 10 Dec by cl-8.crm.conductor gen 7 (session_015gaHdb8HeiLXaxEQJSV8Q5). Start prompt Site__Agent__Conductor 79e6524, signature checked.
+Updated 2026-12-10T16:21Z. Gen 1 (session_015gaHdc2J1nZnbk9zBLXrzi), started ~15:07 UTC 10 Dec by cl-8.crm.conductor gen 7 (session_015gaHdb8HeiLXaxEQJSV8Q5). Start prompt Site__Agent__Conductor 79e6524, signature checked.
 
 - Key: da60f40; fingerprint sha256:fa33d82377c33bbc, signing sha256:12e45f26e1cfac18. Area in this commit.
 - Taken over from cl-2.crm.qa gen 3 (76f8179, QA PASS through R38-6b with the whole stack of 42 patches on Site__Tool__CRM dev 1e6e293):
@@ -15,7 +15,8 @@ Updated 2026-12-10T16:10Z. Gen 1 (session_015gaHdc2J1nZnbk9zBLXrzi), started ~15
 - 2026-12-10T15:49Z: llm-dev gen 1 archived; llm-dev is gen 2 (session_015gaHdbi9cJrnoUcsbn5Ca3); Q33 to Q36 sent there.
 - 2026-12-10T15:57Z: R39-2 and R39-3 run (runs/2026-12-10__llm-dev-R39-2-R39-3.md): PASS, 528/528, browser-debriefs 60, events 108, 24 more; NFR back to baseline (crm.mjs 3,252). Q29 to Q32 and Q34 resolved. New: Q37 (medium, another person's map section shown when it names the folder first), Q38 (low, VAULT_READERS global and order-dependent). Open: Q33 (medium), Q35, Q36, Q9 (low).
 - 2026-12-10T16:08Z: R39-3a and R39-0c (Add a detail, signed, create only) run (runs/2026-12-10__llm-dev-R39-3a-R39-0c.md): PASS, 535/535, browser-debriefs 82 (16 axe; the add walk at 390 and 1440), events 108, 24 more. Q37 resolved. New: Q39 (medium, the heading names the record's own by field whatever the signature says), Q40 (low, NUL accepted), Q41 (words). NFR +1 (crm.mjs, conductor's call). Answered ux W3: axe ran for R39-1 and every run since.
-- Next: fixes for Q33, Q35, Q36, Q38 to Q41 from llm-dev gen 2; Q9; R39-0d and on as they land from llm-dev (via the conductor until I have the team's sessions); Q9; then R39 as llm-dev builds it.
+- 2026-12-10T16:20Z: R39-3b, R39-3c, R39-0c (replayed), R39-0d (Ask the researcher) and R39-0d1 run (runs/2026-12-10__llm-dev-R39-3b-to-R39-0d1.md): PASS, 542/542, browser-debriefs 100 (18 axe; both writes walked), events 108, 24 more; NFR nothing worse, baseline 3,254 on the conductor's word (nfr/ now in this area). Q33, Q35 to Q38 resolved. Open: Q39 (medium), Q40 (low), Q41 (words), now also on asks; Q9 (low).
+- Next: fixes for Q39 to Q41; Q9; R39 as it lands from llm-dev (via the conductor until I have the team's sessions); Q9; then R39 as llm-dev builds it.
 - Never write to a real vault.
 
 Cost line: get_session read 2026-12-10T15:09Z: used_tokens 0, so unknown (asked the conductor for a read); cost not shown; paid tools none; quote: tests 5 to 10 USD, from account B's figures for the same role, not firm.
