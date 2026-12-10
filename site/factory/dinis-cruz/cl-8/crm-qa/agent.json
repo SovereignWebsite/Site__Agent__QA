@@ -24,21 +24,21 @@
   "project": [
     "https://crm.tool.sovereignweb.site"
   ],
-  "state": "🟢 ⏳ R39-0d PASS; Q39 to Q41 with llm-dev gen 2",
+  "state": "🟢 💤 R38 and R39 series QA PASS for landing; waiting for the next patch",
   "waiting_on": [
     {
-      "what": "fixes for Q39 (medium, security's call), Q40 (low), Q41 (words)",
-      "who": "cl-8.crm.llm-dev gen 2 (session_015gaHdbi9cJrnoUcsbn5Ca3); cl-8.crm.security",
-      "since": "2026-12-10T16:21Z"
+      "what": "the next patch or a landing check",
+      "who": "cl-8.crm.conductor gen 7; cl-8.crm.keeper; cl-8.crm.llm-dev gen 3 (session_015gaHdboJufSDNvFxhJ8keK)",
+      "since": "2026-12-10T16:32Z"
     }
   ],
   "current_task": {
-    "what": "R39 runs as each lands",
-    "from": "cl-8.crm.llm-dev gen 2 (session_015gaHdbi9cJrnoUcsbn5Ca3)",
-    "state": "R39 series through R39-0d1 run, all PASS (last 2026-12-10T16:20Z)"
+    "what": "R38 and R39 series on Site__Tool__CRM dev a88ddfc",
+    "from": "cl-8.crm.llm-dev gens 1 to 3; cl-8.crm.conductor gen 7",
+    "state": "complete 2026-12-10T16:30Z, QA PASS for landing; runs/2026-12-10__llm-dev-R39-0d2-0d3a-series-complete.md"
   },
   "open_from_predecessor": [
-    "Q9 low",
+    "Q9 low (not in the series)",
     "pre-existing: Site__Tool__CRM check.sh fails axe landmark-unique on three /workshop/ pages (bare a88ddfc too)"
   ],
   "vaults": [],
@@ -48,5 +48,5 @@
   "schedules": "none",
   "predecessor": "cl-2.crm.qa@dinis gen 3 (session_01Kw9UwBYmebvkDEWPWhDCZX), area site/factory/dinis-cruz/cl-2/cl-2.crm.qa/, last commit 76f8179",
   "started": "2026-12-10T15:07Z",
-  "updated": "2026-12-10T16:21Z"
+  "updated": "2026-12-10T16:32Z"
 }
