@@ -35,10 +35,9 @@
   "current_task": {
     "what": "R38 and R39 series on Site__Tool__CRM dev a88ddfc",
     "from": "cl-8.crm.llm-dev gens 1 to 3; cl-8.crm.conductor gen 7",
-    "state": "complete 2026-12-10T16:30Z, QA PASS for landing; runs/2026-12-10__llm-dev-R39-0d2-0d3a-series-complete.md"
+    "state": "complete 2026-12-10T16:34Z (with R39-0d3b, Q9), QA PASS for landing; runs/2026-12-10__llm-dev-R39-0d2-0d3a-series-complete.md"
   },
   "open_from_predecessor": [
-    "Q9 low (not in the series)",
     "pre-existing: Site__Tool__CRM check.sh fails axe landmark-unique on three /workshop/ pages (bare a88ddfc too)"
   ],
   "vaults": [],
@@ -48,5 +47,5 @@
   "schedules": "none",
   "predecessor": "cl-2.crm.qa@dinis gen 3 (session_01Kw9UwBYmebvkDEWPWhDCZX), area site/factory/dinis-cruz/cl-2/cl-2.crm.qa/, last commit 76f8179",
   "started": "2026-12-10T15:07Z",
-  "updated": "2026-12-10T16:32Z"
+  "updated": "2026-12-10T16:35Z"
 }

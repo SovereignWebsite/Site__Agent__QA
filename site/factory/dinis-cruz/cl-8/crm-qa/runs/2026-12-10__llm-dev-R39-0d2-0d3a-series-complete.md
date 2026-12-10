@@ -92,3 +92,8 @@ ad21f0e crm: R39-0d3 heads name the trusted key, never the record's own by; "It 
 ```
 
 Result: R39-0d2, 0d3 and 0d3a PASS. Every finding from Q11 to Q41 is resolved. The series is QA PASS for landing on a88ddfc, apart from the pre-existing /workshop/ check.sh failure and Q9 (low), neither of which comes from the series.
+
+## Addendum, 2026-12-10T16:34Z: R39-0d3b (Q9)
+R39-0d3b (llm-dev gen 3, 8f74213; Site__Agent__LLM 5c810df, 2026-12-10__R39-0d3b-qa-q9-outbox-shot.patch) applies cleanly after R39-0d3a. It changes one line in crm/tests/browser-outbox.cjs: the test takes a screenshot only when a folder is given.
+- 544/544 unit. browser-outbox passes with no argument and leaves no ./undefined/ in the clone. With a folder it writes outbox.png there.
+- **Q9 resolved.** The landing order gains R39-0d3b as its last patch (60 over a88ddfc). Nothing from cl-8.crm.qa is open on the series; only the pre-existing /workshop/ check.sh failure remains, and it is not from the series.

@@ -1,6 +1,6 @@
 # cl-8.crm.qa@dinis: now
 
-Updated 2026-12-10T16:32Z. Gen 1 (session_015gaHdc2J1nZnbk9zBLXrzi), started ~15:07 UTC 10 Dec by cl-8.crm.conductor gen 7 (session_015gaHdb8HeiLXaxEQJSV8Q5). Start prompt Site__Agent__Conductor 79e6524, signature checked.
+Updated 2026-12-10T16:35Z. Gen 1 (session_015gaHdc2J1nZnbk9zBLXrzi), started ~15:07 UTC 10 Dec by cl-8.crm.conductor gen 7 (session_015gaHdb8HeiLXaxEQJSV8Q5). Start prompt Site__Agent__Conductor 79e6524, signature checked.
 
 - Key: da60f40; fingerprint sha256:fa33d82377c33bbc, signing sha256:12e45f26e1cfac18. Area in this commit.
 - Taken over from cl-2.crm.qa gen 3 (76f8179, QA PASS through R38-6b with the whole stack of 42 patches on Site__Tool__CRM dev 1e6e293):
@@ -18,7 +18,8 @@ Updated 2026-12-10T16:32Z. Gen 1 (session_015gaHdc2J1nZnbk9zBLXrzi), started ~15
 - 2026-12-10T16:20Z: R39-3b, R39-3c, R39-0c (replayed), R39-0d (Ask the researcher) and R39-0d1 run (runs/2026-12-10__llm-dev-R39-3b-to-R39-0d1.md): PASS, 542/542, browser-debriefs 100 (18 axe; both writes walked), events 108, 24 more; NFR nothing worse, baseline 3,254 on the conductor's word (nfr/ now in this area). Q33, Q35 to Q38 resolved. Open: Q39 (medium), Q40 (low), Q41 (words), now also on asks; Q9 (low).
 - 2026-12-10T16:21Z: llm-dev gen 2 inactive; llm-dev is gen 3 (session_015gaHdboJufSDNvFxhJ8keK).
 - 2026-12-10T16:30Z: R39-0d2, R39-0d3, R39-0d3a run (runs/2026-12-10__llm-dev-R39-0d2-0d3a-series-complete.md): the whole R38 and R39 series (59 patches over CRM dev a88ddfc) QA PASS for landing. 544/544, browser-debriefs 104 (18 axe), events 108, 24 more; NFR better (3,253 against 3,254). Q39, Q40, Q41 resolved; Q27 to Q41 all resolved. Landing order listed in the record for the keeper. Open: Q9 (low, not in the series); the pre-existing /workshop/ check.sh failure.
-- Next: whatever the cell sends (keeper's landing check, R40); Q9 if asked from llm-dev (via the conductor until I have the team's sessions); Q9; then R39 as llm-dev builds it.
+- 2026-12-10T16:34Z: R39-0d3b (Q9) run: PASS; Q9 resolved; the landing order is now 60 patches. Nothing open from me on the series.
+- Next: re-run on the landed head when the keeper lands; then whatever the cell sends (R40) from llm-dev (via the conductor until I have the team's sessions); Q9; then R39 as llm-dev builds it.
 - Never write to a real vault.
 
 Cost line: get_session read 2026-12-10T15:09Z: used_tokens 0, so unknown (asked the conductor for a read); cost not shown; paid tools none; quote: tests 5 to 10 USD, from account B's figures for the same role, not firm.
