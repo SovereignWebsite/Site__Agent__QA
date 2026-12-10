@@ -21,19 +21,32 @@
     "SovereignWebsite/Site__Agent__LLM": "read: llm-dev's patches",
     "SovereignWebsite/Site__Agent__Conductor": "read: start prompts, hand-over, plan, requests"
   },
-  "project": ["https://crm.tool.sovereignweb.site"],
-  "state": "🟢 ▶️ onboarded; R38-6c and R38-6d next",
-  "waiting_on": [],
+  "project": [
+    "https://crm.tool.sovereignweb.site"
+  ],
+  "state": "🟢 ▶️ R38-6c and R38-6d run, PASS; Q27 (medium) and Q28 (low) to llm-dev via the conductor",
+  "waiting_on": [
+    {
+      "what": "fixes for Q27 and Q28; R39 as llm-dev builds it; team sessions",
+      "who": "cl-8.crm.conductor gen 7 (session_015gaHdb8HeiLXaxEQJSV8Q5)",
+      "since": "2026-12-10T15:24Z"
+    }
+  ],
   "current_task": {
-    "what": "R38-6c (Q26) and R38-6d on the whole stack over Site__Tool__CRM dev",
+    "what": "R38-6c and R38-6d on the whole stack over Site__Tool__CRM dev a88ddfc",
     "from": "start prompt (predecessor's open items)",
-    "state": "starting"
+    "state": "done 2026-12-10T15:23Z, PASS; runs/2026-12-10__llm-dev-R38-6c-R38-6d.md"
   },
-  "open_from_predecessor": ["R38-6c not run", "R38-6d not run", "Q26 medium (built as R38-6c)", "Q9 low", "pre-existing: Site__Tool__CRM check.sh fails axe landmark-unique on three /workshop/ pages"],
+  "open_from_predecessor": [
+    "Q9 low",
+    "pre-existing: Site__Tool__CRM check.sh fails axe landmark-unique on three /workshop/ pages (bare a88ddfc too)"
+  ],
   "vaults": [],
-  "secrets": ["my own session signing key, signing fingerprint sha256:12e45f26e1cfac18 (outside the repository; never printed)"],
+  "secrets": [
+    "my own session signing key, signing fingerprint sha256:12e45f26e1cfac18 (outside the repository; never printed)"
+  ],
   "schedules": "none",
   "predecessor": "cl-2.crm.qa@dinis gen 3 (session_01Kw9UwBYmebvkDEWPWhDCZX), area site/factory/dinis-cruz/cl-2/cl-2.crm.qa/, last commit 76f8179",
   "started": "2026-12-10T15:07Z",
-  "updated": "2026-12-10T15:10Z"
+  "updated": "2026-12-10T15:24Z"
 }
