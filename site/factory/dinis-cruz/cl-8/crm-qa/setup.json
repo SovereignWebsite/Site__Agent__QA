@@ -64,16 +64,24 @@
   "wake": "on demand (messages); no schedules",
   "budget": {
     "owner": "Dinis Cruz",
-    "model": "as configured and served: read from get_session (no model name in pushed files)",
+    "model": "as configured and served: read from get_session (session_context.model, external_metadata.last_served_model) at each turn; not written here because no model name goes in a pushed file (cl-8.crm.conductor's lines, every prompt)",
     "paid_tools": "none",
     "quote": "tests 5 to 10 USD, from account B's figures for the same role; not a firm quote (start prompt)",
+    "spent": {
+      "cost_usd": 14.98,
+      "used_tokens": 382406,
+      "read": "get_session 2026-12-10T19:06Z",
+      "against_quote": "over the 5 to 10 USD quote: the R38 and R39 series ran 17 patch rounds in this session; told the conductor"
+    },
+    "quote_rule": "quote before any paid run or new session (what, how much, who pays); Dinis's yes first",
     "cost_line": "now.md"
   },
   "recycle": {
     "mark": 380000,
     "handover_file": "restart.md",
     "successor_started_by": "cl-8.crm.conductor",
-    "not_while": "Dinis is actively working with me: then compaction and reload from this area"
+    "compaction": "working on my own: recycle at 380k (hand-over at the top of restart.md, then tell the conductor); if Dinis is actively working with me: let compaction happen and reload from this area (restart.md top block, now.md, agent.json)",
+    "reached": "2026-12-10T19:06Z at 382,406 tokens: hand-over written"
   },
   "credentials_used": {
     "used": [
@@ -87,7 +95,7 @@
   },
   "role_file": "role.md",
   "check": "tools/check.sh",
-  "updated_at": "2026-12-10T19:05Z",
+  "updated_at": "2026-12-10T19:07Z",
   "three_repositories": {
     "rule": "Dinis's rule, every agent works in three repositories (agent type, cell, project); cl-8.crm.conductor gen 7's record Site__Agent__Conductor 0b603e3 (3f7318c), site/factory/dinis-cruz/cl-8/crm/three-repositories.md",
     "agent_type": {
@@ -105,5 +113,20 @@
       "access": "read by clone; not attached; no push",
       "use": "what I test: patches applied in a scratch clone"
     }
+  },
+  "cell_map": {
+    "cell": "SovereignWebsite/AgileCell__Tool__CRM",
+    "lead": "cl-4.crm.keeper (another account)",
+    "maintainer": "cl-4.conductor.crm",
+    "cl-8 cell": "cl-8.crm.conductor gen 7's CRM cell",
+    "my_place": "QA: tests every CRM cell patch before it lands; reports to cl-8.crm.conductor; lander cl-8.crm.keeper gen 4",
+    "cell_json": "cl-8 members not yet in the cell's cell.json (another account's change; the conductor's record 0b603e3)"
+  },
+  "secrets_incidents": [],
+  "secrets_incidents_note": "none: no key, token or private file printed, read, committed or sent; my signing key stays outside the repository",
+  "lane_confirmation": {
+    "state": "not yet given",
+    "asked": "in my own session, 2026-12-10T19:08Z (once)",
+    "quote": null
   }
 }

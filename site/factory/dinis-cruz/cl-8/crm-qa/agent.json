@@ -25,12 +25,22 @@
   "project": [
     "https://crm.tool.sovereignweb.site"
   ],
-  "state": "🟢 💤 R38 and R39 series QA PASS for landing; waiting for the next patch",
+  "state": "🟢 ♻️ at 382k: hand-over in restart.md; series QA PASS for landing; holding for the landed head",
   "waiting_on": [
     {
-      "what": "the next patch or a landing check",
-      "who": "cl-8.crm.conductor gen 7; cl-8.crm.keeper; cl-8.crm.llm-dev gen 3 (session_015gaHdboJufSDNvFxhJ8keK)",
+      "what": "successor gen 2 (recycle at 382k)",
+      "who": "cl-8.crm.conductor gen 7",
+      "since": "2026-12-10T19:07Z"
+    },
+    {
+      "what": "the landed head of the R38 and R39 series",
+      "who": "cl-8.crm.keeper gen 4 (session_015gaHdbu7APNtd5gNLgg298)",
       "since": "2026-12-10T16:32Z"
+    },
+    {
+      "what": "lane confirmation, one sentence, in this session",
+      "who": "Dinis Cruz",
+      "since": "2026-12-10T19:08Z"
     }
   ],
   "current_task": {
@@ -48,7 +58,7 @@
   "schedules": "none",
   "predecessor": "cl-2.crm.qa@dinis gen 3 (session_01Kw9UwBYmebvkDEWPWhDCZX), area site/factory/dinis-cruz/cl-2/cl-2.crm.qa/, last commit 76f8179",
   "started": "2026-12-10T15:07Z",
-  "updated": "2026-12-10T19:05Z",
+  "updated": "2026-12-10T19:07Z",
   "three_repositories": {
     "rule": "Dinis's rule, every agent works in three repositories (agent type, cell, project); cl-8.crm.conductor gen 7's record Site__Agent__Conductor 0b603e3 (3f7318c), site/factory/dinis-cruz/cl-8/crm/three-repositories.md",
     "agent_type": {
