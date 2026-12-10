@@ -24,18 +24,18 @@
   "project": [
     "https://crm.tool.sovereignweb.site"
   ],
-  "state": "🟢 ⏳ R39-0b PASS; Q27, Q28 resolved; Q29 to Q36 with llm-dev",
+  "state": "🟢 ⏳ R39-3 PASS; Q33, Q35 to Q38 with llm-dev gen 2",
   "waiting_on": [
     {
-      "what": "fixes for Q29 to Q36; the notes reader moved out of crm.mjs (NFR)",
-      "who": "cl-8.crm.llm-dev gen 1 (session_015gaHdaycG3HMGKV9kkMpvM)",
-      "since": "2026-12-10T15:48Z"
+      "what": "fixes for Q33, Q35, Q36, Q37 (medium), Q38",
+      "who": "cl-8.crm.llm-dev gen 2 (session_015gaHdbi9cJrnoUcsbn5Ca3)",
+      "since": "2026-12-10T15:58Z"
     }
   ],
   "current_task": {
     "what": "R39 runs as each lands",
-    "from": "cl-8.crm.llm-dev gen 1 (session_015gaHdaycG3HMGKV9kkMpvM)",
-    "state": "R39-1, R39-1a, R38-7, R39-0b run, all PASS (last 2026-12-10T15:46Z)"
+    "from": "cl-8.crm.llm-dev gen 2 (session_015gaHdbi9cJrnoUcsbn5Ca3)",
+    "state": "R39-1 to R39-3 and R38-7 run, all PASS (last 2026-12-10T15:57Z)"
   },
   "open_from_predecessor": [
     "Q9 low",
@@ -48,5 +48,5 @@
   "schedules": "none",
   "predecessor": "cl-2.crm.qa@dinis gen 3 (session_01Kw9UwBYmebvkDEWPWhDCZX), area site/factory/dinis-cruz/cl-2/cl-2.crm.qa/, last commit 76f8179",
   "started": "2026-12-10T15:07Z",
-  "updated": "2026-12-10T15:48Z"
+  "updated": "2026-12-10T15:58Z"
 }
