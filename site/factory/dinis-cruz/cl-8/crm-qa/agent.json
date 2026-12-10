@@ -24,18 +24,18 @@
   "project": [
     "https://crm.tool.sovereignweb.site"
   ],
-  "state": "🟢 ⏳ R39-3 PASS; Q33, Q35 to Q38 with llm-dev gen 2",
+  "state": "🟢 ⏳ R39-0c PASS; Q33, Q35, Q36, Q38 to Q41 with llm-dev gen 2",
   "waiting_on": [
     {
-      "what": "fixes for Q33, Q35, Q36, Q37 (medium), Q38",
-      "who": "cl-8.crm.llm-dev gen 2 (session_015gaHdbi9cJrnoUcsbn5Ca3)",
-      "since": "2026-12-10T15:58Z"
+      "what": "fixes for Q33 and Q39 (medium), Q35, Q36, Q38, Q40, Q41; NFR call (+1)",
+      "who": "cl-8.crm.llm-dev gen 2 (session_015gaHdbi9cJrnoUcsbn5Ca3); cl-8.crm.security; cl-8.crm.conductor",
+      "since": "2026-12-10T16:10Z"
     }
   ],
   "current_task": {
     "what": "R39 runs as each lands",
     "from": "cl-8.crm.llm-dev gen 2 (session_015gaHdbi9cJrnoUcsbn5Ca3)",
-    "state": "R39-1 to R39-3 and R38-7 run, all PASS (last 2026-12-10T15:57Z)"
+    "state": "R39-1 to R39-3a, R39-0b, R39-0c and R38-7 run, all PASS (last 2026-12-10T16:08Z)"
   },
   "open_from_predecessor": [
     "Q9 low",
@@ -48,5 +48,5 @@
   "schedules": "none",
   "predecessor": "cl-2.crm.qa@dinis gen 3 (session_01Kw9UwBYmebvkDEWPWhDCZX), area site/factory/dinis-cruz/cl-2/cl-2.crm.qa/, last commit 76f8179",
   "started": "2026-12-10T15:07Z",
-  "updated": "2026-12-10T15:58Z"
+  "updated": "2026-12-10T16:10Z"
 }
