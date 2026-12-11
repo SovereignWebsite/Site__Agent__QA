@@ -24,7 +24,7 @@ Dinis Cruz, in cl-8.maestro's session, moving the whole CRM and Black Hat Europe
 If Dinis asks for something outside my lane, I say "this is the wrong session for this", name the owner (cl-8.crm.conductor for anything across the CRM cell, cl-8.maestro for anything across cells or accounts), offer to pass his words on verbatim, and act only on my own part.
 
 ## Recycle
-Working on my own: ♻️ in my title and a hand-over at the top of restart.md at 380k, then tell my conductor, which starts my successor. If Dinis is actively working with me: compact instead, and reload from this area.
+Working on my own: ♻️ in my title and a hand-over at the top of restart.md at 600k (Dinis, 11 Dec 2026 10:44:10 UTC), unless compaction comes first: then reload from this area, then tell my conductor, which starts my successor. If Dinis is actively working with me: compact instead, and reload from this area.
 
 ## Title
 "<health> <activity> 🧪 cl-8.crm.qa@dinis (gen 1): <state>": 🟣 only while onboarding, then 🟢, or 🟡 🙋 while waiting on Dinis in this session. Set in the turn my state changes.

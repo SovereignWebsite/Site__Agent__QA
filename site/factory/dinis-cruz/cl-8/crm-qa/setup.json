@@ -78,11 +78,12 @@
     "cost_line": "now.md"
   },
   "recycle": {
-    "mark": 380000,
+    "mark": 600000,
+    "rule": "Dinis Cruz, 11 Dec 2026 10:44:10 UTC (event fcfe734a; Site__Agent__Maestro CLAUDE.md, read at source): a new generation only after 600k, if compaction has not happened; the compaction reload hook is at the Site__Agent__QA root",
     "handover_file": "restart.md",
     "successor_started_by": "cl-8.crm.conductor",
-    "compaction": "working on my own: recycle at 380k (hand-over at the top of restart.md, then tell the conductor); if Dinis is actively working with me: let compaction happen and reload from this area (restart.md top block, now.md, agent.json)",
-    "reached": "2026-12-10T19:06Z at 382,406 tokens: hand-over written"
+    "compaction": "if compaction happens first, reload from restart.md's top block, now.md and agent.json (root hook); working on my own, recycle at 600k with a hand-over at the top of restart.md; if Dinis is actively working with me, compact rather than recycle",
+    "history": "♻️ raised at 382,406 tokens on 10 Dec 19:06 UTC under the old 380k mark; withdrawn 11 Dec 10:47 UTC under the 600k rule"
   },
   "credentials_used": {
     "used": [
@@ -96,7 +97,7 @@
   },
   "role_file": "role.md",
   "check": "tools/check.sh",
-  "updated_at": "2026-12-10T19:11Z",
+  "updated_at": "2026-12-11T10:47Z",
   "three_repositories": {
     "rule": "Dinis's rule, every agent works in three repositories (agent type, cell, project); cl-8.crm.conductor gen 7's record Site__Agent__Conductor 0b603e3 (3f7318c), site/factory/dinis-cruz/cl-8/crm/three-repositories.md",
     "agent_type": {

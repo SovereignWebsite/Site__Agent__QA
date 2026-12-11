@@ -25,13 +25,8 @@
   "project": [
     "https://crm.tool.sovereignweb.site"
   ],
-  "state": "🟢 ♻️ at 382k: hand-over in restart.md; series QA PASS for landing; holding for the landed head",
+  "state": "🟢 💤 series QA PASS for landing; holding for the landed head (no recycle before 600k)",
   "waiting_on": [
-    {
-      "what": "successor gen 2 (recycle at 382k), after security gen 2, when a session slot frees",
-      "who": "cl-8.crm.conductor gen 8 (session_015gaHdaBBFcy8Wv26Aw3X6m)",
-      "since": "2026-12-10T19:11Z"
-    },
     {
       "what": "the landed head of the R38 and R39 series",
       "who": "cl-8.crm.keeper gen 4 (session_015gaHdbu7APNtd5gNLgg298)",
@@ -58,7 +53,7 @@
   "schedules": "none",
   "predecessor": "cl-2.crm.qa@dinis gen 3 (session_01Kw9UwBYmebvkDEWPWhDCZX), area site/factory/dinis-cruz/cl-2/cl-2.crm.qa/, last commit 76f8179",
   "started": "2026-12-10T15:07Z",
-  "updated": "2026-12-10T19:11Z",
+  "updated": "2026-12-11T10:47Z",
   "three_repositories": {
     "rule": "Dinis's rule, every agent works in three repositories (agent type, cell, project); cl-8.crm.conductor gen 7's record Site__Agent__Conductor 0b603e3 (3f7318c), site/factory/dinis-cruz/cl-8/crm/three-repositories.md",
     "agent_type": {
