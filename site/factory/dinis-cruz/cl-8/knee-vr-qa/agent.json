@@ -24,18 +24,18 @@
   "project": [
     "https://sovereignwebsite.github.io/AgileCell__Education__Knee-VR/"
   ],
-  "state": "🟢 💤 first site review done; standing by for the conductor",
+  "state": "🟢 💤 re-check done; standing by for the conductor",
   "waiting_on": [
     {
-      "what": "the next commit or video cut to check",
+      "what": "the IaC build.mjs fix for M1, to re-check; the next commit or video cut",
       "who": "cl-8.knee-vr.conductor@dinis gen 1",
-      "since": "2026-12-12T11:53Z"
+      "since": "2026-12-12T12:10Z"
     }
   ],
   "current_task": {
-    "what": "QA review of the live site and dev a3e3517 (v0.1.18)",
-    "from": "start prompt step 4",
-    "state": "complete: cell d392e27, reviews/qa/2026-12-12__site-review.md; sent to the conductor"
+    "what": "re-check of dev 44927a8 (v0.1.21), narrated lesson, article screenshot script",
+    "from": "cl-8.knee-vr.conductor gen 1, message ~11:58Z",
+    "state": "complete: cell f46c795, reviews/qa/2026-12-12__recheck-44927a8.md; sent to the conductor"
   },
   "vaults": [],
   "secrets": [
@@ -43,5 +43,5 @@
   ],
   "schedules": "none",
   "started": "2026-12-12T11:39Z",
-  "updated": "2026-12-12T11:53Z"
+  "updated": "2026-12-12T12:10Z"
 }
