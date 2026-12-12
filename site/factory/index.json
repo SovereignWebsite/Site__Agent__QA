@@ -42,6 +42,11 @@
               "name": "cl-8.crm.qa@dinis",
               "role": "CRM QA, CRM cell",
               "agent_json": "dinis-cruz/cl-8/crm-qa/agent.json"
+            },
+            {
+              "name": "cl-8.knee-vr.qa@dinis",
+              "role": "QA, Knee VR cell",
+              "agent_json": "dinis-cruz/cl-8/knee-vr-qa/agent.json"
             }
           ]
         }

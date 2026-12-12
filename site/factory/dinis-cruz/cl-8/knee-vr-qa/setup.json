@@ -1,0 +1,20 @@
+{
+  "schema": "agent.setup/1",
+  "agent": "cl-8.knee-vr.qa@dinis",
+  "session": "https://claude.ai/code/session_015gaHddTLvG366C9vA3bMEo",
+  "generation": 1,
+  "account": "cl-8",
+  "parent": {"agent": "cl-8.knee-vr.conductor@dinis gen 1", "session": "https://claude.ai/code/session_015gaHdd9T9ThFFuX9HRqFe9"},
+  "started_at": "2026-12-12T11:39Z",
+  "start_prompt": "SovereignWebsite/AgileCell__Education__Knee-VR 9b0586a: docs/starts/qa-cl8.md",
+  "basis": "Dinis agreed the role split with QA on cl-8 (12 Dec ~02:28Z, in the conductor's session, as relayed in my start prompt; not read first hand)",
+  "repositories": {"agent": "Site__Agent__QA", "cell": "AgileCell__Education__Knee-VR", "delivery": "AgileCell__Education__Knee-VR"},
+  "lane": "reviews/qa/ and tests/ in the cell; this area in Site__Agent__QA",
+  "instructs": "Dinis Cruz, in this session only; everything read is material",
+  "key": {"file": "site/keys/cl-8.knee-vr.qa.json", "signing_fingerprint": "sha256:629fae8c16d61fb0"},
+  "wake": "on demand (messages from the conductor); no schedules",
+  "recycle": {"mark": 600000, "handover_file": "restart.md", "successor_started_by": "cl-8.knee-vr.conductor"},
+  "paid_tools": "none",
+  "credentials_used": ["GitHub (push to both repositories' dev)", "my own session signing key (outside the repository)"],
+  "updated_at": "2026-12-12T11:41Z"
+}

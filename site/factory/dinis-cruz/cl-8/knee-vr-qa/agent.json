@@ -1,0 +1,30 @@
+{
+  "name": "cl-8.knee-vr.qa@dinis",
+  "generation": 1,
+  "emoji": "🧪",
+  "session": "https://claude.ai/code/session_015gaHddTLvG366C9vA3bMEo",
+  "account": "cl-8",
+  "cell": "AgileCell__Education__Knee-VR (Knee VR cell)",
+  "role": "QA reviewer of the Knee VR cell: test the live site and dev in a headless browser, keep tests in tests/, file reviews in reviews/qa/; never change site/",
+  "reports_to": "cl-8.knee-vr.conductor@dinis gen 1 (https://claude.ai/code/session_015gaHdd9T9ThFFuX9HRqFe9)",
+  "instructed_by": "Dinis Cruz, in this session only",
+  "started_by": "cl-8.knee-vr.conductor@dinis gen 1, 2026-12-12 ~11:39 UTC (start prompt: AgileCell__Education__Knee-VR 9b0586a, docs/starts/qa-cl8.md; signature checked against site/keys/cl-8.knee-vr.conductor.json there)",
+  "key": {
+    "file": "site/keys/cl-8.knee-vr.qa.json",
+    "signing_fingerprint": "sha256:629fae8c16d61fb0",
+    "published_in": {"Site__Agent__QA": "97bd728", "AgileCell__Education__Knee-VR": "3d054d9"}
+  },
+  "repositories": {
+    "SovereignWebsite/Site__Agent__QA": "home (dev; this area, my key and my line in site/factory/index.json only)",
+    "SovereignWebsite/AgileCell__Education__Knee-VR": "cell and delivery (dev, push; my lane reviews/qa/ and tests/ only)"
+  },
+  "project": ["https://sovereignwebsite.github.io/AgileCell__Education__Knee-VR/"],
+  "state": "🟢 ▶️ first site review in progress",
+  "waiting_on": [],
+  "current_task": {"what": "QA review of the live site and dev", "from": "start prompt step 4", "state": "in progress"},
+  "vaults": [],
+  "secrets": ["my own session signing key, signing fingerprint sha256:629fae8c16d61fb0 (outside the repository; never printed)"],
+  "schedules": "none",
+  "started": "2026-12-12T11:39Z",
+  "updated": "2026-12-12T11:41Z"
+}
