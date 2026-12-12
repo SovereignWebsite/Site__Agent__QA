@@ -35,7 +35,7 @@
   "current_task": {
     "what": "re-check of dev 44927a8 (v0.1.21), narrated lesson, article screenshot script",
     "from": "cl-8.knee-vr.conductor gen 1, message ~11:58Z",
-    "state": "complete: cell f46c795, reviews/qa/2026-12-12__recheck-44927a8.md; sent to the conductor"
+    "state": "complete: cell f46c795; L5 confirmed fixed at f1ed62e (cell 678e9c8)"
   },
   "vaults": [],
   "secrets": [
@@ -43,5 +43,5 @@
   ],
   "schedules": "none",
   "started": "2026-12-12T11:39Z",
-  "updated": "2026-12-12T12:10Z"
+  "updated": "2026-12-12T12:14Z"
 }
