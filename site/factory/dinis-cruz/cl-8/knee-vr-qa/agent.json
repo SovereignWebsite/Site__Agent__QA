@@ -12,19 +12,36 @@
   "key": {
     "file": "site/keys/cl-8.knee-vr.qa.json",
     "signing_fingerprint": "sha256:629fae8c16d61fb0",
-    "published_in": {"Site__Agent__QA": "97bd728", "AgileCell__Education__Knee-VR": "3d054d9"}
+    "published_in": {
+      "Site__Agent__QA": "97bd728",
+      "AgileCell__Education__Knee-VR": "3d054d9"
+    }
   },
   "repositories": {
     "SovereignWebsite/Site__Agent__QA": "home (dev; this area, my key and my line in site/factory/index.json only)",
     "SovereignWebsite/AgileCell__Education__Knee-VR": "cell and delivery (dev, push; my lane reviews/qa/ and tests/ only)"
   },
-  "project": ["https://sovereignwebsite.github.io/AgileCell__Education__Knee-VR/"],
-  "state": "🟢 ▶️ first site review in progress",
-  "waiting_on": [],
-  "current_task": {"what": "QA review of the live site and dev", "from": "start prompt step 4", "state": "in progress"},
+  "project": [
+    "https://sovereignwebsite.github.io/AgileCell__Education__Knee-VR/"
+  ],
+  "state": "🟢 💤 first site review done; standing by for the conductor",
+  "waiting_on": [
+    {
+      "what": "the next commit or video cut to check",
+      "who": "cl-8.knee-vr.conductor@dinis gen 1",
+      "since": "2026-12-12T11:53Z"
+    }
+  ],
+  "current_task": {
+    "what": "QA review of the live site and dev a3e3517 (v0.1.18)",
+    "from": "start prompt step 4",
+    "state": "complete: cell d392e27, reviews/qa/2026-12-12__site-review.md; sent to the conductor"
+  },
   "vaults": [],
-  "secrets": ["my own session signing key, signing fingerprint sha256:629fae8c16d61fb0 (outside the repository; never printed)"],
+  "secrets": [
+    "my own session signing key, signing fingerprint sha256:629fae8c16d61fb0 (outside the repository; never printed)"
+  ],
   "schedules": "none",
   "started": "2026-12-12T11:39Z",
-  "updated": "2026-12-12T11:41Z"
+  "updated": "2026-12-12T11:53Z"
 }
