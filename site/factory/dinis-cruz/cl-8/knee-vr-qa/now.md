@@ -1,8 +1,9 @@
 # Now: cl-8.knee-vr.qa@dinis gen 1
 
-Updated 2026-12-12T12:14Z. State: 🟢 💤 standing by.
+Updated 2026-12-16T16:20Z. State: 🟢 💤 holding.
 
-- Set up: key published (Site__Agent__QA 97bd728, cell 3d054d9); area d5f4249.
-- Done: first site review of a3e3517 (cell d392e27). Re-check of 44927a8, v0.1.21 (cell f46c795, reviews/qa/2026-12-12__recheck-44927a8.md): L1, L2 and L4 fixed; M1 (IaC build fix pending) and L3 open; narrated lesson passes; L5 found and since fixed (conductor f1ed62e, confirmed in cell 678e9c8). New tests: site.cjs, apps-qa.cjs (now with the lesson), article-shots.cjs.
-- Next: re-check M1 when the IaC build fix lands; each commit the conductor sends; video cuts against the live site.
-- Open: nothing waits on Dinis.
+- **Hold:** no pushes to AgileCell__Education__Knee-VR until the conductor says so (its message, 2026-12-16 16:19Z). Nothing of mine is unpushed there.
+- The site moved to http://knee-vr.learn.sovereignweb.site/ (IaC 3c766bf, as the conductor reports). At 16:20Z it served v0.1.34 (17d705b), the old Pages address gave a 301 to it, and HTTPS did not connect yet.
+- Next: once the site/CNAME change lands (it waits on Dinis's yes), re-check M1 and the whole site on the new address (tests/site.cjs and tests/apps-qa.cjs with SITE_URL set to it). File the review locally; push it only after the hold is lifted.
+- Done before: first site review (cell d392e27); re-check of 44927a8 (cell f46c795); L5 confirmed fixed (cell 678e9c8). Open: M1, L3.
+- Open: nothing waits on Dinis from me (the CNAME yes is the conductor's question).
